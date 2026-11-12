@@ -42,14 +42,16 @@ U5_X0, U5_W = 110, 190
 U3_X0, U4_X0, D4_W = 584, 904, 300
 RC_X0 = 1224                   # first lane of the right channel
 BUS_Y0 = 1031                  # top bus line level with U6 pin 3
-LEGEND_X = 1372
+LEGEND_X = 1480
 TITLE_Y = 112
 U6_X0, U6_Y0, U6_W = 1040, 950, 120
-NB_X0, NB_Y0, NB_W = 1420, 668, 220   # NodeMCU board
+NB_X0, NB_Y0, NB_W = 1528, 668, 220   # NodeMCU board
+LANE_X = 1360                          # the 3.3 V lanes left of the GPS module count back from here
+GPS_W = 72                             # GPS module board
 NB_P, NB_PIN0, NB_BOT = 22, 62, 84     # header pitch, first pin below the top edge, space below the last pin
 UNDER_Y0 = 1186                        # routes under U6 and the board
 NOTES_Y = 1424
-W, H = 1810, 1550
+W, H = 1918, 1550
 
 MAX_NAMES = {1: 'DIN', 2: 'DIG0', 3: 'DIG4', 4: 'GND', 5: 'DIG6', 6: 'DIG2', 7: 'DIG3', 8: 'DIG7',
              9: 'GND', 10: 'DIG5', 11: 'DIG1', 12: 'LOAD', 13: 'CLK', 14: 'SEG A', 15: 'SEG F',
@@ -78,7 +80,7 @@ U6_NAMES = {1: '1OE', 2: '1A', 3: '1Y', 4: '2OE', 5: '2A', 6: '2Y', 7: 'GND',
 # NodeMCU headers seen from the component side with USB at the top, top to bottom.
 NB_LEFT = ['3V', 'G', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'G', '3V', 'D4', 'D3', 'D2', 'D1', 'D0']
 NB_RIGHT = ['VIN', 'G', 'RST', 'EN', '3V', 'G', 'SK', 'SD', 'SC', 'S1', 'S2', 'S3', 'VU', 'G', 'A0']
-NB_USED = {('L', 5): 'D7', ('L', 6): 'D6', ('L', 7): 'D5', ('L', 9): '3V',
+NB_USED = {('L', 5): 'D7', ('L', 6): 'D6', ('L', 7): 'D5', ('L', 9): '3V', ('L', 12): 'D2', ('L', 13): 'D1',
            ('R', 0): 'VIN', ('R', 12): 'VU', ('R', 13): 'G', ('R', 14): 'A0'}
 
 # ---------------------------------------------------------------- colours
@@ -87,7 +89,7 @@ C = dict(bg='#fbfaf6', ink='#1c2026', muted='#68707c', faint='#c9ced6', panel='#
          disp='#15171b', seg_off='#3a1714', disp_text='#e9ecef', disp_num='#8d96a1',
          lead='#8e959e', board='#1d5a5c', header='#16191d',
          v5='#d22b2b', gnd='#23272e', seg='#2563c9', dig='#16884a', din='#e07400',
-         clk='#7b3fc4', load='#c42a7c', iset='#9a5a12', pot='#0e7c86')
+         clk='#7b3fc4', load='#c42a7c', iset='#9a5a12', pot='#0e7c86', gps='#6f7f00')
 
 
 POWER = ('+5V', 'USB_5V', 'EXT_5V')
@@ -96,6 +98,7 @@ POWER = ('+5V', 'USB_5V', 'EXT_5V')
 def net_color(net):
     if net in POWER + ('3V3',): return C['v5']
     if net == 'POT': return C['pot']
+    if net.startswith('GPS_'): return C['gps']
     if net == 'GND': return C['gnd']
     if 'SEG' in net: return C['seg']
     if 'DIG' in net: return C['dig']
@@ -301,6 +304,28 @@ def pot(sh, ref, xw, ytip, title, sub):
     p.append(text(x0 - 10, by0 + 11, title, 13, C['ink'], 'end', '700', 'sans'))
     p.append(text(x0 - 10, by0 + 25, sub, 11, C['muted'], 'end', None, 'sans'))
     sh.bodies.append((x0, by0, x1, by1, ref))
+
+
+def gps(sh, ref, xtip, pins, title, sub):
+    """GPS module from above with its header on the right-hand edge, leads pointing right,
+    as it lies when plugged into J6. pins = [(num, label, y), ...] top to bottom."""
+    p = sh.parts
+    x1 = xtip - 12
+    x0 = x1 - GPS_W
+    y0, y1 = pins[0][2] - 18, pins[-1][2] + 18
+    for num, lab, y in pins:
+        p.append(f'<line x1="{x1}" y1="{y}" x2="{xtip}" y2="{y}" class="pinstub"/>')
+        sh.pins[(ref, num)] = (xtip, y)
+    p.append(f'<rect x="{x0}" y="{y0}" width="{GPS_W}" height="{y1 - y0}" rx="3" fill="#2f5f8f" stroke="#1f4266" stroke-width="1"/>')
+    p.append(f'<rect x="{x1 - 13}" y="{y0 + 6}" width="9" height="{y1 - y0 - 12}" rx="1.5" fill="{C["header"]}"/>')
+    for num, lab, y in pins:
+        p.append(text(x1 - 17, y + 3.5, lab, 9, '#f2f4f7', 'end', '700'))
+    cy = (y0 + y1) / 2
+    p.append(f'<rect x="{x0 + 6}" y="{cy - 15}" width="28" height="30" rx="2" fill="#c3c8cf" stroke="#7d848c" stroke-width="1"/>')
+    p.append(text(x0 + 20, cy + 3, 'NEO-6M', 6.5, '#3b4048', 'middle', '700', 'sans'))
+    p.append(text(x0, y1 + 17, title, 13, C['ink'], 'start', '700', 'sans'))
+    p.append(text(x0, y1 + 31, sub, 11, C['muted'], 'start', None, 'sans'))
+    sh.bodies.append((x0, y0, x1, y1, ref))
 
 
 def u6_pin_y(k):
@@ -518,9 +543,9 @@ def build(cfg):
     # 3.3 V inputs. D7 and D6 pass over U6 to its left side; D5 enters on the right.
     yt7, yt6 = U6_Y0 - 66, U6_Y0 - 53
     xbl = NB_X0 - STUB
-    sh.wire('DIN_3V3', j('D7'), (xbl - 46, j('D7')[1]), (xbl - 46, yt7), (l6['IN_D7'], yt7), (l6['IN_D7'], u(5)[1]), u(5))
-    sh.wire('LOAD_3V3', j('D6'), (xbl - 33, j('D6')[1]), (xbl - 33, yt6), (l6['IN_D6'], yt6), (l6['IN_D6'], u(2)[1]), u(2))
-    sh.wire('CLK_3V3', j('D5'), (xbl - 20, j('D5')[1]), (xbl - 20, u(9)[1]), u(9))
+    sh.wire('DIN_3V3', j('D7'), (LANE_X - 46, j('D7')[1]), (LANE_X - 46, yt7), (l6['IN_D7'], yt7), (l6['IN_D7'], u(5)[1]), u(5))
+    sh.wire('LOAD_3V3', j('D6'), (LANE_X - 33, j('D6')[1]), (LANE_X - 33, yt6), (l6['IN_D6'], yt6), (l6['IN_D6'], u(2)[1]), u(2))
+    sh.wire('CLK_3V3', j('D5'), (LANE_X - 20, j('D5')[1]), (LANE_X - 20, u(9)[1]), u(9))
 
     # 5 V outputs onto the bus.
     a = pin('U1', 1)
@@ -574,8 +599,19 @@ def build(cfg):
     pt = nb_pin_y(14) + NB_BOT + 16
     pot(sh, 'RV1', xa0, pt, 'RV1 · brightness', '100 kΩ linear (B100K)')
     sh.wire('POT', j('A0'), (xa0, j('A0')[1]), (xa0, pt))
-    sh.wire('3V3', j('3V'), (xbl - 8, j('3V')[1]), (xbl - 8, pt), P[('RV1', '3')])
+    sh.wire('3V3', j('3V'), (LANE_X - 8, j('3V')[1]), (LANE_X - 8, pt), P[('RV1', '3')])
     sh.wire('GND', (xg, pt), P[('RV1', '1')])
+    # GPS module (optional) left of the board, facing D2 and D1. Its RX is above its TX but
+    # D1 is below D2, so the two lines cross once, as they do on the circuit board.
+    xt = xbl - 60
+    gy = [nb_pin_y(10) + NB_P / 2 + k * NB_P for k in range(4)]
+    gps(sh, 'U7', xt, [('1', 'VCC', gy[0]), ('2', 'RX', gy[1]), ('3', 'TX', gy[2]), ('4', 'GND', gy[3])],
+        'U7 · GPS', 'GY-GPS6MV2')
+    xgg, xtx, xrx, xvc = xt + 12, xt + 24, xt + 36, xt + 48
+    sh.wire('3V3', P[('U7', '1')], (xvc, gy[0]), (xvc, j('3V')[1]))
+    sh.wire('GPS_RX', P[('U7', '2')], (xrx, gy[1]), (xrx, j('D1')[1]), j('D1'))
+    sh.wire('GPS_TX', P[('U7', '3')], (xtx, gy[2]), (xtx, j('D2')[1]), j('D2'))
+    sh.wire('GND', P[('U7', '4')], (xgg, gy[3]), (xgg, under['GND']))
 
     # Power, resistors and capacitors for each chip.
     band_top = CH_Y0 + CH_H + 18          # 5 V branch for the capacitors
@@ -782,7 +818,7 @@ def render(sh, info):
                 d.append(f'A{hop},{hop} 0 0 {1 if s > 0 else 0} {a[0]:g},{y + s * hop:g}')
             d.append(f'L{b[0]:g},{b[1]:g}')
         width = 2.6 if net in POWER + ('GND', '3V3') else 1.8
-        dash = ' stroke-dasharray="7 4"' if net.endswith('3V3') else ''
+        dash = ' stroke-dasharray="7 4"' if net.endswith('3V3') or net.startswith('GPS_') else ''
         out.append(f'<path d="{" ".join(d)}" fill="none" stroke="{net_color(net)}" stroke-width="{width}"{dash} '
                    f'stroke-linejoin="round" stroke-linecap="round"><title>{esc(net)}</title></path>')
     for net, e in sorted(dots):
@@ -793,7 +829,7 @@ def render(sh, info):
 def legend_and_text(sh):
     o = []
     o.append(text(40, 52, 'Epoch Clock · NodeMCU wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection for the NodeMCU build, including R1–R2, C1–C5, D1–D2, the brightness pot and the 74AHCT125 buffer. '
+    o.append(text(40, 76, 'Every pin connection for the NodeMCU build, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
                   'Derived from kicad/epoch-clock.kicad_sch with J1 replaced and U6 added, and checked against that netlist.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
@@ -806,16 +842,17 @@ def legend_and_text(sh):
     rows = [('+5V', '5 V: USB via D2, J4 via D1', 2.6), ('GND', 'Ground', 2.6), ('U1_SEG_A', 'Segment lines A–G, DP', 1.8),
             ('U1_DIG0', 'Digit lines (common cathodes)', 1.8), ('DIN', 'DIN · U6 → U1, U1 DOUT → U2', 1.8),
             ('CLK', 'CLK · U6 → both chips', 1.8), ('LOAD', 'LOAD · U6 → both chips', 1.8),
-            ('DIN_3V3', 'Dashed: 3.3 V, D7 D5 D6 → U6 and pot', 1.8), ('POT', 'Pot wiper → A0 (brightness)', 1.8),
-            ('U1_ISET', 'ISET → resistor → 5 V', 1.8)]
+            ('DIN_3V3', 'Dashed: 3.3 V, D7 D5 D6 → U6, pot, GPS', 1.8), ('POT', 'Pot wiper → A0 (brightness)', 1.8),
+            ('GPS_TX', 'GPS · TX → D2, D1 → RX', 1.8), ('U1_ISET', 'ISET → resistor → 5 V', 1.8)]
     for i, (net, label, wd) in enumerate(rows):
-        yy = y + 26 + i * 20
-        if net == 'DIN_3V3':
-            o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{C["muted"]}" stroke-width="{wd + 0.6}" stroke-dasharray="7 4"/>')
+        yy = y + 26 + i * 18
+        if net == 'DIN_3V3' or net.startswith('GPS_'):
+            col = C['muted'] if net == 'DIN_3V3' else net_color(net)
+            o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{col}" stroke-width="{wd + 0.6}" stroke-dasharray="7 4"/>')
         else:
             o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{net_color(net)}" stroke-width="{wd + 0.6}" stroke-linecap="round"/>')
         o.append(text(x + 44, yy, label, 12.5, C['ink'], 'start', None, 'sans'))
-    y += 26 + len(rows) * 20 + 18
+    y += 26 + len(rows) * 18 + 18
     o.append(text(x, y, 'Reading the drawing', 15, C['ink'], 'start', '700', 'sans'))
     yy = y + 26
     o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{C["seg"]}" stroke-width="1.8"/>')
@@ -859,7 +896,9 @@ def legend_and_text(sh):
         ['U6 lifts the 3.3 V signals to 5 V: a MAX7219',
          'needs 3.5 V for a logic high. U6 channel 4 is',
          'unused: 4OE and 4A go to 5 V, 4Y stays open.',
-         'U2 pins 3, 5–8, 10 and 24 stay unconnected.'],
+         'U2 pins 3, 5–8, 10 and 24 stay unconnected.',
+         'U7, the GPS module, is optional. It runs on',
+         '3.3 V, so its TX and RX need no level shifting.'],
         ['Power: USB into the NodeMCU, or 5 V on J4',
          '(5 V only, 1 A or more). D1 and D2 let both be',
          'connected at once; the rail sits near 4.7 V.',
@@ -884,7 +923,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock NodeMCU wiring diagram</title>
-<desc id="d">Pin-level wiring of the NodeMCU build of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0.</desc>
+<desc id="d">Pin-level wiring of the NodeMCU build of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

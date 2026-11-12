@@ -18,6 +18,8 @@ Unplug USB before wiring. D1 and D2 below are NodeMCU pins, not the clock's diod
 | TX | D2 (GPIO4) | GPS data into the NodeMCU |
 | RX | D1 (GPIO5) | Optional: the test only listens. Needed later only to configure the GPS. |
 
+On the clock's main board, the module plugs straight into J6, which makes the same four connections. See GPS module in `../pcb/README.md`.
+
 - **Why 3V.** The module has its own regulator and also takes 5 V. On 3V its TX can never exceed 3.3 V, which is the most the ESP8266's pins should see. It draws about 50 mA, well within the NodeMCU's 3.3 V regulator.
 - **Why D1 and D2.** D5–D7 drive the display and A0 reads the pot, so D1 and D2 stay free when the GPS joins the clock. D3, D4 and D8 set the boot mode at power-up, and the GPS's TX idles high, which on D8 would stop the board from booting. D0 has no interrupt, which the software serial port needs.
 - **Antenna.** Click the patch antenna onto the module's small round connector. The ceramic face goes up, toward the sky. Outdoors works best, a windowsill sometimes, deeper indoors rarely.

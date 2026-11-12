@@ -1,7 +1,8 @@
 """Main board, 99.9 x 79.9 mm: NodeMCU on female headers, 74AHCT125, both MAX7219s with
 their resistors and capacitors, two 1-row pin headers (J2, J3) for Dupont cables to the
 display board, a second 5 V input (J4) joined to the USB supply through Schottky
-diodes D1 and D2, and a header (J5) for the brightness pot, which mounts off the board.
+diodes D1 and D2, a header (J5) for the brightness pot, which mounts off the board, and
+a female header (J6) for an optional GPS module, which plugs straight in or hangs on a cable.
 
 usage (KiCad's Python): main_board.py nets-nodemcu.json OUT.kicad_pcb
 """
@@ -47,6 +48,14 @@ pcb.place('D2', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(12
 # Brightness pot header under J4: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V).
 J5_Y = g(53)
 pcb.place('J5', 'Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical', 'brightness pot', g(153), J5_Y)
+# GPS module socket in the same column. The GY-GPS6MV2's own male pins plug in, top to
+# bottom VCC, RX, TX, GND, and the module (21 x 36 mm, pins centred on a short edge) lies
+# over the board to the left. J6 sits midway between the Dupont plugs on J5 and on J3, so
+# the module clears both by about 6 mm. It passes over R2, C4 and the right end of U2.
+J6_Y = g(83)
+GPS_W, GPS_H = 36.0, 21.0
+GPS_EDGE = 2.0              # pin row to the module's edge: an estimate, not measured
+pcb.place('J6', 'Connector_PinSocket_2.54mm', 'PinSocket_1x04_P2.54mm_Vertical', 'GPS module', g(153), J6_Y)
 for i, (x, y) in enumerate(((4, 37.5), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
     pcb.place(f'H{i + 1}', 'MountingHole', 'MountingHole_3.2mm_M3', 'M3', x, y)
 
@@ -64,6 +73,8 @@ for n in NETS['nets']:
             keep += [('J1', p) for p in NODEMCU_PADS[num]]
         elif ref == 'RV1':
             keep.append(('J5', num))                # the pot plugs into J5, pin for pin
+        elif ref == 'U7':
+            keep.append(('J6', num))                # so does the GPS module into J6
         else:
             keep.append((ref, num))
     if name in inv:
@@ -88,6 +99,16 @@ pcb.ref_at('J5', g(153), J5_Y - 2.4)
 for k, lab in enumerate(('GND', 'POT', '3V3')):
     pcb.text(lab, g(153) - 3.3, J5_Y + k * 2.54, 1.0)
 pcb.text('brightness', g(153) - 3.0, J5_Y + 3 * 2.54, 1.0)
+pcb.ref_at('J6', g(153), J6_Y - 2.4)
+for k, lab in enumerate(('VCC', 'RX', 'TX', 'GND')):
+    pcb.text(lab, g(153) - 3.3, J6_Y + k * 2.54, 1.0)
+pcb.text('GPS', g(153) - 3.0, J6_Y + 4 * 2.54, 1.0)
+# Where the module lies, on the fabrication layer only: it isn't in the Gerbers.
+gx1, gyc = g(153) + GPS_EDGE, J6_Y + 1.5 * 2.54
+gx0, gy0, gy1 = gx1 - GPS_W, gyc - GPS_H / 2, gyc + GPS_H / 2
+for a, b in (((gx0, gy0), (gx1, gy0)), ((gx1, gy0), (gx1, gy1)), ((gx1, gy1), (gx0, gy1)), ((gx0, gy1), (gx0, gy0))):
+    pcb.silk_line(*a, *b, layer=pcbnew.F_Fab, width=0.12)
+pcb.text('GPS module (U7) above the board', (gx0 + gx1) / 2, gy0 + 1.5, 1.0, layer=pcbnew.F_Fab)
 # Dupont plugs have no key, so every cable pin is named, with the cable's name below.
 for ref, pins, x1 in (('J2', J2_PINS, J2_X), ('J3', J3_PINS, J3_X)):
     pcb.pin_labels(ref, {str(p): label(n) for p, n in pins.items()}, J_Y - 1.5)
@@ -119,7 +140,7 @@ router.emit()
 pcb.ground_zone('GND', pcbnew.F_Cu)
 pcb.ground_zone('GND', pcbnew.B_Cu)
 pcb.keepout(ANTENNA, 'ESP-12E antenna')
-pcb.save({'Capacitor_THT', 'Connector_PinHeader_2.54mm', 'Diode_THT', 'MountingHole', 'Package_DIP',
+pcb.save({'Capacitor_THT', 'Connector_PinHeader_2.54mm', 'Connector_PinSocket_2.54mm', 'Diode_THT', 'MountingHole', 'Package_DIP',
           'Resistor_THT'},
          rules='(rule "GND pads also have a track"\n  (condition "A.NetName == \'GND\'")\n  (constraint min_resolved_spokes 1))\n')
 print('tracks', len(router.tracks), 'vias', len(router.vias), 'nets', len(expected))

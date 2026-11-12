@@ -4,7 +4,7 @@ This variant of the Epoch Clock replaces the Mega+WiFi R3 with a NodeMCU (ESP826
 
 | File | Contents |
 |---|---|
-| `wiring.svg` | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1 and the 74AHCT125 |
+| `wiring.svg` | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | `NodeMCU.ino` | The firmware. It needs only the ESP8266 core, no extra libraries. |
 | `secrets.example.h` | Template for the WiFi credentials |
 | `gps-test/` | A test sketch that reads the time from a GY-GPS6MV2 GPS module (see `gps-test/README.md`) |
@@ -41,11 +41,12 @@ Everything from the main build (U1–U5, R1–R2, C1–C4), plus:
 | D1, D2 | 1N5817 Schottky diode | Join the two 5 V inputs; see Power |
 | J4 | 2-pin header, 2.54 mm | Second 5 V input |
 | RV1 | Potentiometer, 100 kΩ linear (marked B100K) | Brightness; see Brightness |
+| U7 | GY-GPS6MV2 GPS module (u-blox NEO-6M) with its patch antenna | Optional; see GPS |
 | | 5 V USB charger, 1 A or more, and a micro-USB cable, or any 5 V supply on J4 | Replaces the barrel adapter |
 
 ## Wiring
 
-`wiring.svg` shows every connection. The dashed lines carry 3.3 V logic, before U6. These tables cover the new part of the circuit.
+`wiring.svg` shows every connection. The dashed lines carry 3.3 V logic: the signals before U6, and the GPS module's. These tables cover the new part of the circuit.
 
 **NodeMCU to U6 and the supply rails**
 
@@ -57,8 +58,10 @@ Everything from the main build (U1–U5, R1–R2, C1–C4), plus:
 | VU | | D2 anode; D2's cathode feeds the 5 V rail | USB 5 V |
 | VIN | | J4 pin 1 | 5 V from J4 |
 | G | | GND rail | GND |
-| 3V | | RV1 pin 3 | 3.3 V for the pot |
+| 3V | | RV1 pin 3, U7 VCC | 3.3 V for the pot and the GPS module |
 | A0 | ADC | RV1 pin 2 (wiper) | Brightness |
+| D2 | 4 | U7 TX | Serial from the GPS module |
+| D1 | 5 | U7 RX | Serial to the GPS module |
 
 **Brightness pot**
 
@@ -67,6 +70,17 @@ Everything from the main build (U1–U5, R1–R2, C1–C4), plus:
 | RV1 pin 1 | GND |
 | RV1 pin 2 (wiper, the middle pin) | NodeMCU A0 |
 | RV1 pin 3 | NodeMCU 3V (any of the three) |
+
+**GPS module (optional)**
+
+| Pin | Goes to |
+|---|---|
+| U7 VCC | NodeMCU 3V |
+| U7 RX | NodeMCU D1 |
+| U7 TX | NodeMCU D2 |
+| U7 GND | GND |
+
+On the main board, J6 makes these four connections; see GPS.
 
 **Second 5 V input**
 
@@ -96,8 +110,9 @@ U1 DOUT (pin 24) still feeds U2 DIN (pin 1) directly. Nothing goes from the 5 V 
 
 **Pin choice.**
 - D7, D5 and D6 have no role during boot.
+- D2 and D1 carry the GPS module's serial link. They also have no role during boot, and they have interrupts, which the software serial port needs. That leaves D0 as the only free pin, and it has no interrupt.
 - D3 (GPIO0), D4 (GPIO2) and D8 (GPIO15) set the boot mode, TX and RX carry the USB serial link, and SK, SD, SC and S1–S3 are wired to the flash chip.
-- D7 and D5 are the hardware-SPI MOSI and SCK pins, so a hardware-SPI driver could replace the bit-banged one later. LOAD would then have to move off D6, which is MISO, for example to D2.
+- D7 and D5 are the hardware-SPI MOSI and SCK pins, so a hardware-SPI driver could replace the bit-banged one later. LOAD would then have to move off D6, which is MISO, for example to D0.
 
 ### Complete connection list
 
@@ -108,9 +123,11 @@ Display pin names follow the datasheets, which are still unverified (see `../CON
 | +5V | D1 cathode, D2 cathode, U6.12 (4A), U6.13 (4OE), U6.14 (VCC), U1.19 (V+), U2.19 (V+), R1, R2, C1+, C2, C3+, C4, C5 |
 | USB_5V | J1 VU, D2 anode |
 | EXT_5V | J4.1 (+5V), D1 anode, J1 VIN |
-| GND | J1 G, J4.2, RV1.1, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
-| 3V3 | J1 3V, RV1.3 |
+| GND | J1 G, J4.2, RV1.1, U7.4 (GND), U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
+| 3V3 | J1 3V, RV1.3, U7.1 (VCC) |
 | POT | J1 A0, RV1.2 (wiper) |
+| GPS_TX | U7.3 (TX), J1 D2 |
+| GPS_RX | J1 D1, U7.2 (RX) |
 | DIN_3V3 | J1 D7, U6.5 (2A) |
 | CLK_3V3 | J1 D5, U6.9 (3A) |
 | LOAD_3V3 | J1 D6, U6.2 (1A) |
@@ -161,7 +178,7 @@ How the two inputs share the load:
 - The rail sits one diode drop, about 0.3 V, below the supply: around 4.7 V. That is within the MAX7219's 4.0–5.5 V and the 74AHCT125's 4.5–5.5 V. A supply of 5.0–5.25 V keeps some margin.
 - Brightness doesn't change, because the MAX7219 sets the segment current itself.
 
-The NodeMCU's own regulator makes 3.3 V for the ESP8266 only.
+The NodeMCU's own regulator makes 3.3 V for the ESP8266, the pot and the GPS module.
 
 The 5 V draw is the main build's power budget minus the ATmega2560 and its CH340G, plus about 10 mA for this board's CH340:
 
@@ -170,7 +187,7 @@ The 5 V draw is the main build's power budget minus the ATmega2560 and its CH340
 | 15 (full) | ≈ 270 mA | ≈ 500 mA |
 | 7 | ≈ 190 mA | ≈ 360 mA |
 
-A computer's 500 mA USB port therefore also works.
+A computer's 500 mA USB port therefore also works. The optional GPS module adds about 50 mA, which takes the worst case at full brightness to about 550 mA. With the module fitted, use a 1 A charger.
 
 **Check VIN before connecting both supplies at once.** With only USB plugged in, VIN should read well below 5 V against G; forum reports for this board give about 2 V. If it reads the same as VU, your board ties VIN straight to USB, and J4 and USB must not be connected at the same time.
 
@@ -200,6 +217,15 @@ On those, the last digit of the code is the number of zeros: 105 is 10 followed 
 - **Logging:** the serial monitor prints `brightness: N` on every change.
 
 Without a pot, A0 reads 0 and the display runs at its dimmest. To build without one, set `USE_POT` to `false`, and `INTENSITY` (0–15) then sets a fixed brightness.
+
+## GPS
+
+U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongside NTP. The clock firmware doesn't use it yet. `gps-test/` is a separate sketch that checks a module gets usable time, and its README covers wiring, the antenna and how to read the results.
+
+- It runs on the NodeMCU's 3.3 V, so its TX never goes above 3.3 V and needs no level shifting.
+- Its TX goes to D2 and its RX to D1, for a software serial port at 9600 baud. The firmware only needs RX to configure the module, for example to ask it whether it knows the current leap-second count.
+- Without the module the clock works as before. The software serial port turns on D2's internal pull-up, so the empty line stays idle.
+- On the main board it plugs straight into J6, or hangs on four wires from J6. See GPS module in `pcb/README.md`.
 
 ## Firmware
 
@@ -232,6 +258,7 @@ The display can stay connected while uploading, because flashing doesn't use D5�
 4. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see Brightness).
 5. Wire everything per `wiring.svg` and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
 6. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
+7. Optional: to check the GPS module, flash `gps-test/` in place of the clock firmware for a while; see `gps-test/README.md`.
 
 If something is wrong:
 
@@ -248,4 +275,4 @@ If something is wrong:
 
 ## How the diagram was made
 
-`tools/wiring_nodemcu.py` generated `wiring.svg` from the netlist of `../kicad/epoch-clock.kicad_sch`, with J1 swapped for the NodeMCU, U6 and C5 added, the second 5 V input (J4, D1, D2) added, and the brightness pot RV1 added. `tools/netlist.py` reads the netlist, and `tools/derive_nodemcu.py` makes the swap. Before writing the file, the script works out the connections again from the drawn wires alone and checks that they equal that netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the schematic's pin names. This variant has no KiCad schematic of its own. The circuit boards in `pcb/` are generated from the same netlist.
+`tools/wiring_nodemcu.py` generated `wiring.svg` from the netlist of `../kicad/epoch-clock.kicad_sch`, with J1 swapped for the NodeMCU, U6 and C5 added, the second 5 V input (J4, D1, D2) added, the brightness pot RV1 added, and the GPS module U7 added. `tools/netlist.py` reads the netlist, and `tools/derive_nodemcu.py` makes the swap. Before writing the file, the script works out the connections again from the drawn wires alone and checks that they equal that netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the schematic's pin names. This variant has no KiCad schematic of its own. The circuit boards in `pcb/` are generated from the same netlist.

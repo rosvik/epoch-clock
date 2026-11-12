@@ -15,7 +15,7 @@ J3_PINS = {1: 'U2_SEG_D', 2: 'U2_DIG0', 3: 'U2_SEG_DP', 4: 'U2_SEG_E', 5: 'U2_SE
 # NodeMCU_LoLin_V3 footprint pad numbers for the pins the clock uses.
 # The three 3V pads are joined on the NodeMCU, so the board uses one of them.
 NODEMCU_PADS = {'D7': ['6'], 'D6': ['7'], 'D5': ['8'], 'VU': ['28'], 'VIN': ['16'], 'G': ['2', '9', '17', '21', '29'],
-                '3V': ['10'], 'A0': ['30']}
+                '3V': ['10'], 'A0': ['30'], 'D2': ['13'], 'D1': ['14']}
 
 
 def label(net):

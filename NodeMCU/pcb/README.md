@@ -4,7 +4,7 @@ Two boards for the NodeMCU build: a main board with the electronics and a displa
 
 | Board | Size | Holds |
 |---|---|---|
-| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot |
+| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
 | Display | 141.4 × 32 mm | U5 5261AS, U3/U4 5641AS on the front; pin headers J2 and J3 on the back |
 
 Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
@@ -76,6 +76,8 @@ LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both or
 | 2 | Male pin header 1×10, 2.54 mm, straight | Main J3, display J3 | Already on hand |
 | 1 | Male pin header 1×3, 2.54 mm, straight | Main J5 | Already on hand |
 | 1 | Potentiometer, 100 kΩ linear (B100K), and a knob | On the box, wired to main J5 | Already on hand. See Brightness pot. |
+| 1 | Female header 1×4, 2.54 mm, standard 8.5 mm tall | Main J6 | Optional, for the GPS module |
+| 1 | GY-GPS6MV2 GPS module, with its patch antenna | Plugs into main J6 | Already on hand. Optional; see GPS module. |
 | 2 | 5641AS | Display U3, U4 | Already on hand |
 | 1 | 5261AS (10-pin) | Display U5 | Already on hand |
 | 1 | Dupont jumper wire strip, female to female, 2.54 mm, 40 wires | Both cables and the pot | One 40-wire strip makes both cables and the pot's three wires (see Cables). 20 cm is the common length; pick one that reaches between the boards in the box. |
@@ -118,13 +120,25 @@ The pot mounts on the box, and three wires join it to J5 on the main board: pot 
 
 Pot pin 1 is the left leg seen from the front, shaft toward you, legs down. `../README.md` (Brightness) explains why the B100K is the one to use.
 
+## GPS module
+
+The GY-GPS6MV2 is optional. Without it, J6 stays empty and the clock works as before.
+
+The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above R2, the edge of C4 and the right half of U2. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins sit about 2 mm from the module's edge.
+
+- **Sides:** J6 sits midway between the Dupont plugs on J5 and those on J3, so the module clears both by about 6 mm, and the bottom-right mounting hole by about 5 mm.
+- **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up. The tallest part under it is U2 in its socket, at roughly 8–9 mm. That leaves 2–3 mm, minus anything on the module's underside, so check the gap with the module plugged in. A taller female header gives more room.
+- **Support:** the module hangs from one row of four pins. A pad of double-sided foam tape on top of U2 steadies its far end and keeps its solder joints off the chip.
+- **On a cable instead:** if it doesn't fit, or the antenna needs a better spot, four female-to-female Dupont wires join J6 to the module, wire N to pin N, like the pot on J5.
+- **Reception:** on the board, the patch antenna sits just above the MAX7219s and the display cables, which switch fast and can add noise. If reception is poor, compare it with the module on a cable away from the board. `../gps-test/` shows the signal strength; its README also covers where to put the antenna.
+
 ## Assembly
 
 **Main board.** Solder the lowest parts first.
 1. Resistors and ceramic capacitors.
 2. The DIP sockets, notch to the left to match the silkscreen. Pin 1 is the square pad at the bottom left.
 3. The electrolytics: the + lead goes in the square pad marked +. The diodes: the banded end goes in the square pad marked K.
-4. The pin headers J2, J3, J4 and J5, plastic strip on the top side.
+4. The pin headers J2, J3, J4 and J5, and the female header J6, plastic on the top side.
 5. The NodeMCU's female headers: plug them onto the NodeMCU, set it in place and solder, so they line up.
 
 The NodeMCU goes in component side up, with its USB socket at the board's left edge.
@@ -139,7 +153,7 @@ Then follow the bring-up steps in `../README.md`.
 ## What was checked
 
 - **KiCad's design rules check:** 0 findings on both boards at every severity, including warnings, and 0 unconnected items. The check uses KiCad's default rules (0.2 mm clearance, 0.5 mm to the board edge), which are well within JLCPCB's limits. The one custom rule (`*.kicad_dru`) lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track.
-- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`, with J5 standing in for the pot. All 41 nets match.
+- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`, with J5 standing in for the pot and J6 for the GPS module. All 43 nets match.
 - **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
 
