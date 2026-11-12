@@ -8179,8 +8179,8 @@
 		(uuid "d1d305a5-e126-4e3f-a8f8-1ca1acd38c5d")
 	)
 	(gr_line
-		(start 163.155 146.015)
-		(end 199.155 146.015)
+		(start 163.855 143.365)
+		(end 199.155 143.365)
 		(stroke
 			(width 0.12)
 			(type default)
@@ -8189,8 +8189,8 @@
 		(uuid "a73227fe-fb72-4eea-a426-cddc25733046")
 	)
 	(gr_line
-		(start 163.155 167.015)
-		(end 163.155 146.015)
+		(start 163.855 169.665)
+		(end 163.855 143.365)
 		(stroke
 			(width 0.12)
 			(type default)
@@ -8199,8 +8199,8 @@
 		(uuid "40fe41f4-2c76-432f-8edf-50c0385e7787")
 	)
 	(gr_line
-		(start 199.155 146.015)
-		(end 199.155 167.015)
+		(start 199.155 143.365)
+		(end 199.155 169.665)
 		(stroke
 			(width 0.12)
 			(type default)
@@ -8209,8 +8209,8 @@
 		(uuid "94411f2a-30db-45e8-91e0-04f5e13a7b5d")
 	)
 	(gr_line
-		(start 199.155 167.015)
-		(end 163.155 167.015)
+		(start 199.155 169.665)
+		(end 163.855 169.665)
 		(stroke
 			(width 0.12)
 			(type default)
@@ -8715,7 +8715,7 @@
 		)
 	)
 	(gr_text "GPS module (U7) above the board"
-		(at 181.155 147.515 0)
+		(at 181.505 144.865 0)
 		(layer "F.Fab")
 		(uuid "f2f5cf4b-a0fa-4fc2-bd6d-6f1721857511")
 		(effects

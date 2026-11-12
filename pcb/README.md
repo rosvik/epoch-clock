@@ -127,9 +127,9 @@ The pot mounts on the box, and three wires join it to J5 on the main board: pot 
 
 The GY-GPS6MV2 is optional. Without it, J6 stays empty.
 
-The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above R2, the edge of C4 and the right half of U2. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins sit about 2 mm from the module's edge.
+The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above R2 and the right half of U2, with its far edge at C4. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins are centred on one of the module's short edges, about 2 mm in from it.
 
-- **Sides:** J6 sits midway between the Dupont plugs on J5 and those on J3, so the module clears both by about 6 mm, and the bottom-right mounting hole by about 5 mm.
+- **Sides:** the module measures 26.3 × 35.3 mm. J6 sits midway between the Dupont plugs on J5 and those on J3, so the module clears both by about 3.4 mm, and the bottom-right mounting hole by about 3 mm.
 - **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up. The tallest part under it is U2 in its socket, at roughly 8–9 mm. That leaves 2–3 mm, minus anything on the module's underside, so check the gap with the module plugged in. A taller female header gives more room.
 - **Support:** the module hangs from one row of four pins. A pad of double-sided foam tape on top of U2 steadies its far end and keeps its solder joints off the chip.
 - **On a cable instead:** if it doesn't fit, or the antenna needs a better spot, four female-to-female Dupont wires join J6 to the module, wire N to pin N, like the pot on J5.
@@ -161,7 +161,7 @@ Then follow [Bring-up](../README.md#bring-up).
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
 - **Gerber zips:** re-exported from the board files and compared with the zips in `pcb/`: identical apart from timestamps.
 
-Not checked: the displays' pinouts with a multimeter (only against the datasheets; see [Checked against the parts](#checked-against-the-parts)), the GPS module's size and pin order against the J6 layout, the NodeMCU's VIN pin ([Power](../README.md#power)), and JLCPCB's own production review, which runs when you upload.
+Not checked: the displays' pinouts with a multimeter (only against the datasheets; see [Checked against the parts](#checked-against-the-parts)), where the GPS module's pins sit on its edge, and their order, against the J6 layout, the NodeMCU's VIN pin ([Power](../README.md#power)), and JLCPCB's own production review, which runs when you upload.
 
 ## Editing and rebuilding
 

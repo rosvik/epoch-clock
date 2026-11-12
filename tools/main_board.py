@@ -49,11 +49,12 @@ pcb.place('D2', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(12
 J5_Y = g(53)
 pcb.place('J5', 'Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical', 'brightness pot', g(153), J5_Y)
 # GPS module socket in the same column. The GY-GPS6MV2's own male pins plug in, top to
-# bottom VCC, RX, TX, GND, and the module (21 x 36 mm, pins centred on a short edge) lies
-# over the board to the left. J6 sits midway between the Dupont plugs on J5 and on J3, so
-# the module clears both by about 6 mm. It passes over R2, C4 and the right end of U2.
+# bottom VCC, RX, TX, GND, and the module (26.3 x 35.3 mm, measured; pins assumed centred on
+# a short edge) lies over the board to the left. J6 sits midway between the Dupont plugs on J5
+# and on J3, so the module clears both by about 3.4 mm. It passes over R2 and the right half
+# of U2, and its far edge ends at C4.
 J6_Y = g(83)
-GPS_W, GPS_H = 36.0, 21.0
+GPS_W, GPS_H = 35.3, 26.3
 GPS_EDGE = 2.0              # pin row to the module's edge: an estimate, not measured
 pcb.place('J6', 'Connector_PinSocket_2.54mm', 'PinSocket_1x04_P2.54mm_Vertical', 'GPS module', g(153), J6_Y)
 for i, (x, y) in enumerate(((4, 37.5), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
