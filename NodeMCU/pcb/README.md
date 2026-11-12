@@ -1,0 +1,148 @@
+# Epoch Clock · circuit boards
+
+Two boards for the NodeMCU build: a main board with the electronics and a display board with the three displays. Two strips of Dupont jumper wires join them. The circuit is exactly the one in `../wiring.svg`; only the cable connectors are new.
+
+| Board | Size | Holds |
+|---|---|---|
+| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2 |
+| Display | 141.4 × 32 mm | U5 5261AS, U3/U4 5641AS on the front; pin headers J2 and J3 on the back |
+
+Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
+
+| | |
+|---|---|
+| ![Main board, top](main/render-top.jpg) | ![Display board, front](display/render-front.jpg) ![Display board, back](display/render-back.jpg) |
+
+Status: designed and checked in KiCad, not yet ordered or built.
+
+## Before ordering
+
+The boards hard-wire two things that haven't been measured yet. Check both first, because a wrong pin here means a useless board.
+
+1. **Display pinouts.** They come from the XLITX datasheets (see `../../CONTEXT.md`). Check every 5641AS and the 5261AS with a multimeter in diode mode. The pins should match `../wiring.svg`: on the 5641AS, pin 1 is e, 12 is the leftmost digit, and so on.
+2. **The NodeMCU's pin rows.** The footprint expects 27.94 mm (1.1 in) between the two rows, which is the LoLin V3 size. Narrow "Amica" boards (22.86 mm) won't fit. The footprint also assumes the first pin is about 10.5 mm from the USB end, measured from a photo. That only affects how far the USB socket sits from the board edge.
+3. **The NodeMCU's VIN pin**, if you want to use J4 and USB at the same time. With only USB plugged in, VIN should read well below 5 V. See Power in `../README.md`.
+
+## Ordering from JLCPCB
+
+Upload each zip separately at jlcpcb.com (Order now → Add Gerber file):
+
+- `epoch-clock-main-jlcpcb.zip`
+- `epoch-clock-display-jlcpcb.zip`
+
+The viewer should show the board as in the renders above. Pick these options and leave the rest at their defaults:
+
+| Option | Choice |
+|---|---|
+| Base material, layers | FR-4, 2 |
+| PCB qty | 5 (the minimum) |
+| Delivery format | Single PCB |
+| PCB thickness | 1.6 mm |
+| PCB colour, silkscreen | Any. Green with white silkscreen is cheapest and fastest. |
+| Surface finish | HASL (with lead) or LeadFree HASL |
+| Outer copper weight | 1 oz |
+| Via covering | Tented |
+| Mark on PCB | Order number, specify position. Both boards have a `JLCJLCJLCJLC` placeholder on the back for it. |
+| PCB assembly | Off. Everything is through-hole and easy to hand-solder. |
+
+Each zip holds the copper, solder mask, silkscreen and outline Gerbers plus separate plated and non-plated Excellon drill files. They were exported with the settings in JLCPCB's KiCad guide: Protel file extensions, no X2 attributes, and silkscreen clipped by the solder mask.
+
+**Cost.**
+- The main board falls in the $2-for-5 tier.
+- The display board is priced by size, so expect a few dollars more. JLCPCB's quote shows the exact amount.
+- Shipping is usually the biggest part of the bill.
+- JLCPCB collects Norway's 25% VAT at checkout, so the carrier won't charge anything on delivery.
+
+## Parts
+
+The IC sockets come with specific LCSC part numbers. The render uses KiCad's generic 3D model of a stamped DIP socket, and the listed sockets are standard versions that fit the same footprint. They cost under $2 at LCSC's prices when checked, though some cheap LCSC parts come in minimum lots of a few pieces.
+
+LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both orders, then email support@lcsc.com with both order numbers, as described on LCSC's help page "Combine LCSC and JLCPCB Orders in One Shipment".
+
+| Qty | Part | Where | Notes |
+|---|---|---|---|
+| 1 | NodeMCU LoLin V3 (ESP-12E, CH340) | Main J1 | Already on hand |
+| 2 | Female header 1×15, 2.54 mm | Main J1 | The NodeMCU plugs into these |
+| 2 | MAX7219CNG | Main U1, U2 | Narrow (0.3 in) DIP-24 |
+| 2 | IC socket DIP-24, narrow (0.3 in): BOOMELE IC-24P (Narrow), LCSC **C5302** | Main U1, U2 | Stamped contacts with square holes, like the render. Alternative: Ckmtw Z-ICS0S24P-NG00, LCSC C146581 |
+| 1 | 74AHCT125 (for example SN74AHCT125N); 74HCT125 also works | Main U6 | DIP-14 |
+| 1 | IC socket DIP-14: BOOMELE IC-14P, LCSC **C2325** | Main U6 | Same series as the DIP-24 sockets |
+| 2 | 18 kΩ resistor, ¼ W | Main R1, R2 | 10.16 mm (0.4 in) between holes |
+| 2 | 10 µF electrolytic, 10 V or more, 5 mm diameter, 2.0 mm lead spacing | Main C1, C3 | Polarised |
+| 3 | 100 nF ceramic, 5 mm lead spacing | Main C2, C4, C5 | 2.54 mm parts fit if their leads are bent out |
+| 2 | 1N5817 Schottky diode (DO-41) | Main D1, D2 | 10.16 mm between holes |
+| 1 | Pin header 1×2, 2.54 mm | Main J4 | Second 5 V input; a supply with Dupont leads plugs straight on |
+| 2 | Male pin header 1×16, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from 1×40 breakaway strips: two strips make all four cable headers and J4. |
+| 2 | Male pin header 1×10, 2.54 mm, straight | Main J3, display J3 | Already on hand |
+| 2 | 5641AS | Display U3, U4 | Already on hand |
+| 1 | 5261AS (10-pin) | Display U5 | Already on hand |
+| 1 | Dupont jumper wire strip, female to female, 2.54 mm, 40 wires | Both cables | One 40-wire strip makes both cables (see Cables). 20 cm is the common length; pick one that reaches between the boards in the box. |
+| 8 | M3 screws and standoffs | Mounting holes | |
+
+## Cables
+
+Both cables come from one 40-wire strip of female-to-female Dupont jumpers. Peel off a strip of 16 wires for J2 and a strip of 10 for J3. Keep each strip joined. The colours repeat every ten wires, so a joined strip is the easiest way to keep the order.
+
+Each header is a single row, so a strip plugs straight on: wire N goes on pin N at both ends. Pin 1 is the square pad at the left end, labelled D on both boards; on the display board that is the left end as seen from the back. Put the same colour on pin 1 at both ends, then check two or three wires by their pin labels, which are the same on both boards.
+
+Dupont plugs have no key, so nothing stops a strip going on backwards or one pin off. The cables carry no power or ground, so a wrong plug shows scrambled or missing segments; it doesn't short the supply. Dupont plugs hold by friction only. Once the clock works, a strip of tape or a dab of hot glue along each row keeps them on.
+
+The cables carry only the MAX7219 segment and digit lines:
+
+| Pin | J2 (U1) | J3 (U2) |
+|---|---|---|
+| 1 | SEG D | SEG D |
+| 2 | DIG0 | DIG0 |
+| 3 | SEG DP | SEG DP |
+| 4 | DIG4 | SEG E |
+| 5 | SEG E | SEG C |
+| 6 | DIG6 | SEG G |
+| 7 | SEG C | SEG B |
+| 8 | DIG2 | SEG F |
+| 9 | SEG G | SEG A |
+| 10 | DIG3 | DIG1 |
+| 11 | SEG B | |
+| 12 | DIG7 | |
+| 13 | SEG F | |
+| 14 | DIG5 | |
+| 15 | SEG A | |
+| 16 | DIG1 | |
+
+The order looks random but keeps the main board's tracks short: it alternates between the MAX7219's two pin rows.
+
+## Assembly
+
+**Main board.** Solder the lowest parts first.
+1. Resistors and ceramic capacitors.
+2. The DIP sockets, notch to the left to match the silkscreen. Pin 1 is the square pad at the bottom left.
+3. The electrolytics: the + lead goes in the square pad marked +. The diodes: the banded end goes in the square pad marked K.
+4. The pin headers J2, J3 and J4, plastic strip on the top side.
+5. The NodeMCU's female headers: plug them onto the NodeMCU, set it in place and solder, so they line up.
+
+The NodeMCU goes in component side up, with its USB socket at the board's left edge.
+
+**Display board.**
+1. Put the two pin headers in from the back, plastic strip on the back, and solder them on the front, in the strip below the displays.
+2. Then fit the displays on the front, decimal points at the bottom right. Pin 1 is the square pad at the bottom left of each display.
+3. Trim the display leads on the back.
+
+Then follow the bring-up steps in `../README.md`.
+
+## What was checked
+
+- **KiCad's design rules check:** 0 findings on both boards at every severity, including warnings, and 0 unconnected items. The check uses KiCad's default rules (0.2 mm clearance, 0.5 mm to the board edge), which are well within JLCPCB's limits. The one custom rule (`*.kicad_dru`) lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track.
+- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`. All 39 nets match.
+- **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
+- **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
+
+Not checked: the fit of real parts (see "Before ordering"), and JLCPCB's own production review, which runs when you upload.
+
+## Editing and rebuilding
+
+Open `main/epoch-clock-main.kicad_pro` or `display/epoch-clock-display.kicad_pro` in KiCad 10. The custom footprints (NodeMCU, 5261AS) are in `epoch-clock.pretty`.
+
+The boards are generated by the scripts in `../tools/`:
+- `main_board.py` and `display_board.py` place the parts.
+- `pcbkit.py` routes them on a 0.635 mm grid.
+
+`../tools/build_pcb.sh` rebuilds everything from the KiCad schematic, re-runs every check above and rewrites the zips and renders. It overwrites hand edits, so after editing a board in KiCad, export its Gerbers from KiCad instead. There is no separate schematic for the two boards; their netlist is the clock's schematic with the changes in `../tools/derive_nodemcu.py`.

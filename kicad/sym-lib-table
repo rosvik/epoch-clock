@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "epoch-clock")(type "KiCad")(uri "${KIPRJMOD}/epoch-clock.kicad_sym")(options "")(descr ""))
+)
