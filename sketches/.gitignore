@@ -1,0 +1,4 @@
+# WiFi credentials; copy secrets.example.h
+secrets.h
+# arduino-cli output
+build/

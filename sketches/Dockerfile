@@ -1,7 +1,7 @@
 # Build environment for the NodeMCU sketches: arduino-cli and the ESP8266 core
 # on ARM64 Linux. The core's macOS compiler is an Intel binary that needs
 # Rosetta on Apple Silicon, but its Linux ARM64 compiler runs natively in
-# OrbStack or Docker. gps-test/Makefile builds the image and uses it.
+# OrbStack or Docker. esp8266.mk builds the image and uses it.
 FROM debian:bookworm-slim
 
 RUN apt-get update \

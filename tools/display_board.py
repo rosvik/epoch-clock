@@ -4,7 +4,7 @@ displays, so their solder joints aren't hidden under a display.
 
 Display centres are 38.1 and 50.8 mm apart, so all ten digits sit 12.7 mm apart.
 
-usage (KiCad's Python): display_board.py nets-nodemcu.json OUT.kicad_pcb
+usage (KiCad's Python): display_board.py netlist.json OUT.kicad_pcb
 """
 import json
 import os

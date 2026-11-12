@@ -1,6 +1,6 @@
 # Epoch Clock · circuit boards
 
-Two boards for the NodeMCU build: a main board with the electronics and a display board with the three displays. Two strips of Dupont jumper wires join them. The circuit is exactly the one in `../wiring.svg`; only the cable connectors are new.
+Two boards for the clock: a main board with the electronics and a display board with the three displays. Two strips of Dupont jumper wires join them. The circuit is the one in [`wiring.svg`](../wiring.svg), plus headers for the cables between the boards (J2, J3), the pot (J5) and the GPS module (J6).
 
 | Board | Size | Holds |
 |---|---|---|
@@ -13,15 +13,13 @@ Both boards are 2-layer, through-hole only, with M3 mounting holes. The main boa
 |---|---|
 | ![Main board, top](main/render-top.jpg) | ![Display board, front](display/render-front.jpg) ![Display board, back](display/render-back.jpg) |
 
-Status: designed and checked in KiCad, not yet ordered or built.
-
 ## Before ordering
 
-The boards hard-wire two things that haven't been measured yet. Check both first, because a wrong pin here means a useless board.
+None of these have been measured yet. The boards hard-wire the first two, so a wrong pin there means a useless board.
 
-1. **Display pinouts.** They come from the XLITX datasheets (see `../../CONTEXT.md`). Check every 5641AS and the 5261AS with a multimeter in diode mode. The pins should match `../wiring.svg`: on the 5641AS, pin 1 is e, 12 is the leftmost digit, and so on.
+1. **Display pinouts.** They come from the XLITX datasheets. The 5641AS pinout is taken from the 5641BS datasheet, which shares it, and matches KiCad's CC56-12EWA symbol. The 5261AS pinout is from the 10-pin variant's page. Check every 5641AS and the 5261AS with a multimeter in diode mode. The pins should match [`wiring.svg`](../wiring.svg): on the 5641AS, pin 1 is e, 12 is the leftmost digit, and so on.
 2. **The NodeMCU's pin rows.** The footprint expects 27.94 mm (1.1 in) between the two rows, which is the LoLin V3 size. Narrow "Amica" boards (22.86 mm) won't fit. The footprint also assumes the first pin is about 10.5 mm from the USB end, measured from a photo. That only affects how far the USB socket sits from the board edge.
-3. **The NodeMCU's VIN pin**, if you want to use J4 and USB at the same time. With only USB plugged in, VIN should read well below 5 V. See Power in `../README.md`.
+3. **The NodeMCU's VIN pin**, if you want to use J4 and USB at the same time. With only USB plugged in, VIN should read well below 5 V. See [Power](../README.md#power).
 
 ## Ordering from JLCPCB
 
@@ -118,11 +116,11 @@ The order looks random but keeps the main board's tracks short: it alternates be
 
 The pot mounts on the box, and three wires join it to J5 on the main board: pot pin 1 to J5 pin 1 (GND), the middle pin to pin 2 (POT), pin 3 to pin 3 (3V3). Clockwise is then brighter. Peel three wires off the spare part of the Dupont strip. Panel pots usually have solder lugs that a Dupont plug won't grip. Cut the wires, solder the cut ends to the lugs and plug the other ends onto J5.
 
-Pot pin 1 is the left leg seen from the front, shaft toward you, legs down. `../README.md` (Brightness) explains why the B100K is the one to use.
+[Brightness](../README.md#brightness) explains which pin is which, and why the B100K is the one to use.
 
 ## GPS module
 
-The GY-GPS6MV2 is optional. Without it, J6 stays empty and the clock works as before.
+The GY-GPS6MV2 is optional. Without it, J6 stays empty.
 
 The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above R2, the edge of C4 and the right half of U2. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins sit about 2 mm from the module's edge.
 
@@ -130,7 +128,7 @@ The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, T
 - **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up. The tallest part under it is U2 in its socket, at roughly 8–9 mm. That leaves 2–3 mm, minus anything on the module's underside, so check the gap with the module plugged in. A taller female header gives more room.
 - **Support:** the module hangs from one row of four pins. A pad of double-sided foam tape on top of U2 steadies its far end and keeps its solder joints off the chip.
 - **On a cable instead:** if it doesn't fit, or the antenna needs a better spot, four female-to-female Dupont wires join J6 to the module, wire N to pin N, like the pot on J5.
-- **Reception:** on the board, the patch antenna sits just above the MAX7219s and the display cables, which switch fast and can add noise. If reception is poor, compare it with the module on a cable away from the board. `../gps-test/` shows the signal strength; its README also covers where to put the antenna.
+- **Reception:** on the board, the patch antenna sits just above the MAX7219s and the display cables, which switch fast and can add noise. If reception is poor, compare it with the module on a cable away from the board. [`gps-test`](../sketches/gps-test/) shows the signal strength, and [GPS](../README.md#gps) covers where to put the antenna.
 
 ## Assembly
 
@@ -148,12 +146,12 @@ The NodeMCU goes in component side up, with its USB socket at the board's left e
 2. Then fit the displays on the front, decimal points at the bottom right. Pin 1 is the square pad at the bottom left of each display.
 3. Trim the display leads on the back.
 
-Then follow the bring-up steps in `../README.md`.
+Then follow [Bring-up](../README.md#bring-up).
 
 ## What was checked
 
 - **KiCad's design rules check:** 0 findings on both boards at every severity, including warnings, and 0 unconnected items. The check uses KiCad's default rules (0.2 mm clearance, 0.5 mm to the board edge), which are well within JLCPCB's limits. The one custom rule (`*.kicad_dru`) lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track.
-- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`, with J5 standing in for the pot and J6 for the GPS module. All 43 nets match.
+- **Both boards together:** [`tools/verify_boards.py`](../tools/verify_boards.py) reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist, [`tools/netlist.json`](../tools/netlist.json), with J5 standing in for the pot and J6 for the GPS module. All 43 nets match.
 - **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
 
@@ -163,8 +161,4 @@ Not checked: the fit of real parts (see "Before ordering"), and JLCPCB's own pro
 
 Open `main/epoch-clock-main.kicad_pro` or `display/epoch-clock-display.kicad_pro` in KiCad 10. The custom footprints (NodeMCU, 5261AS) are in `epoch-clock.pretty`.
 
-The boards are generated by the scripts in `../tools/`:
-- `main_board.py` and `display_board.py` place the parts.
-- `pcbkit.py` routes them on a 0.635 mm grid.
-
-`../tools/build_pcb.sh` rebuilds everything from the KiCad schematic, re-runs every check above and rewrites the zips and renders. It overwrites hand edits, so after editing a board in KiCad, export its Gerbers from KiCad instead. There is no separate schematic for the two boards; their netlist is the clock's schematic with the changes in `../tools/derive_nodemcu.py`.
+The scripts in [`tools/`](../tools/) generate both boards from the netlist. `tools/build_pcb.sh` rebuilds them, re-runs every check above and rewrites the zips and renders; see the [tools README](../tools/README.md). A rebuild overwrites hand edits, so after editing a board in KiCad, export its Gerbers from KiCad instead, with the settings under [Ordering from JLCPCB](#ordering-from-jlcpcb).

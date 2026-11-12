@@ -1,18 +1,18 @@
 #!/bin/sh
-# Rebuild both boards from kicad/epoch-clock.kicad_sch, check them, and write the
-# JLCPCB zips, previews and wiring diagram. Run from NodeMCU/.
+# Rebuild the wiring diagram and both boards from tools/netlist.json, check them,
+# and write the JLCPCB zips and renders. Run from the repository root.
 set -e
 KP=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 T=$(mktemp -d)
 quiet() { grep -v -e 'wxApp' -e 'duplicate image handler' || true; }
 
-python3 -I tools/netlist.py ../kicad/epoch-clock.kicad_sch > "$T/nets.json"
-python3 -I tools/derive_nodemcu.py "$T/nets.json" > "$T/nets-nodemcu.json"
-python3 -I tools/wiring_nodemcu.py "$T/nets-nodemcu.json" wiring.svg
+N=tools/netlist.json
+
+python3 -I tools/wiring.py $N wiring.svg
 $KP tools/footprints.py pcb/epoch-clock.pretty 2>&1 | quiet
-$KP tools/main_board.py "$T/nets-nodemcu.json" pcb/main/epoch-clock-main.kicad_pcb 2>&1 | quiet
-$KP tools/display_board.py "$T/nets-nodemcu.json" pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
+$KP tools/main_board.py $N pcb/main/epoch-clock-main.kicad_pcb 2>&1 | quiet
+$KP tools/display_board.py $N pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
 
 for b in main display; do
   f=pcb/$b/epoch-clock-$b.kicad_pcb
@@ -27,7 +27,7 @@ for b in main display; do
   rm -f "pcb/epoch-clock-$b-jlcpcb.zip"
   (cd "$T/$b" && zip -q -X - *.gtl *.gbl *.gts *.gbs *.gto *.gbo *.gm1 *-PTH.drl *-NPTH.drl) > "pcb/epoch-clock-$b-jlcpcb.zip"
 done
-$KP tools/verify_boards.py "$T/nets-nodemcu.json" pcb/main/epoch-clock-main.kicad_pcb pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
+$KP tools/verify_boards.py $N pcb/main/epoch-clock-main.kicad_pcb pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
 
 $K pcb render --side top --quality high -w 1400 -h 1150 --background opaque -o pcb/main/render-top.jpg pcb/main/epoch-clock-main.kicad_pcb > /dev/null
 $K pcb render --side bottom --quality high -w 1400 -h 1150 --background opaque -o pcb/main/render-bottom.jpg pcb/main/epoch-clock-main.kicad_pcb > /dev/null

@@ -1,11 +1,9 @@
-"""Draw the NodeMCU Epoch Clock wiring diagram as SVG.
+"""Draw the Epoch Clock wiring diagram as SVG.
 
-The netlist comes from derive_nodemcu.py: the KiCad netlist with J1 swapped for a
-NodeMCU and a 74AHCT125 (U6) added. Every wire is routed from layout rules below.
-Before writing, the script rebuilds connectivity from the drawn wires alone and
-fails unless it equals that netlist.
+Every wire is routed from layout rules below. Before writing, the script rebuilds
+connectivity from the drawn wires alone and fails unless it equals the netlist.
 
-usage: wiring_nodemcu.py nets-nodemcu.json out.svg [--optimize]
+usage: wiring.py netlist.json out.svg [--optimize]
 """
 import itertools, json, random, sys
 from collections import defaultdict
@@ -828,9 +826,9 @@ def render(sh, info):
 
 def legend_and_text(sh):
     o = []
-    o.append(text(40, 52, 'Epoch Clock · NodeMCU wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection for the NodeMCU build, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
-                  'Derived from kicad/epoch-clock.kicad_sch with J1 replaced and U6 added, and checked against that netlist.',
+    o.append(text(40, 52, 'Epoch Clock · wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
+    o.append(text(40, 76, 'Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
+                  'Generated from tools/netlist.json and checked against it.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
         o.append(f'<text x="{x0}" y="{TITLE_Y}" class="var-sans" font-size="15" fill="{C["ink"]}">'
@@ -922,8 +920,8 @@ def nc_mark(x, y):
 def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
-<title id="t">Epoch Clock NodeMCU wiring diagram</title>
-<desc id="d">Pin-level wiring of the NodeMCU build of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<title id="t">Epoch Clock wiring diagram</title>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

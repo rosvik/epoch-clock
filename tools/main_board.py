@@ -4,7 +4,7 @@ display board, a second 5 V input (J4) joined to the USB supply through Schottky
 diodes D1 and D2, a header (J5) for the brightness pot, which mounts off the board, and
 a female header (J6) for an optional GPS module, which plugs straight in or hangs on a cable.
 
-usage (KiCad's Python): main_board.py nets-nodemcu.json OUT.kicad_pcb
+usage (KiCad's Python): main_board.py netlist.json OUT.kicad_pcb
 """
 import json
 import os

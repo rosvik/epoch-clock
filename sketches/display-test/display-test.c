@@ -1,7 +1,7 @@
 // Epoch Clock display test for an Arduino Nano (ATmega328P, 16 MHz).
 //
 // Starts on 1234567890 and adds one to every digit (mod 10) once a second.
-// Pins match the wiring diagram: D12 DIN, D11 CLK, D10 LOAD. The D13 LED
+// Pins: D12 DIN, D11 CLK, D10 LOAD, wired straight to the MAX7219s. The D13 LED
 // toggles on each step, so the program is visibly running even if the
 // display wiring is wrong. Serial (9600 baud) logs each boot and step.
 //

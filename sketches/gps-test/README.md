@@ -1,43 +1,19 @@
 # GPS test
 
-Checks whether a GY-GPS6MV2 (u-blox NEO-6M) gives the NodeMCU usable time. The sketch reads the GPS's NMEA output and reports the receiver's state, the time it gets and, when it can reach NTP, how far the GPS time is from NTP. It needs nothing from the display circuit.
+Checks whether a GY-GPS6MV2 (u-blox NEO-6M) gives the NodeMCU usable time. The sketch reads the GPS's NMEA output and reports the receiver's state, the time it gets and, when it can reach NTP, how far the GPS time is from NTP. It needs nothing from the display circuit, so a bare NodeMCU and the module are enough.
 
 | File | Contents |
 |---|---|
-| `gps-test.ino` | The sketch. It needs only the ESP8266 core, no extra libraries. |
+| `gps-test.ino` | The sketch |
 | `nmea.h` | NMEA parser, plain C++ so it can be tested on a computer |
 
 ## Wiring
 
-Unplug USB before wiring. D1 and D2 below are NodeMCU pins, not the clock's diodes D1 and D2.
-
-| GPS pin | NodeMCU pin | Notes |
-|---|---|---|
-| VCC | 3V | Any of the three |
-| GND | G | |
-| TX | D2 (GPIO4) | GPS data into the NodeMCU |
-| RX | D1 (GPIO5) | Optional: the test only listens. Needed later only to configure the GPS. |
-
-On the clock's main board, the module plugs straight into J6, which makes the same four connections. See GPS module in `../pcb/README.md`.
-
-- **Why 3V.** The module has its own regulator and also takes 5 V. On 3V its TX can never exceed 3.3 V, which is the most the ESP8266's pins should see. It draws about 50 mA, well within the NodeMCU's 3.3 V regulator.
-- **Why D1 and D2.** D5–D7 drive the display and A0 reads the pot, so D1 and D2 stay free when the GPS joins the clock. D3, D4 and D8 set the boot mode at power-up, and the GPS's TX idles high, which on D8 would stop the board from booting. D0 has no interrupt, which the software serial port needs.
-- **Antenna.** Click the patch antenna onto the module's small round connector. The ceramic face goes up, toward the sky. Outdoors works best, a windowsill sometimes, deeper indoors rarely.
+Unplug USB, then wire the module as in the GPS table under [Wiring](../../README.md#wiring), or plug it into [J6](../../pcb/README.md#gps-module) on the main board. The test only listens, so the module's RX wire is optional. Antenna placement is under [GPS](../../README.md#gps).
 
 ## Build and upload
 
-`make flash` compiles the sketch in an ARM64 Linux container and flashes it from the Mac. The ESP8266 core's macOS compiler is an Intel binary that needs Rosetta on Apple Silicon. Its Linux ARM64 compiler runs natively in the container. You need:
-- OrbStack, or Docker Desktop, running. The first `make` builds the `epoch-clock-esp8266` image from `../Dockerfile`, which takes a minute or two.
-- esptool for flashing: `brew install esptool`
-- arduino-cli for `make monitor`: `brew install arduino-cli`
-
-```sh
-make            # compile into build/
-make flash      # compile, then write to the NodeMCU on /dev/cu.usbserial-*
-make monitor    # serial log at 115200 baud; quit with Ctrl-C
-```
-
-The build picks up the WiFi credentials from `../secrets.h`, the same file the clock sketch uses. Without it, the board runs only its own network and skips NTP. Override the port with `make flash PORT=/dev/cu.usbserial-XXXX`, and slow the upload with `BAUD=115200` if it fails.
+Build and flash it as described in [Building the NodeMCU sketches](../README.md#building-the-nodemcu-sketches). Without `secrets.h`, the board runs only its own network and skips NTP.
 
 ## Following it away from the computer
 

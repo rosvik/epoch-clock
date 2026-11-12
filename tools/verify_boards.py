@@ -1,11 +1,11 @@
 """Check the two boards together against the clock's netlist.
 
 Reads the pad nets from both .kicad_pcb files, joins J2 and J3 pin for pin as the
-cables do, and compares every resulting net with nets-nodemcu.json (the
-KiCad schematic's netlist with the NodeMCU changes). KiCad's DRC separately checks
-that the copper on each board really connects each net and shorts none.
+cables do, and compares every resulting net with netlist.json. KiCad's DRC
+separately checks that the copper on each board really connects each net and
+shorts none.
 
-usage (KiCad's Python): verify_boards.py nets-nodemcu.json main.kicad_pcb display.kicad_pcb
+usage (KiCad's Python): verify_boards.py netlist.json main.kicad_pcb display.kicad_pcb
 """
 import json
 import os

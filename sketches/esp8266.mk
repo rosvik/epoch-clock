@@ -1,13 +1,13 @@
-# Compiles in an ARM64 Linux container (OrbStack or Docker) and flashes from
-# the Mac. The ESP8266 core's macOS compiler is an Intel binary that would
-# need Rosetta; its Linux ARM64 compiler runs natively in the container.
+# Shared rules for the ESP8266 sketches; each sketch's Makefile includes this
+# file. Compiles in an ARM64 Linux container built from Dockerfile and flashes
+# from the Mac. See README.md.
 #
 #   make          compile into build/
-#   make flash    compile, then write to the NodeMCU (needs: brew install esptool)
+#   make flash    compile, then write to the NodeMCU on /dev/cu.usbserial-*
 #   make monitor  serial monitor at 115200 baud; quit with Ctrl-C
 #
-# The container sees the whole NodeMCU directory and has it on the include
-# path, so ../secrets.h holds the WiFi credentials for this sketch too.
+# The container sees the whole sketches/ directory and has it on the include
+# path, so every sketch finds secrets.h here.
 
 SKETCH := $(notdir $(CURDIR))
 IMAGE := epoch-clock-esp8266
@@ -16,7 +16,7 @@ PORT ?= $(firstword $(wildcard /dev/cu.usbserial-*))
 BAUD ?= 460800
 BIN := build/$(SKETCH).ino.bin
 
-$(BIN): $(wildcard *.ino *.h ../secrets.h ../Dockerfile)
+$(BIN): $(wildcard *.ino *.h ../secrets.h ../Dockerfile ../esp8266.mk)
 	docker build -q -t $(IMAGE) - < ../Dockerfile
 	docker run --rm -v "$(abspath ..)":/src -v $(IMAGE)-cache:/root/.cache/arduino \
 	  -w /src/$(SKETCH) $(IMAGE) arduino-cli compile --fqbn $(FQBN) --warnings all \

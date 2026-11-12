@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1160" width="1660" height="1160" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1918 1550" width="1918" height="1550" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a Mega+WiFi R3 (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) on pins D12, D11 and D10. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2 and C4 (100 nanofarad) decouple each chip.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono { font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 .var-sans { font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .pinstub { stroke: #8e959e; stroke-width: 2.4; stroke-linecap: butt; }
 </style>
-<rect width="1660" height="1160" fill="#fbfaf6"/>
+<rect width="1918" height="1550" fill="#fbfaf6"/>
 <line x1="133.0" y1="248" x2="133.0" y2="262" class="pinstub"/>
 <line x1="133.0" y1="432" x2="133.0" y2="446" class="pinstub"/>
 <line x1="169.0" y1="248" x2="169.0" y2="262" class="pinstub"/>
@@ -366,22 +366,220 @@
 <circle cx="661" cy="592" r="3.2" fill="#9aa3ae"/>
 <text x="649" y="554" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">U1 · MAX7219 A</text>
 <text x="649" y="570" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">device 0 · drives U3, U4</text>
-<rect x="990" y="998" width="190" height="120" rx="8" fill="#1d5a5c" stroke="#0f3a3b" stroke-width="1.5"/>
-<rect x="996" y="1024" width="40" height="44" rx="2" fill="#16191d"/>
-<text x="1044" y="1050" class="var-sans" font-size="10.5" fill="#cfe3e3" text-anchor="start">digital header</text>
-<line x1="972" y1="1032" x2="996" y2="1032" class="pinstub"/>
-<text x="1016" y="1035.5" class="var-mono" font-size="9.5" fill="#f2f4f7" text-anchor="middle" font-weight="600">D12</text>
-<line x1="972" y1="1046" x2="996" y2="1046" class="pinstub"/>
-<text x="1016" y="1049.5" class="var-mono" font-size="9.5" fill="#f2f4f7" text-anchor="middle" font-weight="600">D11</text>
-<line x1="972" y1="1060" x2="996" y2="1060" class="pinstub"/>
-<text x="1016" y="1063.5" class="var-mono" font-size="9.5" fill="#f2f4f7" text-anchor="middle" font-weight="600">D10</text>
-<rect x="996" y="1066" width="40" height="30" rx="2" fill="#16191d"/>
-<text x="1044" y="1085" class="var-sans" font-size="10.5" fill="#cfe3e3" text-anchor="start">power header</text>
-<line x1="972" y1="1074" x2="996" y2="1074" class="pinstub"/>
-<text x="1016" y="1077.5" class="var-mono" font-size="9.5" fill="#f2f4f7" text-anchor="middle" font-weight="600">5V</text>
-<line x1="972" y1="1088" x2="996" y2="1088" class="pinstub"/>
-<text x="1016" y="1091.5" class="var-mono" font-size="9.5" fill="#f2f4f7" text-anchor="middle" font-weight="600">GND</text>
-<text x="1002" y="1108" class="var-sans" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">J1 · Mega+WiFi R3</text>
+<line x1="1022" y1="979.0" x2="1040" y2="979.0" class="pinstub"/>
+<line x1="1022" y1="1005.0" x2="1040" y2="1005.0" class="pinstub"/>
+<line x1="1022" y1="1031.0" x2="1040" y2="1031.0" class="pinstub"/>
+<line x1="1022" y1="1057.0" x2="1040" y2="1057.0" class="pinstub"/>
+<line x1="1022" y1="1083.0" x2="1040" y2="1083.0" class="pinstub"/>
+<line x1="1022" y1="1109.0" x2="1040" y2="1109.0" class="pinstub"/>
+<line x1="1022" y1="1135.0" x2="1040" y2="1135.0" class="pinstub"/>
+<line x1="1160" y1="1135.0" x2="1178" y2="1135.0" class="pinstub"/>
+<line x1="1160" y1="1109.0" x2="1178" y2="1109.0" class="pinstub"/>
+<line x1="1160" y1="1083.0" x2="1178" y2="1083.0" class="pinstub"/>
+<line x1="1160" y1="1057.0" x2="1178" y2="1057.0" class="pinstub"/>
+<line x1="1160" y1="1031.0" x2="1178" y2="1031.0" class="pinstub"/>
+<line x1="1160" y1="1005.0" x2="1178" y2="1005.0" class="pinstub"/>
+<line x1="1160" y1="979.0" x2="1178" y2="979.0" class="pinstub"/>
+<rect x="1040" y="950" width="120" height="214" rx="5" fill="#2a2e35" stroke="#14171b" stroke-width="1.5"/>
+<text x="1049" y="983" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">1</text>
+<text x="1067" y="983" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">1<tspan text-decoration="overline">OE</tspan></text>
+<text x="1049" y="1009" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">2</text>
+<text x="1067" y="1009" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">1A</text>
+<text x="1049" y="1035" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">3</text>
+<text x="1067" y="1035" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">1Y</text>
+<text x="1049" y="1061" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">4</text>
+<text x="1067" y="1061" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">2<tspan text-decoration="overline">OE</tspan></text>
+<text x="1049" y="1087" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">5</text>
+<text x="1067" y="1087" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">2A</text>
+<text x="1049" y="1113" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">6</text>
+<text x="1067" y="1113" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">2Y</text>
+<text x="1049" y="1139" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="start">7</text>
+<text x="1067" y="1139" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="start">GND</text>
+<text x="1151" y="1139" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">8</text>
+<text x="1133" y="1139" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">3Y</text>
+<text x="1151" y="1113" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">9</text>
+<text x="1133" y="1113" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">3A</text>
+<text x="1151" y="1087" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">10</text>
+<text x="1133" y="1087" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">3<tspan text-decoration="overline">OE</tspan></text>
+<text x="1151" y="1061" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">11</text>
+<text x="1133" y="1061" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">4Y</text>
+<text x="1151" y="1035" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">12</text>
+<text x="1133" y="1035" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">4A</text>
+<text x="1151" y="1009" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">13</text>
+<text x="1133" y="1009" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">4<tspan text-decoration="overline">OE</tspan></text>
+<text x="1151" y="983" class="var-mono" font-size="10" fill="#9aa3ae" text-anchor="end">14</text>
+<text x="1133" y="983" class="var-mono" font-size="11" fill="#f2f4f7" text-anchor="end">VCC</text>
+<path d="M1090.0,950 a10,10 0 0 0 20,0" fill="#fbfaf6" stroke="#14171b" stroke-width="1.5"/>
+<circle cx="1052" cy="962" r="3.2" fill="#9aa3ae"/>
+<text x="1040" y="924" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">U6 · 74AHCT125</text>
+<text x="1040" y="940" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">3.3 V → 5 V buffer</text>
+<line x1="1510" y1="840" x2="1528" y2="840" class="pinstub"/>
+<line x1="1510" y1="862" x2="1528" y2="862" class="pinstub"/>
+<line x1="1510" y1="884" x2="1528" y2="884" class="pinstub"/>
+<line x1="1510" y1="928" x2="1528" y2="928" class="pinstub"/>
+<line x1="1510" y1="994" x2="1528" y2="994" class="pinstub"/>
+<line x1="1510" y1="1016" x2="1528" y2="1016" class="pinstub"/>
+<line x1="1748" y1="730" x2="1766" y2="730" class="pinstub"/>
+<line x1="1748" y1="994" x2="1766" y2="994" class="pinstub"/>
+<line x1="1748" y1="1016" x2="1766" y2="1016" class="pinstub"/>
+<line x1="1748" y1="1038" x2="1766" y2="1038" class="pinstub"/>
+<rect x="1528" y="668" width="220" height="454" rx="9" fill="#1f2227" stroke="#0b0d10" stroke-width="1.5"/>
+<circle cx="1543" cy="683" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
+<circle cx="1733" cy="683" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
+<circle cx="1543" cy="1107" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
+<circle cx="1733" cy="1107" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
+<rect x="1617.0" y="661" width="42" height="28" rx="3" fill="#c3c8cf" stroke="#7d848c" stroke-width="1"/>
+<text x="1638" y="702" class="var-sans" font-size="9" fill="#9aa3ae" text-anchor="middle">micro-USB</text>
+<rect x="1571.0" y="676" width="18" height="18" rx="2" fill="#d9dce0" stroke="#7d848c"/>
+<circle cx="1580.0" cy="685" r="5" fill="#2b2f35"/>
+<text x="1580" y="706" class="var-sans" font-size="8.5" fill="#9aa3ae" text-anchor="middle">FLASH</text>
+<rect x="1687.0" y="676" width="18" height="18" rx="2" fill="#d9dce0" stroke="#7d848c"/>
+<circle cx="1696.0" cy="685" r="5" fill="#2b2f35"/>
+<text x="1696" y="706" class="var-sans" font-size="8.5" fill="#9aa3ae" text-anchor="middle">RST</text>
+<rect x="1604.0" y="730" width="68" height="26" rx="2" fill="#121417"/>
+<text x="1638" y="747" class="var-mono" font-size="9" fill="#8d96a1" text-anchor="middle">CH340</text>
+<rect x="1586.0" y="922" width="104" height="166" rx="3" fill="#b6bcc4" stroke="#868d96" stroke-width="1"/>
+<text x="1638" y="962" class="var-sans" font-size="13" fill="#3b4048" text-anchor="middle" font-weight="700">ESP-12E</text>
+<text x="1638" y="978" class="var-sans" font-size="10" fill="#4b525b" text-anchor="middle">ESP8266</text>
+<path d="M1594.0,1100 h10 v-8 h12 v8 h12 v-8 h12 v8 h12 v-8 h12 v8 h12" fill="none" stroke="#c9a227" stroke-width="2.4"/>
+<circle cx="1542" cy="730" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="730" r="2.4" fill="#1f2227"/>
+<text x="1554" y="734" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">3V</text>
+<circle cx="1542" cy="752" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="752" r="2.4" fill="#1f2227"/>
+<text x="1554" y="756" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">G</text>
+<circle cx="1542" cy="774" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="774" r="2.4" fill="#1f2227"/>
+<text x="1554" y="778" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">TX</text>
+<circle cx="1542" cy="796" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="796" r="2.4" fill="#1f2227"/>
+<text x="1554" y="800" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">RX</text>
+<circle cx="1542" cy="818" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="818" r="2.4" fill="#1f2227"/>
+<text x="1554" y="822" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">D8</text>
+<circle cx="1542" cy="840" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="840" r="2.4" fill="#1f2227"/>
+<text x="1554" y="844" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">D7</text>
+<circle cx="1542" cy="862" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="862" r="2.4" fill="#1f2227"/>
+<text x="1554" y="866" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">D6</text>
+<circle cx="1542" cy="884" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="884" r="2.4" fill="#1f2227"/>
+<text x="1554" y="888" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">D5</text>
+<circle cx="1542" cy="906" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="906" r="2.4" fill="#1f2227"/>
+<text x="1554" y="910" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">G</text>
+<circle cx="1542" cy="928" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="928" r="2.4" fill="#1f2227"/>
+<text x="1554" y="932" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">3V</text>
+<circle cx="1542" cy="950" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="950" r="2.4" fill="#1f2227"/>
+<text x="1554" y="954" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">D4</text>
+<circle cx="1542" cy="972" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="972" r="2.4" fill="#1f2227"/>
+<text x="1554" y="976" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">D3</text>
+<circle cx="1542" cy="994" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="994" r="2.4" fill="#1f2227"/>
+<text x="1554" y="998" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">D2</text>
+<circle cx="1542" cy="1016" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="1016" r="2.4" fill="#1f2227"/>
+<text x="1554" y="1020" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">D1</text>
+<circle cx="1542" cy="1038" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1542" cy="1038" r="2.4" fill="#1f2227"/>
+<text x="1554" y="1042" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">D0</text>
+<circle cx="1734" cy="730" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="730" r="2.4" fill="#1f2227"/>
+<text x="1722" y="734" class="var-mono" font-size="11" fill="#ffffff" text-anchor="end" font-weight="700">VIN</text>
+<circle cx="1734" cy="752" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="752" r="2.4" fill="#1f2227"/>
+<text x="1722" y="756" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">G</text>
+<circle cx="1734" cy="774" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="774" r="2.4" fill="#1f2227"/>
+<text x="1722" y="778" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">RST</text>
+<circle cx="1734" cy="796" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="796" r="2.4" fill="#1f2227"/>
+<text x="1722" y="800" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">EN</text>
+<circle cx="1734" cy="818" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="818" r="2.4" fill="#1f2227"/>
+<text x="1722" y="822" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">3V</text>
+<circle cx="1734" cy="840" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="840" r="2.4" fill="#1f2227"/>
+<text x="1722" y="844" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">G</text>
+<circle cx="1734" cy="862" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="862" r="2.4" fill="#1f2227"/>
+<text x="1722" y="866" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">SK</text>
+<circle cx="1734" cy="884" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="884" r="2.4" fill="#1f2227"/>
+<text x="1722" y="888" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">SD</text>
+<circle cx="1734" cy="906" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="906" r="2.4" fill="#1f2227"/>
+<text x="1722" y="910" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">SC</text>
+<circle cx="1734" cy="928" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="928" r="2.4" fill="#1f2227"/>
+<text x="1722" y="932" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">S1</text>
+<circle cx="1734" cy="950" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="950" r="2.4" fill="#1f2227"/>
+<text x="1722" y="954" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">S2</text>
+<circle cx="1734" cy="972" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="972" r="2.4" fill="#1f2227"/>
+<text x="1722" y="976" class="var-mono" font-size="10" fill="#7f8893" text-anchor="end">S3</text>
+<circle cx="1734" cy="994" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="994" r="2.4" fill="#1f2227"/>
+<text x="1722" y="998" class="var-mono" font-size="11" fill="#ffffff" text-anchor="end" font-weight="700">VU</text>
+<circle cx="1734" cy="1016" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="1016" r="2.4" fill="#1f2227"/>
+<text x="1722" y="1020" class="var-mono" font-size="11" fill="#ffffff" text-anchor="end" font-weight="700">G</text>
+<circle cx="1734" cy="1038" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
+<circle cx="1734" cy="1038" r="2.4" fill="#1f2227"/>
+<text x="1722" y="1042" class="var-mono" font-size="11" fill="#ffffff" text-anchor="end" font-weight="700">A0</text>
+<text x="1528" y="638" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">J1 · NodeMCU</tspan><tspan fill="#68707c" font-size="12" dx="10">ESP-12E, CH340</tspan></text>
+<text x="1528" y="654" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">Seen from the top, USB up</text>
+<line x1="1216" y1="1031.0" x2="1216" y2="1083.0" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1206" y="1047.0" width="20" height="20" rx="9" fill="#e3a83a" stroke="#a8761c" stroke-width="1"/>
+<text x="1216" y="1060.5" class="var-mono" font-size="8" fill="#5a3d08" text-anchor="middle" font-weight="700">104</text>
+<text x="1230" y="1054" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">C5</text>
+<text x="1230" y="1068" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">100 nF</text>
+<line x1="1823" y1="1032" x2="1823" y2="1092" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1817" y="1047.0" width="12" height="30" rx="3" fill="#26292e" stroke="#111" stroke-width="1"/>
+<rect x="1817" y="1069.0" width="12" height="4" fill="#c9ced6"/>
+<text x="1834" y="1059" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">D2</text>
+<text x="1834" y="1073" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">1N5817</text>
+<line x1="1823" y1="1240" x2="1823" y2="1300" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1817" y="1255.0" width="12" height="30" rx="3" fill="#26292e" stroke="#111" stroke-width="1"/>
+<rect x="1817" y="1259.0" width="12" height="4" fill="#c9ced6"/>
+<text x="1834" y="1267" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">D1</text>
+<text x="1834" y="1281" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">1N5817</text>
+<line x1="1797" y1="1330" x2="1797" y2="1344" class="pinstub"/>
+<line x1="1823" y1="1330" x2="1823" y2="1344" class="pinstub"/>
+<rect x="1785" y="1344" width="50" height="24" rx="2" fill="#16191d"/>
+<text x="1797" y="1360" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="middle" font-weight="700">G</text>
+<text x="1823" y="1360" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="middle" font-weight="700">+</text>
+<text x="1775" y="1353" class="var-sans" font-size="13" fill="#1c2026" text-anchor="end" font-weight="700">J4 · 5 V in</text>
+<text x="1775" y="1367" class="var-sans" font-size="11" fill="#68707c" text-anchor="end">5 V only</text>
+<line x1="1762" y1="1138" x2="1762" y2="1150" class="pinstub"/>
+<line x1="1776" y1="1138" x2="1776" y2="1150" class="pinstub"/>
+<line x1="1790" y1="1138" x2="1790" y2="1150" class="pinstub"/>
+<rect x="1754" y="1150" width="44" height="28" rx="3" fill="#3b6fa8" stroke="#24476e" stroke-width="1"/>
+<circle cx="1776" cy="1164" r="8" fill="#d9dce0" stroke="#7d848c" stroke-width="1"/>
+<line x1="1776" y1="1164" x2="1781" y2="1158" stroke="#2b2f35" stroke-width="2" stroke-linecap="round"/>
+<text x="1762" y="1174" class="var-mono" font-size="8.5" fill="#f2f4f7" text-anchor="middle" font-weight="700">3</text>
+<text x="1790" y="1174" class="var-mono" font-size="8.5" fill="#f2f4f7" text-anchor="middle" font-weight="700">1</text>
+<text x="1744" y="1161" class="var-sans" font-size="13" fill="#1c2026" text-anchor="end" font-weight="700">RV1 · brightness</text>
+<text x="1744" y="1175" class="var-sans" font-size="11" fill="#68707c" text-anchor="end">100 kΩ linear (B100K)</text>
+<line x1="1438" y1="961.0" x2="1450" y2="961.0" class="pinstub"/>
+<line x1="1438" y1="983.0" x2="1450" y2="983.0" class="pinstub"/>
+<line x1="1438" y1="1005.0" x2="1450" y2="1005.0" class="pinstub"/>
+<line x1="1438" y1="1027.0" x2="1450" y2="1027.0" class="pinstub"/>
+<rect x="1366" y="943.0" width="72" height="102.0" rx="3" fill="#2f5f8f" stroke="#1f4266" stroke-width="1"/>
+<rect x="1425" y="949.0" width="9" height="90.0" rx="1.5" fill="#16191d"/>
+<text x="1421" y="964.5" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="end" font-weight="700">VCC</text>
+<text x="1421" y="986.5" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="end" font-weight="700">RX</text>
+<text x="1421" y="1008.5" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="end" font-weight="700">TX</text>
+<text x="1421" y="1030.5" class="var-mono" font-size="9" fill="#f2f4f7" text-anchor="end" font-weight="700">GND</text>
+<rect x="1372" y="979.0" width="28" height="30" rx="2" fill="#c3c8cf" stroke="#7d848c" stroke-width="1"/>
+<text x="1386" y="997" class="var-sans" font-size="6.5" fill="#3b4048" text-anchor="middle" font-weight="700">NEO-6M</text>
+<text x="1366" y="1062" class="var-sans" font-size="13" fill="#1c2026" text-anchor="start" font-weight="700">U7 · GPS</text>
+<text x="1366" y="1076" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">GY-GPS6MV2</text>
 <line x1="366" y1="946" x2="366" y2="1004" stroke="#8e959e" stroke-width="1.6"/>
 <rect x="360" y="958.0" width="12" height="34.0" rx="5" fill="#e6d2a6" stroke="#a88e5c" stroke-width="1"/>
 <rect x="360" y="964.0" width="12" height="3.4" fill="#7a4a1d"/>
@@ -432,7 +630,7 @@
 <path d="M318,661 L395,661 L395,516.5 A4.5,4.5 0 0 0 395,507.5 L395,499 L169,499 L169,446" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_SEG_DP</title></path>
 <path d="M132,869 L81,869 L81,613.5 A4.5,4.5 0 0 0 81,604.5 L81,208 L205,208 L205,216.5 A4.5,4.5 0 0 1 205,225.5 L205,248" fill="none" stroke="#16884a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_DIG1</title></path>
 <path d="M132,635 L94,635 L94,613.5 A4.5,4.5 0 0 0 94,604.5 L94,221 L241,221 L241,248" fill="none" stroke="#16884a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_DIG0</title></path>
-<path d="M817,869 L1315,869 L1315,208 L668,208 L668,248" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_SEG_A</title></path>
+<path d="M817,869 L1315,869 L1315,844.5 A4.5,4.5 0 0 0 1315,835.5 L1315,208 L668,208 L668,248" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_SEG_A</title></path>
 <path d="M988,208 L988,216.5 A4.5,4.5 0 0 1 988,225.5 L988,229.5 A4.5,4.5 0 0 1 988,238.5 L988,248" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_SEG_A</title></path>
 <path d="M817,817 L1289,817 L1289,234 L844,234 L844,248" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_SEG_B</title></path>
 <path d="M1164,234 L1164,248" fill="none" stroke="#2563c9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_SEG_B</title></path>
@@ -456,16 +654,41 @@
 <path d="M631,739 L515,739 L515,613.5 A4.5,4.5 0 0 0 515,604.5 L515,143 L1076,143 L1076,203.5 A4.5,4.5 0 0 1 1076,212.5 L1076,216.5 A4.5,4.5 0 0 1 1076,225.5 L1076,229.5 A4.5,4.5 0 0 1 1076,238.5 L1076,248" fill="none" stroke="#16884a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_DIG2</title></path>
 <path d="M631,869 L502,869 L502,613.5 A4.5,4.5 0 0 0 502,604.5 L502,130 L1120,130 L1120,203.5 A4.5,4.5 0 0 1 1120,212.5 L1120,216.5 A4.5,4.5 0 0 1 1120,225.5 L1120,229.5 A4.5,4.5 0 0 1 1120,238.5 L1120,248" fill="none" stroke="#16884a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_DIG1</title></path>
 <path d="M631,635 L593,635 L593,613.5 A4.5,4.5 0 0 0 593,604.5 L593,538 L1164,538 L1164,516.5 A4.5,4.5 0 0 0 1164,507.5 L1164,503.5 A4.5,4.5 0 0 0 1164,494.5 L1164,490.5 A4.5,4.5 0 0 0 1164,481.5 L1164,477.5 A4.5,4.5 0 0 0 1164,468.5 L1164,464.5 A4.5,4.5 0 0 0 1164,455.5 L1164,446" fill="none" stroke="#16884a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_DIG0</title></path>
-<path d="M972,1032 L489,1032 L489,609 L631,609" fill="none" stroke="#e07400" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>DIN</title></path>
-<path d="M972,1046 L330,1046 L330,946.5 A4.5,4.5 0 0 0 330,937.5 L330,895 L318,895" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>CLK</title></path>
-<path d="M829,1046 L829,1036.5 A4.5,4.5 0 0 0 829,1027.5 L829,946.5 A4.5,4.5 0 0 0 829,937.5 L829,895 L817,895" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>CLK</title></path>
-<path d="M972,1060 L120,1060 L120,1012.5 A4.5,4.5 0 0 0 120,1003.5 L120,895 L132,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
-<path d="M619,1060 L619,1050.5 A4.5,4.5 0 0 0 619,1041.5 L619,1036.5 A4.5,4.5 0 0 0 619,1027.5 L619,1012.5 A4.5,4.5 0 0 0 619,1003.5 L619,895 L631,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
-<path d="M817,609 L921,609 L921,630.5 A4.5,4.5 0 0 1 921,639.5 L921,656.5 A4.5,4.5 0 0 1 921,665.5 L921,682.5 A4.5,4.5 0 0 1 921,691.5 L921,708.5 A4.5,4.5 0 0 1 921,717.5 L921,786.5 A4.5,4.5 0 0 1 921,795.5 L921,812.5 A4.5,4.5 0 0 1 921,821.5 L921,838.5 A4.5,4.5 0 0 1 921,847.5 L921,864.5 A4.5,4.5 0 0 1 921,873.5 L921,1027.5 A4.5,4.5 0 0 1 921,1036.5 L921,1041.5 A4.5,4.5 0 0 1 921,1050.5 L921,1055.5 A4.5,4.5 0 0 1 921,1064.5 L921,1069.5 A4.5,4.5 0 0 1 921,1078.5 L921,1083.5 A4.5,4.5 0 0 1 921,1092.5 L921,1102 L68,1102 L68,609 L132,609" fill="none" stroke="#e07400" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_DIN</title></path>
-<path d="M972,1074 L346,1074" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
-<path d="M972,1088 L107,1088" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
-<path d="M318,739 L346,739 L346,760.5 A4.5,4.5 0 0 1 346,769.5 L346,786.5 A4.5,4.5 0 0 1 346,795.5 L346,812.5 A4.5,4.5 0 0 1 346,821.5 L346,838.5 A4.5,4.5 0 0 1 346,847.5 L346,864.5 A4.5,4.5 0 0 1 346,873.5 L346,1041.5 A4.5,4.5 0 0 1 346,1050.5 L346,1055.5 A4.5,4.5 0 0 1 346,1064.5 L346,1074" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
-<path d="M107,1088 L107,873.5 A4.5,4.5 0 0 0 107,864.5 L107,687 L132,687" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1510,840 L1314,840 L1314,864.5 A4.5,4.5 0 0 1 1314,873.5 L1314,884 L986,884 L986,1026.5 A4.5,4.5 0 0 1 986,1035.5 L986,1083 L1022,1083" fill="none" stroke="#e07400" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>DIN_3V3</title></path>
+<path d="M1510,862 L1327,862 L1327,897 L1012,897 L1012,974.5 A4.5,4.5 0 0 1 1012,983.5 L1012,1005 L1022,1005" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>LOAD_3V3</title></path>
+<path d="M1510,884 L1340,884 L1340,1109 L1178,1109" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>CLK_3V3</title></path>
+<path d="M1022,1109 L973,1109 L973,1091.5 A4.5,4.5 0 0 0 973,1082.5 L973,1045 L489,1045 L489,1035.5 A4.5,4.5 0 0 0 489,1026.5 L489,609 L631,609" fill="none" stroke="#e07400" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>DIN</title></path>
+<path d="M1022,1031 L934,1031 L120,1031 L120,1012.5 A4.5,4.5 0 0 0 120,1003.5 L120,895 L132,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
+<path d="M619,1031 L619,1012.5 A4.5,4.5 0 0 0 619,1003.5 L619,895 L631,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
+<path d="M1178,1135 L1188,1135 L1188,1186 L960,1186 L960,1091.5 A4.5,4.5 0 0 0 960,1082.5 L960,1059 L330,1059 L330,1035.5 A4.5,4.5 0 0 0 330,1026.5 L330,946.5 A4.5,4.5 0 0 0 330,937.5 L330,895 L318,895" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>CLK</title></path>
+<path d="M829,1059 L829,1049.5 A4.5,4.5 0 0 0 829,1040.5 L829,1035.5 A4.5,4.5 0 0 0 829,1026.5 L829,946.5 A4.5,4.5 0 0 0 829,937.5 L829,895 L817,895" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>CLK</title></path>
+<path d="M817,609 L921,609 L921,630.5 A4.5,4.5 0 0 1 921,639.5 L921,656.5 A4.5,4.5 0 0 1 921,665.5 L921,682.5 A4.5,4.5 0 0 1 921,691.5 L921,708.5 A4.5,4.5 0 0 1 921,717.5 L921,786.5 A4.5,4.5 0 0 1 921,795.5 L921,812.5 A4.5,4.5 0 0 1 921,821.5 L921,838.5 A4.5,4.5 0 0 1 921,847.5 L921,864.5 A4.5,4.5 0 0 1 921,873.5 L921,1026.5 A4.5,4.5 0 0 1 921,1035.5 L921,1040.5 A4.5,4.5 0 0 1 921,1049.5 L921,1054.5 A4.5,4.5 0 0 1 921,1063.5 L921,1068.5 A4.5,4.5 0 0 1 921,1077.5 L921,1082.5 A4.5,4.5 0 0 1 921,1091.5 L921,1101 L68,1101 L68,609 L132,609" fill="none" stroke="#e07400" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_DIN</title></path>
+<path d="M1178,979 L1188,979 L1188,1031" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1178,1005 L1188,1005" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1178,1031 L1216,1031" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1178,1083 L1216,1083" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1216,1083 L1286,1083 L1286,1104.5 A4.5,4.5 0 0 1 1286,1113.5 L1286,1200" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1216,1031 L1299,1031 L1299,1104.5 A4.5,4.5 0 0 1 1299,1113.5 L1299,1195.5 A4.5,4.5 0 0 1 1299,1204.5 L1299,1214" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1022,979 L999,979 L999,1026.5 A4.5,4.5 0 0 1 999,1035.5 L999,1078.5 A4.5,4.5 0 0 1 999,1087.5 L999,1104.5 A4.5,4.5 0 0 1 999,1113.5 L999,1181.5 A4.5,4.5 0 0 1 999,1190.5 L999,1200" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1022,1057 L999,1057" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1022,1135 L999,1135" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1766,994 L1823,994 L1823,1032" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>USB_5V</title></path>
+<path d="M1823,1092 L1823,1240" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1823,1214 L947,1214 L947,1091.5 A4.5,4.5 0 0 0 947,1082.5 L947,1073 L346,1073" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M1823,1300 L1823,1330" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>EXT_5V</title></path>
+<path d="M1823,1315 L1890,1315 L1890,730 L1766,730" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>EXT_5V</title></path>
+<path d="M1766,1016 L1810,1016 L1810,1200 L999,1200" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1797,1330 L1797,1218.5 A4.5,4.5 0 0 0 1797,1209.5 L1797,1200" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M999,1087 L107,1087" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1766,1038 L1776,1038 L1776,1138" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>POT</title></path>
+<path d="M1510,928 L1352,928 L1352,1138 L1762,1138" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>3V3</title></path>
+<path d="M1810,1138 L1790,1138" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1450,961 L1498,961 L1498,928" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>3V3</title></path>
+<path d="M1450,983 L1486,983 L1486,989.5 A4.5,4.5 0 0 1 1486,998.5 L1486,1016 L1510,1016" fill="none" stroke="#6f7f00" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>GPS_RX</title></path>
+<path d="M1450,1005 L1474,1005 L1474,994 L1510,994" fill="none" stroke="#6f7f00" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>GPS_TX</title></path>
+<path d="M1450,1027 L1462,1027 L1462,1133.5 A4.5,4.5 0 0 1 1462,1142.5 L1462,1200" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M318,739 L346,739 L346,760.5 A4.5,4.5 0 0 1 346,769.5 L346,786.5 A4.5,4.5 0 0 1 346,795.5 L346,812.5 A4.5,4.5 0 0 1 346,821.5 L346,838.5 A4.5,4.5 0 0 1 346,847.5 L346,864.5 A4.5,4.5 0 0 1 346,873.5 L346,1026.5 A4.5,4.5 0 0 1 346,1035.5 L346,1054.5 A4.5,4.5 0 0 1 346,1063.5 L346,1073" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M107,1087 L107,873.5 A4.5,4.5 0 0 0 107,864.5 L107,687 L132,687" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M107,817 L132,817" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M318,765 L366,765 L366,786.5 A4.5,4.5 0 0 1 366,795.5 L366,812.5 A4.5,4.5 0 0 1 366,821.5 L366,838.5 A4.5,4.5 0 0 1 366,847.5 L366,864.5 A4.5,4.5 0 0 1 366,873.5 L366,946" fill="none" stroke="#9a5a12" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U2_ISET</title></path>
 <path d="M366,1004 L366,1014 L346,1014" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
@@ -473,8 +696,8 @@
 <path d="M248,942 L188,942" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
 <path d="M107,1008 L188,1008" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M188,1008 L248,1008" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
-<path d="M817,739 L845,739 L845,760.5 A4.5,4.5 0 0 1 845,769.5 L845,786.5 A4.5,4.5 0 0 1 845,795.5 L845,812.5 A4.5,4.5 0 0 1 845,821.5 L845,838.5 A4.5,4.5 0 0 1 845,847.5 L845,864.5 A4.5,4.5 0 0 1 845,873.5 L845,1027.5 A4.5,4.5 0 0 1 845,1036.5 L845,1041.5 A4.5,4.5 0 0 1 845,1050.5 L845,1055.5 A4.5,4.5 0 0 1 845,1064.5 L845,1074" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
-<path d="M606,1088 L606,1078.5 A4.5,4.5 0 0 0 606,1069.5 L606,1064.5 A4.5,4.5 0 0 0 606,1055.5 L606,1050.5 A4.5,4.5 0 0 0 606,1041.5 L606,1036.5 A4.5,4.5 0 0 0 606,1027.5 L606,873.5 A4.5,4.5 0 0 0 606,864.5 L606,847.5 A4.5,4.5 0 0 0 606,838.5 L606,795.5 A4.5,4.5 0 0 0 606,786.5 L606,769.5 A4.5,4.5 0 0 0 606,760.5 L606,743.5 A4.5,4.5 0 0 0 606,734.5 L606,717.5 A4.5,4.5 0 0 0 606,708.5 L606,687 L631,687" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M817,739 L845,739 L845,760.5 A4.5,4.5 0 0 1 845,769.5 L845,786.5 A4.5,4.5 0 0 1 845,795.5 L845,812.5 A4.5,4.5 0 0 1 845,821.5 L845,838.5 A4.5,4.5 0 0 1 845,847.5 L845,864.5 A4.5,4.5 0 0 1 845,873.5 L845,1026.5 A4.5,4.5 0 0 1 845,1035.5 L845,1040.5 A4.5,4.5 0 0 1 845,1049.5 L845,1054.5 A4.5,4.5 0 0 1 845,1063.5 L845,1073" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
+<path d="M606,1087 L606,1077.5 A4.5,4.5 0 0 0 606,1068.5 L606,1063.5 A4.5,4.5 0 0 0 606,1054.5 L606,1049.5 A4.5,4.5 0 0 0 606,1040.5 L606,1035.5 A4.5,4.5 0 0 0 606,1026.5 L606,873.5 A4.5,4.5 0 0 0 606,864.5 L606,847.5 A4.5,4.5 0 0 0 606,838.5 L606,795.5 A4.5,4.5 0 0 0 606,786.5 L606,769.5 A4.5,4.5 0 0 0 606,760.5 L606,743.5 A4.5,4.5 0 0 0 606,734.5 L606,717.5 A4.5,4.5 0 0 0 606,708.5 L606,687 L631,687" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M606,817 L631,817" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M817,765 L865,765 L865,786.5 A4.5,4.5 0 0 1 865,795.5 L865,812.5 A4.5,4.5 0 0 1 865,821.5 L865,838.5 A4.5,4.5 0 0 1 865,847.5 L865,864.5 A4.5,4.5 0 0 1 865,873.5 L865,946" fill="none" stroke="#9a5a12" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>U1_ISET</title></path>
 <path d="M865,1004 L865,1014 L845,1014" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>+5V</title></path>
@@ -488,16 +711,31 @@
 <circle cx="747" cy="942" r="3.6" fill="#d22b2b"/>
 <circle cx="845" cy="942" r="3.6" fill="#d22b2b"/>
 <circle cx="845" cy="1014" r="3.6" fill="#d22b2b"/>
-<circle cx="845" cy="1074" r="3.6" fill="#d22b2b"/>
-<circle cx="829" cy="1046" r="3.6" fill="#7b3fc4"/>
+<circle cx="845" cy="1073" r="3.6" fill="#d22b2b"/>
+<circle cx="1188" cy="1005" r="3.6" fill="#d22b2b"/>
+<circle cx="1188" cy="1031" r="3.6" fill="#d22b2b"/>
+<circle cx="1216" cy="1031" r="3.6" fill="#d22b2b"/>
+<circle cx="1299" cy="1214" r="3.6" fill="#d22b2b"/>
+<circle cx="1823" cy="1214" r="3.6" fill="#d22b2b"/>
+<circle cx="1498" cy="928" r="3.6" fill="#d22b2b"/>
+<circle cx="829" cy="1059" r="3.6" fill="#7b3fc4"/>
+<circle cx="1823" cy="1315" r="3.6" fill="#d22b2b"/>
 <circle cx="107" cy="817" r="3.6" fill="#23272e"/>
 <circle cx="107" cy="1008" r="3.6" fill="#23272e"/>
 <circle cx="188" cy="1008" r="3.6" fill="#23272e"/>
 <circle cx="606" cy="817" r="3.6" fill="#23272e"/>
 <circle cx="606" cy="1008" r="3.6" fill="#23272e"/>
-<circle cx="606" cy="1088" r="3.6" fill="#23272e"/>
+<circle cx="606" cy="1087" r="3.6" fill="#23272e"/>
 <circle cx="687" cy="1008" r="3.6" fill="#23272e"/>
-<circle cx="619" cy="1060" r="3.6" fill="#c42a7c"/>
+<circle cx="999" cy="1057" r="3.6" fill="#23272e"/>
+<circle cx="999" cy="1087" r="3.6" fill="#23272e"/>
+<circle cx="999" cy="1135" r="3.6" fill="#23272e"/>
+<circle cx="1216" cy="1083" r="3.6" fill="#23272e"/>
+<circle cx="1286" cy="1200" r="3.6" fill="#23272e"/>
+<circle cx="1462" cy="1200" r="3.6" fill="#23272e"/>
+<circle cx="1797" cy="1200" r="3.6" fill="#23272e"/>
+<circle cx="1810" cy="1138" r="3.6" fill="#23272e"/>
+<circle cx="619" cy="1031" r="3.6" fill="#c42a7c"/>
 <circle cx="988" cy="208" r="3.6" fill="#2563c9"/>
 <circle cx="1164" cy="234" r="3.6" fill="#2563c9"/>
 <circle cx="1076" cy="473" r="3.6" fill="#2563c9"/>
@@ -513,85 +751,87 @@
 <path d="M128,735.0 L136,743.0 M128,743.0 L136,735.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
 <path d="M128,761.0 L136,769.0 M128,769.0 L136,761.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
 <path d="M128,787.0 L136,795.0 M128,795.0 L136,787.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
+<path d="M1174,1053.0 L1182,1061.0 M1174,1061.0 L1182,1053.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
 <text x="40" y="52" class="var-sans" font-size="28" fill="#1c2026" text-anchor="start" font-weight="700">Epoch Clock · wiring diagram</text>
-<text x="40" y="76" class="var-sans" font-size="13" fill="#68707c" text-anchor="start">Every pin connection in kicad/epoch-clock.kicad_sch, including R1–R2 and C1–C4. Generated from the schematic and checked against its netlist.</text>
+<text x="40" y="76" class="var-sans" font-size="13" fill="#68707c" text-anchor="start">Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. Generated from tools/netlist.json and checked against it.</text>
 <text x="110" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U5 · 5261AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10⁹–10⁸</tspan></text>
 <text x="584" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U3 · 5641AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10⁷–10⁴</tspan></text>
 <text x="904" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U4 · 5641AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10³–10⁰</tspan></text>
-<text x="1372" y="128" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Wire colours</text>
-<line x1="1372" y1="150" x2="1406" y2="150" stroke="#d22b2b" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1416" y="154" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">5 V supply</text>
-<line x1="1372" y1="172" x2="1406" y2="172" stroke="#23272e" stroke-width="3.2" stroke-linecap="round"/>
-<text x="1416" y="176" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Ground</text>
-<line x1="1372" y1="194" x2="1406" y2="194" stroke="#2563c9" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="198" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Segment lines A–G, DP</text>
-<line x1="1372" y1="216" x2="1406" y2="216" stroke="#16884a" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="220" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Digit lines (common cathodes)</text>
-<line x1="1372" y1="238" x2="1406" y2="238" stroke="#e07400" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="242" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">DIN · D12 → U1, U1 DOUT → U2</text>
-<line x1="1372" y1="260" x2="1406" y2="260" stroke="#7b3fc4" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="264" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">CLK · D11 → both chips</text>
-<line x1="1372" y1="282" x2="1406" y2="282" stroke="#c42a7c" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="286" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">LOAD · D10 → both chips</text>
-<line x1="1372" y1="304" x2="1406" y2="304" stroke="#9a5a12" stroke-width="2.4" stroke-linecap="round"/>
-<text x="1416" y="308" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">ISET → resistor → 5 V</text>
-<text x="1372" y="348" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Reading the drawing</text>
-<line x1="1372" y1="370" x2="1406" y2="370" stroke="#2563c9" stroke-width="1.8"/>
-<line x1="1389" y1="356" x2="1389" y2="370" stroke="#2563c9" stroke-width="1.8"/>
-<circle cx="1389" cy="370" r="3.6" fill="#2563c9"/>
-<text x="1416" y="374" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Dot: wires joined</text>
-<line x1="1372" y1="396" x2="1406" y2="396" stroke="#2563c9" stroke-width="1.8"/>
-<path d="M1389,382 L1389,391.5 A4.5,4.5 0 0 1 1389,400.5 L1389,408" fill="none" stroke="#16884a" stroke-width="1.8"/>
-<text x="1416" y="400" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Hop: wires cross, not joined</text>
-<line x1="1372" y1="422" x2="1392" y2="422" class="pinstub"/>
-<path d="M1388,418 L1396,426 M1388,426 L1396,418" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
-<text x="1416" y="426" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Cross: pin left unconnected</text>
-<text x="1372" y="460" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Segment letters</text>
-<rect x="1398.0" y="488.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1426.0" y="496.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1426.0" y="530.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1398.0" y="556.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1390.0" y="530.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1390.0" y="496.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
-<rect x="1398.0" y="522.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
-<circle cx="1444.4" cy="560.0" r="4.6" fill="#e9b9b3"/>
-<text x="1412" y="484" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">a</text>
-<text x="1444" y="511" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">b</text>
-<text x="1444" y="549" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">c</text>
-<text x="1412" y="577" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">d</text>
-<text x="1380" y="549" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">e</text>
-<text x="1380" y="511" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">f</text>
-<text x="1412" y="534" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">g</text>
-<text x="1450" y="566" class="var-mono" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">DP</text>
-<text x="1482" y="494" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">U1 SEG A goes to pin a</text>
-<text x="1482" y="510" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">on both 5641AS; U2 SEG A</text>
-<text x="1482" y="526" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">goes to pin a on the 5261AS.</text>
-<text x="1372" y="606" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Build notes</text>
-<text x="1372" y="630" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Displays are drawn from the front.</text>
-<text x="1372" y="647" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Pin order is true; spacing is widened.</text>
-<text x="1372" y="664" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">MAX7219s are seen from above, notch</text>
-<text x="1372" y="681" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">up, pin 1 at the dot.</text>
-<text x="1372" y="698" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="715" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Mount R1, C1, C2 at U1 and R2, C3,</text>
-<text x="1372" y="732" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">C4 at U2. C1 and C3 are polarised:</text>
-<text x="1372" y="749" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">+ to 5 V, striped side to GND.</text>
-<text x="1372" y="766" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="783" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Connect both GND pins (4 and 9) on</text>
-<text x="1372" y="800" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">each MAX7219.</text>
-<text x="1372" y="817" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="834" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">U2 pins 3, 5–8, 10 and 24 stay</text>
-<text x="1372" y="851" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">unconnected: U2 scans 8 digits but</text>
-<text x="1372" y="868" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">only DIG0 and DIG1 have a display.</text>
-<text x="1372" y="885" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="902" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Leave Mega pins 14 and 15 free:</text>
-<text x="1372" y="919" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Serial3 links the ATmega2560 to its</text>
-<text x="1372" y="936" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">ESP8266. Power the board from the</text>
-<text x="1372" y="953" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">DC jack, 9–12 V, 1 A or more.</text>
-<text x="1372" y="970" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="987" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Run mode: DIP 1–4 ON, 5–7 OFF, slide</text>
-<text x="1372" y="1004" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">switch on RXD3/TXD3 (from reseller</text>
-<text x="1372" y="1021" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">listings; check your board revision).</text>
-<text x="1372" y="1038" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start"></text>
-<text x="1372" y="1055" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Pinouts come from datasheets. Check</text>
-<text x="1372" y="1072" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">each display in diode mode first.</text>
+<text x="1480" y="128" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Wire colours</text>
+<line x1="1480" y1="150" x2="1514" y2="150" stroke="#d22b2b" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1524" y="154" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">5 V: USB via D2, J4 via D1</text>
+<line x1="1480" y1="168" x2="1514" y2="168" stroke="#23272e" stroke-width="3.2" stroke-linecap="round"/>
+<text x="1524" y="172" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Ground</text>
+<line x1="1480" y1="186" x2="1514" y2="186" stroke="#2563c9" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="190" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Segment lines A–G, DP</text>
+<line x1="1480" y1="204" x2="1514" y2="204" stroke="#16884a" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="208" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Digit lines (common cathodes)</text>
+<line x1="1480" y1="222" x2="1514" y2="222" stroke="#e07400" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="226" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">DIN · U6 → U1, U1 DOUT → U2</text>
+<line x1="1480" y1="240" x2="1514" y2="240" stroke="#7b3fc4" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="244" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">CLK · U6 → both chips</text>
+<line x1="1480" y1="258" x2="1514" y2="258" stroke="#c42a7c" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="262" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">LOAD · U6 → both chips</text>
+<line x1="1480" y1="276" x2="1514" y2="276" stroke="#68707c" stroke-width="2.4" stroke-dasharray="7 4"/>
+<text x="1524" y="280" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Dashed: 3.3 V, D7 D5 D6 → U6, pot, GPS</text>
+<line x1="1480" y1="294" x2="1514" y2="294" stroke="#0e7c86" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="298" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Pot wiper → A0 (brightness)</text>
+<line x1="1480" y1="312" x2="1514" y2="312" stroke="#6f7f00" stroke-width="2.4" stroke-dasharray="7 4"/>
+<text x="1524" y="316" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">GPS · TX → D2, D1 → RX</text>
+<line x1="1480" y1="330" x2="1514" y2="330" stroke="#9a5a12" stroke-width="2.4" stroke-linecap="round"/>
+<text x="1524" y="334" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">ISET → resistor → 5 V</text>
+<text x="1480" y="370" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Reading the drawing</text>
+<line x1="1480" y1="392" x2="1514" y2="392" stroke="#2563c9" stroke-width="1.8"/>
+<line x1="1497" y1="378" x2="1497" y2="392" stroke="#2563c9" stroke-width="1.8"/>
+<circle cx="1497" cy="392" r="3.6" fill="#2563c9"/>
+<text x="1524" y="396" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Dot: wires joined</text>
+<line x1="1480" y1="418" x2="1514" y2="418" stroke="#2563c9" stroke-width="1.8"/>
+<path d="M1497,404 L1497,413.5 A4.5,4.5 0 0 1 1497,422.5 L1497,430" fill="none" stroke="#16884a" stroke-width="1.8"/>
+<text x="1524" y="422" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Hop: wires cross, not joined</text>
+<line x1="1480" y1="444" x2="1500" y2="444" class="pinstub"/>
+<path d="M1496,440 L1504,448 M1496,448 L1504,440" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
+<text x="1524" y="448" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Cross: pin left unconnected</text>
+<text x="1480" y="482" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Segment letters</text>
+<rect x="1506.0" y="510.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1534.0" y="518.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1534.0" y="552.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1506.0" y="578.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1498.0" y="552.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1498.0" y="518.0" width="8.0" height="26.0" rx="4.0" fill="#e9b9b3"/>
+<rect x="1506.0" y="544.0" width="28.0" height="8.0" rx="4.0" fill="#e9b9b3"/>
+<circle cx="1552.4" cy="582.0" r="4.6" fill="#e9b9b3"/>
+<text x="1520" y="506" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">a</text>
+<text x="1552" y="533" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">b</text>
+<text x="1552" y="571" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">c</text>
+<text x="1520" y="599" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">d</text>
+<text x="1488" y="571" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">e</text>
+<text x="1488" y="533" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">f</text>
+<text x="1520" y="556" class="var-mono" font-size="12" fill="#1c2026" text-anchor="middle" font-weight="700">g</text>
+<text x="1558" y="588" class="var-mono" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">DP</text>
+<text x="1590" y="516" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">U1 SEG A goes to pin a</text>
+<text x="1590" y="532" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">on both 5641AS; U2 SEG A</text>
+<text x="1590" y="548" class="var-sans" font-size="12" fill="#68707c" text-anchor="start">goes to pin a on the 5261AS.</text>
+<line x1="40" y1="1390" x2="1878" y2="1390" stroke="#c9ced6" stroke-width="1"/>
+<text x="40" y="1424" class="var-sans" font-size="15" fill="#1c2026" text-anchor="start" font-weight="700">Build notes</text>
+<text x="40" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Displays are drawn from the front. Pin order</text>
+<text x="40" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">is true; spacing is widened. U1, U2 and U6 are</text>
+<text x="40" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">seen from above, notch up, pin 1 at the dot.</text>
+<text x="40" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">J1 is seen from the top with USB up. Only the</text>
+<text x="40" y="1518" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">pins drawn with leads are used.</text>
+<text x="499.5" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Mount R1, C1, C2 at U1; R2, C3, C4 at U2; and</text>
+<text x="499.5" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">C5 at U6. C1 and C3 are polarised: + to 5 V,</text>
+<text x="499.5" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">striped side to GND. Connect both GND pins</text>
+<text x="499.5" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">(4 and 9) on each MAX7219.</text>
+<text x="959" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">U6 lifts the 3.3 V signals to 5 V: a MAX7219</text>
+<text x="959" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">needs 3.5 V for a logic high. U6 channel 4 is</text>
+<text x="959" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">unused: 4OE and 4A go to 5 V, 4Y stays open.</text>
+<text x="959" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">U2 pins 3, 5–8, 10 and 24 stay unconnected.</text>
+<text x="959" y="1518" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">U7, the GPS module, is optional. It runs on</text>
+<text x="959" y="1535" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">3.3 V, so its TX and RX need no level shifting.</text>
+<text x="1418.5" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Power: USB into the NodeMCU, or 5 V on J4</text>
+<text x="1418.5" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">(5 V only, 1 A or more). D1 and D2 let both be</text>
+<text x="1418.5" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">connected at once; the rail sits near 4.7 V.</text>
+<text x="1418.5" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">RV1 sets the brightness: turn it clockwise</text>
+<text x="1418.5" y="1518" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">(toward pin 3) for brighter. Leave D3, D4 and</text>
+<text x="1418.5" y="1535" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">D8 free (boot pins).</text>
 </svg>

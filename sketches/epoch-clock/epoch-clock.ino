@@ -1,7 +1,7 @@
 // Epoch Clock for a NodeMCU (ESP8266): syncs over NTP and shows Unix time on
 // ten seven-segment digits through two daisy-chained MAX7219 drivers.
 //
-// Wiring is in wiring.svg. D7, D5 and D6 drive DIN, CLK and LOAD through a
+// Wiring is in ../../wiring.svg. D7, D5 and D6 drive DIN, CLK and LOAD through a
 // 74AHCT125 (U6), which lifts the 3.3 V signals to the 5 V logic level the
 // MAX7219 needs. The chain is U6 -> U1 (device 0, places 10^7..10^0 on
 // DIG7..DIG0) -> DOUT -> U2 (device 1, places 10^9..10^8 on DIG1..DIG0).
