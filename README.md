@@ -11,6 +11,8 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 | [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects, Gerber zips, parts list, ordering and assembly |
 | [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg` and both boards from it |
 
+![](wiring.svg)
+
 ## Still to do
 
 1. Measure the display pinouts and check the NodeMCU against the main board's footprint. The boards hard-wire both; see [Before ordering](pcb/README.md#before-ordering).
@@ -19,6 +21,8 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 4. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
 
 ## How it works
+
+<img width="500px" src="pcb/main/render-top.jpg">
 
 - The NodeMCU's D7, D5 and D6 send DIN, CLK and LOAD through U6, a 74AHCT125, which lifts the 3.3 V signals to 5 V.
 - U1 drives the two 4-digit displays U3 and U4, places 10⁷–10⁰. Its DOUT feeds U2, which drives the 2-digit display U5, places 10⁹–10⁸.

@@ -9,9 +9,13 @@ Two boards for the clock: a main board with the electronics and a display board 
 
 Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
 
-| | |
-|---|---|
-| ![Main board, top](main/render-top.jpg) | ![Display board, front](display/render-front.jpg) ![Display board, back](display/render-back.jpg) |
+<div align=center>
+  <img width="600px" src="main/render-top.jpg">
+  <div>
+    <img width="49%" src="display/render-back.jpg">
+    <img width="49%" src="display/render-front.jpg">
+  </div>
+</div>
 
 ## Before ordering
 
