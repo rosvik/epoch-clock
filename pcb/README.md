@@ -17,13 +17,14 @@ Both boards are 2-layer, through-hole only, with M3 mounting holes. The main boa
   </div>
 </div>
 
-## Before ordering
+## Checked against the parts
 
-None of these have been measured yet. The boards hard-wire the first two, so a wrong pin there means a useless board.
+The boards hard-wire the display pinouts and the NodeMCU's pin rows, so both were checked against the parts on hand before ordering.
 
-1. **Display pinouts.** They come from the XLITX datasheets. The 5641AS pinout is taken from the 5641BS datasheet, which shares it, and matches KiCad's CC56-12EWA symbol. The 5261AS pinout is from the 10-pin variant's page. Check every 5641AS and the 5261AS with a multimeter in diode mode. The pins should match [`wiring.svg`](../wiring.svg): on the 5641AS, pin 1 is e, 12 is the leftmost digit, and so on.
-2. **The NodeMCU's pin rows.** The footprint expects 27.94 mm (1.1 in) between the two rows, which is the LoLin V3 size. Narrow "Amica" boards (22.86 mm) won't fit. The footprint also assumes the first pin is about 10.5 mm from the USB end, measured from a photo. That only affects how far the USB socket sits from the board edge.
-3. **The NodeMCU's VIN pin**, if you want to use J4 and USB at the same time. With only USB plugged in, VIN should read well below 5 V. See [Power](../README.md#power).
+1. **Display pinouts.** The pin names in [`tools/netlist.json`](../tools/netlist.json) match the XLITX datasheets ([5641AS](http://www.xlitx.com/datasheet/5641AS.pdf), [5261AS](http://www.xlitx.com/datasheet/5261AS.pdf)) pin for pin, digit commons included: on the 5641AS, pin 1 is e and 12 the leftmost digit; on the 5261AS, pin 1 is c and 8 the left digit. The 5261AS datasheet also covers an 18-pin version; the part on hand has 10 pins in two rows of 5, as the footprint expects. Measured with calipers, the 5641AS is 50.44 × 19.08 mm and the 5261AS 25.09 × 19.08 mm, against 50.3 × 19.0 and 25.0 × 19.0 in the datasheets, so the displays sit 0.34 and 0.36 mm apart on the display board. The pinouts weren't probed with a multimeter; if a display shows wrong segments, see the table under [Bring-up](../README.md#bring-up).
+2. **The NodeMCU's pin rows.** The footprint has the rows 27.94 mm (1.1 in) apart, the LoLin V3 size; narrow "Amica" boards (22.86 mm) won't fit. The board on hand measures 27.66 mm between the pin tips, varying by about 0.2 mm along the board, so its headers lean slightly inward. The 1.0 mm holes and the assembly order (plug the female headers onto the NodeMCU, then solder them in) take that up. Its silkscreen next to A0 reads A0, G, VU, as the footprint has it; a board with VU and G swapped would short USB 5 V to ground. The footprint also assumes the first pin is about 10.5 mm from the USB end, measured from a photo, which only affects how far the USB socket sits from the board edge.
+
+Using J4 and USB at the same time depends on the NodeMCU's VIN pin, which hasn't been measured; see [Power](../README.md#power).
 
 ## Ordering from JLCPCB
 
@@ -158,8 +159,9 @@ Then follow [Bring-up](../README.md#bring-up).
 - **Both boards together:** [`tools/verify_boards.py`](../tools/verify_boards.py) reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist, [`tools/netlist.json`](../tools/netlist.json), with J5 standing in for the pot and J6 for the GPS module. All 43 nets match.
 - **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
+- **Gerber zips:** re-exported from the board files and compared with the zips in `pcb/`: identical apart from timestamps.
 
-Not checked: the fit of real parts (see "Before ordering"), and JLCPCB's own production review, which runs when you upload.
+Not checked: the displays' pinouts with a multimeter (only against the datasheets; see [Checked against the parts](#checked-against-the-parts)), the GPS module's size and pin order against the J6 layout, the NodeMCU's VIN pin ([Power](../README.md#power)), and JLCPCB's own production review, which runs when you upload.
 
 ## Editing and rebuilding
 

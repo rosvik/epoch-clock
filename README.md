@@ -15,10 +15,9 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 
 ## Still to do
 
-1. Measure the display pinouts and check the NodeMCU against the main board's footprint. The boards hard-wire both; see [Before ordering](pcb/README.md#before-ordering).
-2. Order the boards, and the parts in the [parts list](pcb/README.md#parts) not marked as on hand.
-3. Assemble the boards ([Assembly](pcb/README.md#assembly)) and follow [Bring-up](#bring-up).
-4. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
+1. Order the boards, and the parts in the [parts list](pcb/README.md#parts) not marked as on hand.
+2. Assemble the boards ([Assembly](pcb/README.md#assembly)) and follow [Bring-up](#bring-up).
+3. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
 
 ## How it works
 
@@ -136,7 +135,7 @@ U1 DOUT (pin 24) feeds U2 DIN (pin 1) directly. Nothing goes from the 5 V side b
 
 ### Complete connection list
 
-The display pin names follow the datasheets, which haven't been checked against real parts yet (see [Before ordering](pcb/README.md#before-ordering)). C1 and C3 are polarised. [`tools/netlist.json`](tools/netlist.json) holds the same list for the scripts.
+The display pin names follow the XLITX datasheets, and the list was checked against them pin for pin (see [Checked against the parts](pcb/README.md#checked-against-the-parts)). C1 and C3 are polarised. [`tools/netlist.json`](tools/netlist.json) holds the same list for the scripts.
 
 | Net | Connects |
 |---|---|
@@ -242,13 +241,12 @@ U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongs
 
 ## Bring-up
 
-1. Check each display's pinout with a multimeter in diode mode; see [Before ordering](pcb/README.md#before-ordering).
-2. With nothing wired, plug in USB, [flash the firmware](sketches/README.md) and open the serial monitor. Expect `WiFi: connected` and then a `time:` line.
-3. Measure against G with only USB plugged in: VU about 5 V, and VIN well below 5 V (see [Power](#power)).
-4. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see [Brightness](#brightness)).
-5. Wire everything per [`wiring.svg`](wiring.svg), or plug the NodeMCU into the [assembled boards](pcb/README.md#assembly), and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
-6. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
-7. Optional: to check the GPS module, flash [`sketches/gps-test/`](sketches/gps-test/) in place of the clock firmware for a while.
+1. With nothing wired, plug in USB, [flash the firmware](sketches/README.md) and open the serial monitor. Expect `WiFi: connected` and then a `time:` line.
+2. Measure against G with only USB plugged in: VU about 5 V, and VIN well below 5 V (see [Power](#power)).
+3. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see [Brightness](#brightness)).
+4. Wire everything per [`wiring.svg`](wiring.svg), or plug the NodeMCU into the [assembled boards](pcb/README.md#assembly), and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
+5. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
+6. Optional: to check the GPS module, flash [`sketches/gps-test/`](sketches/gps-test/) in place of the clock firmware for a while.
 
 To check the display circuit without the NodeMCU, [`sketches/display-test/`](sketches/display-test/) drives it from an Arduino Nano.
 
