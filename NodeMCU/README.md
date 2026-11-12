@@ -7,6 +7,7 @@ This variant of the Epoch Clock replaces the Mega+WiFi R3 with a NodeMCU (ESP826
 | `wiring.svg` | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1 and the 74AHCT125 |
 | `NodeMCU.ino` | The firmware. It needs only the ESP8266 core, no extra libraries. |
 | `secrets.example.h` | Template for the WiFi credentials |
+| `gps-test/` | A test sketch that reads the time from a GY-GPS6MV2 GPS module (see `gps-test/README.md`) |
 | `pcb/` | Main board and display board for JLCPCB: KiCad projects, Gerber zips, parts list and order settings (see `pcb/README.md`) |
 | `tools/` | The scripts that generate `wiring.svg` and both boards from the KiCad schematic. `tools/build_pcb.sh` reruns them all. |
 
@@ -211,7 +212,7 @@ Without a pot, A0 reads 0 and the display runs at its dimmest. To build without 
 
 The pin numbers, `USE_POT` and the fixed brightness `INTENSITY` are constants at the top of the sketch.
 
-Install `arduino-cli` and the ESP8266 core as described in `../../ntp/README.md`. Then, from this directory:
+Install `arduino-cli` and the ESP8266 core. On an Apple Silicon Mac the core's compiler is an Intel binary, so either install Rosetta or compile in the ARM64 Linux container from `Dockerfile`, as `gps-test/Makefile` does. Then, from this directory:
 
 ```sh
 cp secrets.example.h secrets.h   # then set WIFI_SSID and WIFI_PASS (2.4 GHz network)

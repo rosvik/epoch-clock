@@ -2,3 +2,4 @@
 __pycache__/
 # WiFi credentials; copy secrets.example.h
 NodeMCU/secrets.h
+NodeMCU/gps-test/secrets.h
