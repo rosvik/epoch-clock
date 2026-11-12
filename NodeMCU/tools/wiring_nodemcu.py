@@ -49,7 +49,7 @@ NB_X0, NB_Y0, NB_W = 1420, 668, 220   # NodeMCU board
 NB_P, NB_PIN0, NB_BOT = 22, 62, 84     # header pitch, first pin below the top edge, space below the last pin
 UNDER_Y0 = 1186                        # routes under U6 and the board
 NOTES_Y = 1424
-W, H = 1780, 1550
+W, H = 1810, 1550
 
 MAX_NAMES = {1: 'DIN', 2: 'DIG0', 3: 'DIG4', 4: 'GND', 5: 'DIG6', 6: 'DIG2', 7: 'DIG3', 8: 'DIG7',
              9: 'GND', 10: 'DIG5', 11: 'DIG1', 12: 'LOAD', 13: 'CLK', 14: 'SEG A', 15: 'SEG F',
@@ -78,7 +78,8 @@ U6_NAMES = {1: '1OE', 2: '1A', 3: '1Y', 4: '2OE', 5: '2A', 6: '2Y', 7: 'GND',
 # NodeMCU headers seen from the component side with USB at the top, top to bottom.
 NB_LEFT = ['3V', 'G', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'G', '3V', 'D4', 'D3', 'D2', 'D1', 'D0']
 NB_RIGHT = ['VIN', 'G', 'RST', 'EN', '3V', 'G', 'SK', 'SD', 'SC', 'S1', 'S2', 'S3', 'VU', 'G', 'A0']
-NB_USED = {('L', 5): 'D7', ('L', 6): 'D6', ('L', 7): 'D5', ('R', 0): 'VIN', ('R', 12): 'VU', ('R', 13): 'G'}
+NB_USED = {('L', 5): 'D7', ('L', 6): 'D6', ('L', 7): 'D5', ('L', 9): '3V',
+           ('R', 0): 'VIN', ('R', 12): 'VU', ('R', 13): 'G', ('R', 14): 'A0'}
 
 # ---------------------------------------------------------------- colours
 C = dict(bg='#fbfaf6', ink='#1c2026', muted='#68707c', faint='#c9ced6', panel='#f1efe8',
@@ -86,14 +87,15 @@ C = dict(bg='#fbfaf6', ink='#1c2026', muted='#68707c', faint='#c9ced6', panel='#
          disp='#15171b', seg_off='#3a1714', disp_text='#e9ecef', disp_num='#8d96a1',
          lead='#8e959e', board='#1d5a5c', header='#16191d',
          v5='#d22b2b', gnd='#23272e', seg='#2563c9', dig='#16884a', din='#e07400',
-         clk='#7b3fc4', load='#c42a7c', iset='#9a5a12')
+         clk='#7b3fc4', load='#c42a7c', iset='#9a5a12', pot='#0e7c86')
 
 
 POWER = ('+5V', 'USB_5V', 'EXT_5V')
 
 
 def net_color(net):
-    if net in POWER: return C['v5']
+    if net in POWER + ('3V3',): return C['v5']
+    if net == 'POT': return C['pot']
     if net == 'GND': return C['gnd']
     if 'SEG' in net: return C['seg']
     if 'DIG' in net: return C['dig']
@@ -281,6 +283,24 @@ def header2(sh, ref, pins, ytip, title, sub):
     p.append(text(x0 - 10, by0 + 9, title, 13, C['ink'], 'end', '700', 'sans'))
     p.append(text(x0 - 10, by0 + 23, sub, 11, C['muted'], 'end', None, 'sans'))
     sh.bodies.append((x0, by0, x1, by0 + 24, ref))
+
+
+def pot(sh, ref, xw, ytip, title, sub):
+    """Potentiometer, leads pointing up: pin 3 left, wiper (2) at xw, pin 1 right."""
+    p = sh.parts
+    by0, by1 = ytip + 12, ytip + 40
+    x0, x1 = xw - 22, xw + 22
+    for num, x in (('3', xw - 14), ('2', xw), ('1', xw + 14)):
+        p.append(f'<line x1="{x}" y1="{ytip}" x2="{x}" y2="{by0}" class="pinstub"/>')
+        sh.pins[(ref, num)] = (x, ytip)
+    p.append(f'<rect x="{x0}" y="{by0}" width="{x1 - x0}" height="{by1 - by0}" rx="3" fill="#3b6fa8" stroke="#24476e" stroke-width="1"/>')
+    p.append(f'<circle cx="{xw}" cy="{by0 + 14}" r="8" fill="#d9dce0" stroke="#7d848c" stroke-width="1"/>')
+    p.append(f'<line x1="{xw}" y1="{by0 + 14}" x2="{xw + 5}" y2="{by0 + 8}" stroke="#2b2f35" stroke-width="2" stroke-linecap="round"/>')
+    for num, x in (('3', xw - 14), ('1', xw + 14)):
+        p.append(text(x, by1 - 4, num, 8.5, '#f2f4f7', 'middle', '700'))
+    p.append(text(x0 - 10, by0 + 11, title, 13, C['ink'], 'end', '700', 'sans'))
+    p.append(text(x0 - 10, by0 + 25, sub, 11, C['muted'], 'end', None, 'sans'))
+    sh.bodies.append((x0, by0, x1, by1, ref))
 
 
 def u6_pin_y(k):
@@ -533,7 +553,7 @@ def build(cfg):
     # Power: USB 5 V from VU through D2, or 5 V on J4 through D1, around the bottom of the board.
     # J4 also feeds the NodeMCU's VIN, so the NodeMCU runs when only J4 is powered.
     xbr = NB_X0 + NB_W + STUB
-    xg, xvu, xvin = xbr + 10, xbr + 23, xbr + 90
+    xa0, xg, xvu, xvin = xbr + 10, xbr + 44, xbr + 57, xbr + 124
     vu = j('VU')
     d2a, d2k = vu[1] + 38, vu[1] + 98
     sh.wire('USB_5V', vu, (xvu, vu[1]), (xvu, d2a))
@@ -550,6 +570,12 @@ def build(cfg):
     sh.wire('GND', j('G'), (xg, j('G')[1]), (xg, under['GND']), (l6['GND'], under['GND']))
     sh.wire('GND', (xvu - 26, j4), (xvu - 26, under['GND']))
     sh.wire('GND', (l6['GND'], bus['GND']), (u2l['GND'], bus['GND']))
+    # Brightness pot under the board: 3.3 V from the left-hand 3V pin, wiper to A0, GND from the G lane.
+    pt = nb_pin_y(14) + NB_BOT + 16
+    pot(sh, 'RV1', xa0, pt, 'RV1 · brightness', '100 kΩ linear (B100K)')
+    sh.wire('POT', j('A0'), (xa0, j('A0')[1]), (xa0, pt))
+    sh.wire('3V3', j('3V'), (xbl - 8, j('3V')[1]), (xbl - 8, pt), P[('RV1', '3')])
+    sh.wire('GND', (xg, pt), P[('RV1', '1')])
 
     # Power, resistors and capacitors for each chip.
     band_top = CH_Y0 + CH_H + 18          # 5 V branch for the capacitors
@@ -755,8 +781,8 @@ def render(sh, info):
                 d.append(f'L{a[0]:g},{y - s * hop:g}')
                 d.append(f'A{hop},{hop} 0 0 {1 if s > 0 else 0} {a[0]:g},{y + s * hop:g}')
             d.append(f'L{b[0]:g},{b[1]:g}')
-        width = 2.6 if net in POWER + ('GND',) else 1.8
-        dash = ' stroke-dasharray="7 4"' if net.endswith('_3V3') else ''
+        width = 2.6 if net in POWER + ('GND', '3V3') else 1.8
+        dash = ' stroke-dasharray="7 4"' if net.endswith('3V3') else ''
         out.append(f'<path d="{" ".join(d)}" fill="none" stroke="{net_color(net)}" stroke-width="{width}"{dash} '
                    f'stroke-linejoin="round" stroke-linecap="round"><title>{esc(net)}</title></path>')
     for net, e in sorted(dots):
@@ -767,7 +793,7 @@ def render(sh, info):
 def legend_and_text(sh):
     o = []
     o.append(text(40, 52, 'Epoch Clock · NodeMCU wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection for the NodeMCU build, including R1–R2, C1–C5, D1–D2 and the 74AHCT125 buffer. '
+    o.append(text(40, 76, 'Every pin connection for the NodeMCU build, including R1–R2, C1–C5, D1–D2, the brightness pot and the 74AHCT125 buffer. '
                   'Derived from kicad/epoch-clock.kicad_sch with J1 replaced and U6 added, and checked against that netlist.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
@@ -780,15 +806,16 @@ def legend_and_text(sh):
     rows = [('+5V', '5 V: USB via D2, J4 via D1', 2.6), ('GND', 'Ground', 2.6), ('U1_SEG_A', 'Segment lines A–G, DP', 1.8),
             ('U1_DIG0', 'Digit lines (common cathodes)', 1.8), ('DIN', 'DIN · U6 → U1, U1 DOUT → U2', 1.8),
             ('CLK', 'CLK · U6 → both chips', 1.8), ('LOAD', 'LOAD · U6 → both chips', 1.8),
-            ('3V3', 'Dashed: 3.3 V, D7 D5 D6 → U6', 1.8), ('U1_ISET', 'ISET → resistor → 5 V', 1.8)]
+            ('DIN_3V3', 'Dashed: 3.3 V, D7 D5 D6 → U6 and pot', 1.8), ('POT', 'Pot wiper → A0 (brightness)', 1.8),
+            ('U1_ISET', 'ISET → resistor → 5 V', 1.8)]
     for i, (net, label, wd) in enumerate(rows):
-        yy = y + 26 + i * 22
-        if net == '3V3':
+        yy = y + 26 + i * 20
+        if net == 'DIN_3V3':
             o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{C["muted"]}" stroke-width="{wd + 0.6}" stroke-dasharray="7 4"/>')
         else:
             o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{net_color(net)}" stroke-width="{wd + 0.6}" stroke-linecap="round"/>')
         o.append(text(x + 44, yy, label, 12.5, C['ink'], 'start', None, 'sans'))
-    y += 26 + len(rows) * 22 + 18
+    y += 26 + len(rows) * 20 + 18
     o.append(text(x, y, 'Reading the drawing', 15, C['ink'], 'start', '700', 'sans'))
     yy = y + 26
     o.append(f'<line x1="{x}" y1="{yy - 4}" x2="{x + 34}" y2="{yy - 4}" stroke="{C["seg"]}" stroke-width="1.8"/>')
@@ -836,8 +863,9 @@ def legend_and_text(sh):
         ['Power: USB into the NodeMCU, or 5 V on J4',
          '(5 V only, 1 A or more). D1 and D2 let both be',
          'connected at once; the rail sits near 4.7 V.',
-         'Leave D3, D4 and D8 free (boot pins). Check',
-         'each display\'s pinout in diode mode first.'],
+         'RV1 sets the brightness: turn it clockwise',
+         '(toward pin 3) for brighter. Leave D3, D4 and',
+         'D8 free (boot pins).'],
     ]
     colw = (W - 80) / len(cols)
     for ci, lines in enumerate(cols):
@@ -856,7 +884,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock NodeMCU wiring diagram</title>
-<desc id="d">Pin-level wiring of the NodeMCU build of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin.</desc>
+<desc id="d">Pin-level wiring of the NodeMCU build of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

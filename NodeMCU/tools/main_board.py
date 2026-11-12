@@ -1,7 +1,7 @@
 """Main board, 99.9 x 79.9 mm: NodeMCU on female headers, 74AHCT125, both MAX7219s with
 their resistors and capacitors, two 1-row pin headers (J2, J3) for Dupont cables to the
-display board, and a second 5 V input (J4) joined to the USB supply through Schottky
-diodes D1 and D2.
+display board, a second 5 V input (J4) joined to the USB supply through Schottky
+diodes D1 and D2, and a header (J5) for the brightness pot, which mounts off the board.
 
 usage (KiCad's Python): main_board.py nets-nodemcu.json OUT.kicad_pcb
 """
@@ -44,6 +44,9 @@ pcb.place('C3', 'Capacitor_THT', 'CP_Radial_D5.0mm_P2.00mm', '10uF', g(80), PASS
 pcb.place('J4', 'Connector_PinHeader_2.54mm', 'PinHeader_1x02_P2.54mm_Vertical', '5V in', g(153), g(36))
 pcb.place('D1', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(126), g(36))
 pcb.place('D2', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(126), g(44), 180)
+# Brightness pot header under J4: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V).
+J5_Y = g(53)
+pcb.place('J5', 'Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical', 'brightness pot', g(153), J5_Y)
 for i, (x, y) in enumerate(((4, 37.5), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
     pcb.place(f'H{i + 1}', 'MountingHole', 'MountingHole_3.2mm_M3', 'M3', x, y)
 
@@ -59,6 +62,8 @@ for n in NETS['nets']:
             continue
         if ref == 'J1':
             keep += [('J1', p) for p in NODEMCU_PADS[num]]
+        elif ref == 'RV1':
+            keep.append(('J5', num))                # the pot plugs into J5, pin for pin
         else:
             keep.append((ref, num))
     if name in inv:
@@ -79,6 +84,10 @@ pcb.text('+5V', g(153) - 3.3, g(36), 1.0)
 pcb.text('GND', g(153) - 3.3, g(40), 1.0)
 pcb.text('5V ONLY', g(153) - 1.4, g(40) + 2.6, 1.0, bold=True)
 pcb.ref_at('J4', g(153), g(36) - 2.4)
+pcb.ref_at('J5', g(153), J5_Y - 2.4)
+for k, lab in enumerate(('GND', 'POT', '3V3')):
+    pcb.text(lab, g(153) - 3.3, J5_Y + k * 2.54, 1.0)
+pcb.text('brightness', g(153) - 3.0, J5_Y + 3 * 2.54, 1.0)
 # Dupont plugs have no key, so every cable pin is named, with the cable's name below.
 for ref, pins, x1 in (('J2', J2_PINS, J2_X), ('J3', J3_PINS, J3_X)):
     pcb.pin_labels(ref, {str(p): label(n) for p, n in pins.items()}, J_Y - 1.5)

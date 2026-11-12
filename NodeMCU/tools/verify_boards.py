@@ -49,6 +49,8 @@ for tag, path in (('main', sys.argv[2]), ('display', sys.argv[3])):
                 key = ('cable', ref, p.GetNumber())        # the same node on both boards
             elif ref == 'J1':
                 key = ('pin', 'J1', pad_to_name[p.GetNumber()])
+            elif ref == 'J5':
+                key = ('pin', 'RV1', p.GetNumber())       # the brightness pot plugs in here
             else:
                 key = ('pin', ref, p.GetNumber())
             union(key, (tag, 'net', net))

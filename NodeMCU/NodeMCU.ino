@@ -9,6 +9,8 @@
 // The display shows ten dashes until the first NTP sync. The configuration is
 // re-sent every second, so a chip knocked into a bad state (display test,
 // shutdown, wrong decode mode) by a glitch recovers on its own.
+//
+// A potentiometer (RV1) across 3.3 V and GND, wiper on A0, sets the brightness.
 
 #include <ESP8266WiFi.h>
 #include <string.h>
@@ -19,9 +21,11 @@ const uint8_t PIN_DIN = D7;  // GPIO13, to U6 pin 5
 const uint8_t PIN_CLK = D5;  // GPIO14, to U6 pin 9
 const uint8_t PIN_LOAD = D6; // GPIO12, to U6 pin 2
 
+const bool USE_POT = true;        // false: no pot fitted, use INTENSITY
+const uint8_t INTENSITY = 7;      // 0 (dimmest) to 15
+
 const uint8_t CHIPS = 2;
 const uint8_t PLACES = 10;
-const uint8_t INTENSITY = 7; // 0 (dimmest) to 15
 
 enum : uint8_t {
   REG_NOOP = 0x00,
@@ -64,11 +68,41 @@ static void write_all(uint8_t reg, uint8_t value) {
     write_chip(chip, reg, value);
 }
 
+static uint8_t intensity = INTENSITY;
+
+// Reads the pot ten times a second and returns true when the level changes.
+// - The NodeMCU's own divider on A0 scales 0-3.3 V to the ADC's 0-1 V, giving
+//   0-1023. That ADC is noisy, more so while WiFi transmits, so readings are
+//   averaged.
+// - Square law: each level up adds the same LED on-time, which the eye sees as
+//   big steps at the dim end and small ones at the bright end, so the dim levels
+//   get more of the knob's travel.
+// - Hysteresis: the level changes only once the knob is a third of a level past
+//   the boundary, so noise can't make it flicker between two levels.
+static bool read_pot() {
+  static uint32_t last = 0;
+  static float avg = -1;
+  if (avg >= 0 && millis() - last < 100)
+    return false; // reading A0 much more often can disturb the WiFi
+  last = millis();
+  int raw = analogRead(A0);
+  avg = avg < 0 ? raw : avg + (raw - avg) / 4;
+  float x = avg / 1023;
+  float pos = x * x * 16; // level n covers [n, n + 1)
+  if (pos >= intensity - 0.33f && pos < intensity + 1.33f)
+    return false;
+  uint8_t level = pos >= 15 ? 15 : (uint8_t)pos;
+  if (level == intensity)
+    return false;
+  intensity = level;
+  return true;
+}
+
 static void configure() {
   write_all(REG_DISPLAY_TEST, 0);
   write_all(REG_SCAN_LIMIT, 7); // both chips scan 8 digits, so all ten match in brightness
   write_all(REG_DECODE, 0xFF);  // Code B font on every digit
-  write_all(REG_INTENSITY, INTENSITY);
+  write_all(REG_INTENSITY, intensity);
   write_all(REG_SHUTDOWN, 1); // normal operation
 }
 
@@ -108,6 +142,8 @@ void setup() {
   digitalWrite(PIN_CLK, LOW);
   delay(50); // let the MAX7219s power up
 
+  if (USE_POT)
+    read_pot(); // so the first frame already has the knob's brightness
   configure();
   show_dashes();
 
@@ -127,6 +163,11 @@ void loop() {
   if (connected != was_connected) {
     was_connected = connected;
     Serial.println(connected ? "WiFi: connected" : "WiFi: disconnected");
+  }
+
+  if (USE_POT && read_pot()) {
+    write_all(REG_INTENSITY, intensity);
+    Serial.printf("brightness: %u\n", intensity);
   }
 
   time_t now = time(nullptr);

@@ -4,7 +4,7 @@ Two boards for the NodeMCU build: a main board with the electronics and a displa
 
 | Board | Size | Holds |
 |---|---|---|
-| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2 |
+| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot |
 | Display | 141.4 × 32 mm | U5 5261AS, U3/U4 5641AS on the front; pin headers J2 and J3 on the back |
 
 Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
@@ -72,11 +72,13 @@ LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both or
 | 3 | 100 nF ceramic, 5 mm lead spacing | Main C2, C4, C5 | 2.54 mm parts fit if their leads are bent out |
 | 2 | 1N5817 Schottky diode (DO-41) | Main D1, D2 | 10.16 mm between holes |
 | 1 | Pin header 1×2, 2.54 mm | Main J4 | Second 5 V input; a supply with Dupont leads plugs straight on |
-| 2 | Male pin header 1×16, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from 1×40 breakaway strips: two strips make all four cable headers and J4. |
+| 2 | Male pin header 1×16, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from 1×40 breakaway strips: two strips make all four cable headers, J4 and J5. |
 | 2 | Male pin header 1×10, 2.54 mm, straight | Main J3, display J3 | Already on hand |
+| 1 | Male pin header 1×3, 2.54 mm, straight | Main J5 | Already on hand |
+| 1 | Potentiometer, 100 kΩ linear (B100K), and a knob | On the box, wired to main J5 | Already on hand. See Brightness pot. |
 | 2 | 5641AS | Display U3, U4 | Already on hand |
 | 1 | 5261AS (10-pin) | Display U5 | Already on hand |
-| 1 | Dupont jumper wire strip, female to female, 2.54 mm, 40 wires | Both cables | One 40-wire strip makes both cables (see Cables). 20 cm is the common length; pick one that reaches between the boards in the box. |
+| 1 | Dupont jumper wire strip, female to female, 2.54 mm, 40 wires | Both cables and the pot | One 40-wire strip makes both cables and the pot's three wires (see Cables). 20 cm is the common length; pick one that reaches between the boards in the box. |
 | 8 | M3 screws and standoffs | Mounting holes | |
 
 ## Cables
@@ -110,13 +112,19 @@ The cables carry only the MAX7219 segment and digit lines:
 
 The order looks random but keeps the main board's tracks short: it alternates between the MAX7219's two pin rows.
 
+## Brightness pot
+
+The pot mounts on the box, and three wires join it to J5 on the main board: pot pin 1 to J5 pin 1 (GND), the middle pin to pin 2 (POT), pin 3 to pin 3 (3V3). Clockwise is then brighter. Peel three wires off the spare part of the Dupont strip. Panel pots usually have solder lugs that a Dupont plug won't grip. Cut the wires, solder the cut ends to the lugs and plug the other ends onto J5.
+
+Pot pin 1 is the left leg seen from the front, shaft toward you, legs down. `../README.md` (Brightness) explains why the B100K is the one to use.
+
 ## Assembly
 
 **Main board.** Solder the lowest parts first.
 1. Resistors and ceramic capacitors.
 2. The DIP sockets, notch to the left to match the silkscreen. Pin 1 is the square pad at the bottom left.
 3. The electrolytics: the + lead goes in the square pad marked +. The diodes: the banded end goes in the square pad marked K.
-4. The pin headers J2, J3 and J4, plastic strip on the top side.
+4. The pin headers J2, J3, J4 and J5, plastic strip on the top side.
 5. The NodeMCU's female headers: plug them onto the NodeMCU, set it in place and solder, so they line up.
 
 The NodeMCU goes in component side up, with its USB socket at the board's left edge.
@@ -131,7 +139,7 @@ Then follow the bring-up steps in `../README.md`.
 ## What was checked
 
 - **KiCad's design rules check:** 0 findings on both boards at every severity, including warnings, and 0 unconnected items. The check uses KiCad's default rules (0.2 mm clearance, 0.5 mm to the board edge), which are well within JLCPCB's limits. The one custom rule (`*.kicad_dru`) lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track.
-- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`. All 39 nets match.
+- **Both boards together:** `tools/verify_boards.py` reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist from `../../kicad/epoch-clock.kicad_sch`, with J5 standing in for the pot. All 41 nets match.
 - **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
 

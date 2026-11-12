@@ -4,7 +4,7 @@ This variant of the Epoch Clock replaces the Mega+WiFi R3 with a NodeMCU (ESP826
 
 | File | Contents |
 |---|---|
-| `wiring.svg` | Every pin connection, including R1–R2, C1–C5, D1–D2 and the 74AHCT125 |
+| `wiring.svg` | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1 and the 74AHCT125 |
 | `NodeMCU.ino` | The firmware. It needs only the ESP8266 core, no extra libraries. |
 | `secrets.example.h` | Template for the WiFi credentials |
 | `pcb/` | Main board and display board for JLCPCB: KiCad projects, Gerber zips, parts list and order settings (see `pcb/README.md`) |
@@ -39,6 +39,7 @@ Everything from the main build (U1–U5, R1–R2, C1–C4), plus:
 | C5 | 100 nF ceramic | Across U6 pins 14 and 7, right at the chip |
 | D1, D2 | 1N5817 Schottky diode | Join the two 5 V inputs; see Power |
 | J4 | 2-pin header, 2.54 mm | Second 5 V input |
+| RV1 | Potentiometer, 100 kΩ linear (marked B100K) | Brightness; see Brightness |
 | | 5 V USB charger, 1 A or more, and a micro-USB cable, or any 5 V supply on J4 | Replaces the barrel adapter |
 
 ## Wiring
@@ -55,6 +56,16 @@ Everything from the main build (U1–U5, R1–R2, C1–C4), plus:
 | VU | | D2 anode; D2's cathode feeds the 5 V rail | USB 5 V |
 | VIN | | J4 pin 1 | 5 V from J4 |
 | G | | GND rail | GND |
+| 3V | | RV1 pin 3 | 3.3 V for the pot |
+| A0 | ADC | RV1 pin 2 (wiper) | Brightness |
+
+**Brightness pot**
+
+| Pin | Goes to |
+|---|---|
+| RV1 pin 1 | GND |
+| RV1 pin 2 (wiper, the middle pin) | NodeMCU A0 |
+| RV1 pin 3 | NodeMCU 3V (any of the three) |
 
 **Second 5 V input**
 
@@ -96,7 +107,9 @@ Display pin names follow the datasheets, which are still unverified (see `../CON
 | +5V | D1 cathode, D2 cathode, U6.12 (4A), U6.13 (4OE), U6.14 (VCC), U1.19 (V+), U2.19 (V+), R1, R2, C1+, C2, C3+, C4, C5 |
 | USB_5V | J1 VU, D2 anode |
 | EXT_5V | J4.1 (+5V), D1 anode, J1 VIN |
-| GND | J1 G, J4.2, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
+| GND | J1 G, J4.2, RV1.1, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
+| 3V3 | J1 3V, RV1.3 |
+| POT | J1 A0, RV1.2 (wiper) |
 | DIN_3V3 | J1 D7, U6.5 (2A) |
 | CLK_3V3 | J1 D5, U6.9 (3A) |
 | LOAD_3V3 | J1 D6, U6.2 (1A) |
@@ -154,11 +167,38 @@ The 5 V draw is the main build's power budget minus the ATmega2560 and its CH340
 | Intensity | Typical reading | Worst case (all segments, WiFi transmitting) |
 |---|---|---|
 | 15 (full) | ≈ 270 mA | ≈ 500 mA |
-| 7 (the sketch's default) | ≈ 190 mA | ≈ 360 mA |
+| 7 | ≈ 190 mA | ≈ 360 mA |
 
 A computer's 500 mA USB port therefore also works.
 
 **Check VIN before connecting both supplies at once.** With only USB plugged in, VIN should read well below 5 V against G; forum reports for this board give about 2 V. If it reads the same as VU, your board ties VIN straight to USB, and J4 and USB must not be connected at the same time.
+
+## Brightness
+
+RV1 sets the brightness. Turn it clockwise for brighter. The firmware reads it on A0 and sets the MAX7219s' intensity register, so one knob dims all ten digits evenly, in 16 steps from 1/32 to 31/32 on-time.
+
+**Which pot.** Use the B100K. B means a linear taper, 100K is 100 kΩ. Any linear pot from 10 kΩ to 100 kΩ works equally well.
+
+The others would work too, but the knob would feel lopsided. On the NodeMCU, A0 goes through a 220 kΩ and 100 kΩ divider to the ESP8266's 0–1 V input, so A0 has about 320 kΩ to GND. That load pulls the wiper voltage down, more so the higher the pot's value. At half travel:
+
+| Pot | Marking | Reads at half travel (should be 50%) |
+|---|---|---|
+| 100 kΩ linear | B100K | 46% |
+| 1 MΩ linear | B105 | 28% |
+| 1 MΩ | 105 | 28% |
+| 2 MΩ | 205 | 20% |
+
+On those, the last digit of the code is the number of zeros: 105 is 10 followed by five zeros, 1 MΩ. A high-value pot also lets the ADC pick up more noise. Plain 105 and 205 parts are usually small screwdriver trimmers, which suit a setting you make once rather than a knob.
+
+**Which way.** Look at the pot from the front, shaft toward you, legs down. Pin 1 is the left leg, pin 2 the middle (wiper) and pin 3 the right one. Clockwise moves the wiper toward pin 3, which goes to 3.3 V. If it works backwards, swap the wires on pins 1 and 3.
+
+**How the firmware uses it.**
+- **Smoothing:** it reads A0 ten times a second and averages the readings, because the ESP8266's ADC is noisy, especially while WiFi transmits.
+- **Square law:** each level adds the same LED on-time. The eye sees big steps at the dim end and small ones at the bright end, so the dim levels get more of the knob's travel.
+- **Hysteresis:** a level changes only once the knob is a third of a level past the boundary, so noise can't make the display flicker between two levels.
+- **Logging:** the serial monitor prints `brightness: N` on every change.
+
+Without a pot, A0 reads 0 and the display runs at its dimmest. To build without one, set `USE_POT` to `false`, and `INTENSITY` (0–15) then sets a fixed brightness.
 
 ## Firmware
 
@@ -166,9 +206,10 @@ A computer's 500 mA USB port therefore also works.
 - At power-up it shows ten dashes, which also confirms that both chips and every digit work.
 - Once NTP syncs, it shows Unix time. The ESP8266 then keeps time on its own and resyncs every hour.
 - It re-sends the MAX7219 configuration every second, so a glitch can't leave a chip in display-test or shutdown mode for long.
-- The serial monitor (115200 baud) logs WiFi connects and disconnects, then the Unix time at the first sync and once a minute.
+- It sets the brightness from RV1 (see Brightness).
+- The serial monitor (115200 baud) logs WiFi connects and disconnects, brightness changes, then the Unix time at the first sync and once a minute.
 
-The pin numbers and brightness (`INTENSITY`, 0–15) are constants at the top of the sketch.
+The pin numbers, `USE_POT` and the fixed brightness `INTENSITY` are constants at the top of the sketch.
 
 Install `arduino-cli` and the ESP8266 core as described in `../../ntp/README.md`. Then, from this directory:
 
@@ -187,7 +228,9 @@ The display can stay connected while uploading, because flashing doesn't use D5�
 1. Check each display's pinout with a multimeter in diode mode. The pinouts come from datasheets and haven't been measured.
 2. With nothing wired, plug in USB, upload the sketch and open the monitor. Expect `WiFi: connected` and then a `time:` line.
 3. Measure against G with only USB plugged in: VU about 5 V, and VIN well below 5 V (see Power).
-4. Wire everything per `wiring.svg` and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
+4. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see Brightness).
+5. Wire everything per `wiring.svg` and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
+6. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
 
 If something is wrong:
 
@@ -198,7 +241,10 @@ If something is wrong:
 | Random segments or flicker | DIN and CLK swapped, or a loose CLK wire |
 | Wrong segments in one display | Its pinout: recheck it in diode mode |
 | Dashes forever | The serial monitor shows whether WiFi connects. The ESP8266 only joins 2.4 GHz networks. |
+| Always dimmest, knob does nothing | The wiper (middle pin) must go to A0, and pin 3 to 3V. A0 should swing from 0 to 3.3 V as you turn. |
+| Full brightness after a third of the knob's travel | Your board has no divider on A0: step 4 reads open or many MΩ. Add one: 220 kΩ from the wiper to A0, and 100 kΩ from A0 to G. |
+| Knob works backwards | Swap the wires on pot pins 1 and 3. |
 
 ## How the diagram was made
 
-`tools/wiring_nodemcu.py` generated `wiring.svg` from the netlist of `../kicad/epoch-clock.kicad_sch`, with J1 swapped for the NodeMCU, U6 and C5 added, and the second 5 V input (J4, D1, D2) added. `tools/netlist.py` reads the netlist, and `tools/derive_nodemcu.py` makes the swap. Before writing the file, the script works out the connections again from the drawn wires alone and checks that they equal that netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the schematic's pin names. This variant has no KiCad schematic of its own. The circuit boards in `pcb/` are generated from the same netlist.
+`tools/wiring_nodemcu.py` generated `wiring.svg` from the netlist of `../kicad/epoch-clock.kicad_sch`, with J1 swapped for the NodeMCU, U6 and C5 added, the second 5 V input (J4, D1, D2) added, and the brightness pot RV1 added. `tools/netlist.py` reads the netlist, and `tools/derive_nodemcu.py` makes the swap. Before writing the file, the script works out the connections again from the drawn wires alone and checks that they equal that netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the schematic's pin names. This variant has no KiCad schematic of its own. The circuit boards in `pcb/` are generated from the same netlist.
