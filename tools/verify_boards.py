@@ -43,7 +43,7 @@ for tag, path in (('main', sys.argv[2]), ('display', sys.argv[3])):
             continue
         for p in fp.Pads():
             net = p.GetNetname()
-            if not net:
+            if not net or net.startswith('unconnected-'):
                 continue
             if ref in ('J2', 'J3'):
                 key = ('cable', ref, p.GetNumber())        # the same node on both boards

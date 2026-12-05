@@ -8,8 +8,8 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 |---|---|
 | [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | [`sketches/`](sketches/) | The clock firmware, a GPS test and a display test, and how to build and flash them |
-| [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects, Gerber zips, parts list, ordering and assembly |
-| [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg` and both boards from it |
+| [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects with schematics, Gerber zips, parts list, ordering and assembly |
+| [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg`, both boards and their schematics from it |
 
 ![](wiring.svg)
 

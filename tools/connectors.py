@@ -12,6 +12,10 @@ J2_PINS = {1: 'U1_SEG_D', 2: 'U1_DIG0', 3: 'U1_SEG_DP', 4: 'U1_DIG4', 5: 'U1_SEG
 J3_PINS = {1: 'U2_SEG_D', 2: 'U2_DIG0', 3: 'U2_SEG_DP', 4: 'U2_SEG_E', 5: 'U2_SEG_C', 6: 'U2_SEG_G',
            7: 'U2_SEG_B', 8: 'U2_SEG_F', 9: 'U2_SEG_A', 10: 'U2_DIG1'}
 
+# The NodeMCU's pins in pad order: pads 1-15 are NODEMCU_LEFT, 16-30 NODEMCU_RIGHT, both from the USB end.
+NODEMCU_LEFT = ['3V', 'G', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'G', '3V', 'D4', 'D3', 'D2', 'D1', 'D0']
+NODEMCU_RIGHT = ['VIN', 'G', 'RST', 'EN', '3V', 'G', 'SK', 'SD', 'SC', 'S1', 'S2', 'S3', 'VU', 'G', 'A0']
+
 # NodeMCU_LoLin_V3 footprint pad numbers for the pins the clock uses.
 # The three 3V pads are joined on the NodeMCU, so the board uses one of them.
 NODEMCU_PADS = {'D7': ['6'], 'D6': ['7'], 'D5': ['8'], 'VU': ['28'], 'VIN': ['16'], 'G': ['2', '9', '17', '21', '29'],

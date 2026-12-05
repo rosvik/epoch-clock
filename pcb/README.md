@@ -7,6 +7,8 @@ Two boards for the clock: a main board with the electronics and a display board 
 | Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R2, C1–C5, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
 | Display | 141.4 × 32 mm | U5 5261AS, U3/U4 5641AS on the front; pin headers J2 and J3 on the back |
 
+Each board's KiCad project also has a schematic, `main/epoch-clock-main.kicad_sch` and `display/epoch-clock-display.kicad_sch`, generated from the same netlist. J2 and J3 appear on both. The main schematic also shows the pot RV1 and the GPS module U7, marked as not on the board, next to the headers they plug into.
+
 Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
 
 <div align=center>
@@ -157,6 +159,7 @@ Then follow [Bring-up](../README.md#bring-up).
 
 - **KiCad's design rules check:** 0 findings on both boards at every severity, including warnings, and 0 unconnected items. The check uses KiCad's default rules (0.2 mm clearance, 0.5 mm to the board edge), which are well within JLCPCB's limits. The one custom rule (`*.kicad_dru`) lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track.
 - **Both boards together:** [`tools/verify_boards.py`](../tools/verify_boards.py) reads both board files, joins J2 and J3 pin for pin as the cables do, and compares the result with the clock's netlist, [`tools/netlist.json`](../tools/netlist.json), with J5 standing in for the pot and J6 for the GPS module. All 43 nets match.
+- **Schematics:** KiCad's electrical rules check gives 0 findings on both schematics at every severity. [`tools/verify_schematics.py`](../tools/verify_schematics.py) compares KiCad's netlist export of the two schematics with `netlist.json` the same way: all 43 nets match. The design rules check also runs KiCad's schematic parity test, which compares each board's footprints, values and pad nets with its schematic: 0 differences on both boards.
 - **Hole counts:** the drill files match the parts, for example 76 × 0.8 mm holes on the main board for the DIP sockets, resistors and capacitors.
 - **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
 - **Gerber zips:** re-exported from the board files and compared with the zips in `pcb/`: identical apart from timestamps.
@@ -165,6 +168,6 @@ Not checked: the displays' pinouts with a multimeter (only against the datasheet
 
 ## Editing and rebuilding
 
-Open `main/epoch-clock-main.kicad_pro` or `display/epoch-clock-display.kicad_pro` in KiCad 10. The custom footprints (NodeMCU, 5261AS) are in `epoch-clock.pretty`.
+Open `main/epoch-clock-main.kicad_pro` or `display/epoch-clock-display.kicad_pro` in KiCad 10. The custom footprints (NodeMCU, 5261AS) are in `epoch-clock.pretty`, and the custom symbols (NodeMCU, 5261AS, GPS module) are in `epoch-clock.kicad_sym`.
 
-The scripts in [`tools/`](../tools/) generate both boards from the netlist. `tools/build_pcb.sh` rebuilds them, re-runs every check above and rewrites the zips and renders; see the [tools README](../tools/README.md). A rebuild overwrites hand edits, so after editing a board in KiCad, export its Gerbers from KiCad instead, with the settings under [Ordering from JLCPCB](#ordering-from-jlcpcb).
+The scripts in [`tools/`](../tools/) generate both boards and both schematics from the netlist. `tools/build_pcb.sh` rebuilds them, re-runs every check above and rewrites the zips and renders; see the [tools README](../tools/README.md). A rebuild overwrites hand edits to the boards and the schematics. The schematics are a view of the netlist: change the circuit in `netlist.json`, not in the schematic editor. After editing a board in KiCad, export its Gerbers from KiCad instead, with the settings under [Ordering from JLCPCB](#ordering-from-jlcpcb).

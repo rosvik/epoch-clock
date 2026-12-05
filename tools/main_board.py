@@ -13,7 +13,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew  # noqa: E402
 from connectors import J2_PINS, J3_PINS, NODEMCU_PADS, label  # noqa: E402
+from parts import MAIN, SYMBOLS, libraries  # noqa: E402
 from pcbkit import G, PCB, Router  # noqa: E402
+from symlib import Library  # noqa: E402
 
 NETS = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
@@ -21,33 +23,34 @@ W, H = 99.9, 79.9          # 0.1 mm under 100 x 80 so JLCPCB's size check stays 
 
 pcb = PCB(OUT, W, H)
 g = lambda n: n * G        # grid units to mm
+place = lambda ref, *a, **k: pcb.place(ref, *MAIN[ref], *a, **k)
 
 # ---------------------------------------------------------------- placement
 U1_X, U2_X, U_Y = g(18), g(79), g(101)      # pin 1 of each MAX7219 (bottom row; notch left)
 J_Y = g(117)                                # pin row of J2 and J3
 J2_X, J3_X = U1_X, g(86)                    # pin 1 of each; the pins run right
-pcb.place('J1', 'epoch-clock', 'NodeMCU_LoLin_V3', 'NodeMCU LoLin V3', g(17), g(49))
-pcb.place('U6', 'Package_DIP', 'DIP-14_W7.62mm_Socket_LongPads', '74AHCT125', g(25), g(69), 90)
-pcb.place('C5', 'Capacitor_THT', 'C_Disc_D5.0mm_W2.5mm_P5.00mm', '100nF', g(19), g(57), 270)
-pcb.place('U1', 'Package_DIP', 'DIP-24_W7.62mm_Socket_LongPads', 'MAX7219', U1_X, U_Y, 90)
-pcb.place('U2', 'Package_DIP', 'DIP-24_W7.62mm_Socket_LongPads', 'MAX7219', U2_X, U_Y, 90)
-pcb.place('J2', 'Connector_PinHeader_2.54mm', 'PinHeader_1x16_P2.54mm_Vertical', 'to display J2', J2_X, J_Y, 90)
-pcb.place('J3', 'Connector_PinHeader_2.54mm', 'PinHeader_1x10_P2.54mm_Vertical', 'to display J3', J3_X, J_Y, 90)
+place('J1', g(17), g(49))
+place('U6', g(25), g(69), 90)
+place('C5', g(19), g(57), 270)
+place('U1', U1_X, U_Y, 90)
+place('U2', U2_X, U_Y, 90)
+place('J2', J2_X, J_Y, 90)
+place('J3', J3_X, J_Y, 90)
 PASS_Y = g(79)
-pcb.place('R1', 'Resistor_THT', 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', '18k', U1_X + 10 * 2.54, PASS_Y, 180)
-pcb.place('C2', 'Capacitor_THT', 'C_Disc_D5.0mm_W2.5mm_P5.00mm', '100nF', U1_X + 5 * 2.54, PASS_Y, 180)
-pcb.place('C1', 'Capacitor_THT', 'CP_Radial_D5.0mm_P2.00mm', '10uF', g(19), PASS_Y)
-pcb.place('R2', 'Resistor_THT', 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', '18k', U2_X + 10 * 2.54, PASS_Y, 180)
-pcb.place('C4', 'Capacitor_THT', 'C_Disc_D5.0mm_W2.5mm_P5.00mm', '100nF', U2_X + 5 * 2.54, PASS_Y, 180)
-pcb.place('C3', 'Capacitor_THT', 'CP_Radial_D5.0mm_P2.00mm', '10uF', g(80), PASS_Y)
+place('R1', U1_X + 10 * 2.54, PASS_Y, 180)
+place('C2', U1_X + 5 * 2.54, PASS_Y, 180)
+place('C1', g(19), PASS_Y)
+place('R2', U2_X + 10 * 2.54, PASS_Y, 180)
+place('C4', U2_X + 5 * 2.54, PASS_Y, 180)
+place('C3', g(80), PASS_Y)
 # The top-left corner is under the NodeMCU, so that hole moves down below it.
 # Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail): pad 1 is the cathode.
-pcb.place('J4', 'Connector_PinHeader_2.54mm', 'PinHeader_1x02_P2.54mm_Vertical', '5V in', g(153), g(36))
-pcb.place('D1', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(126), g(36))
-pcb.place('D2', 'Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817', g(126), g(44), 180)
+place('J4', g(153), g(36))
+place('D1', g(126), g(36))
+place('D2', g(126), g(44), 180)
 # Brightness pot header under J4: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V).
 J5_Y = g(53)
-pcb.place('J5', 'Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical', 'brightness pot', g(153), J5_Y)
+place('J5', g(153), J5_Y)
 # GPS module socket in the same column. The GY-GPS6MV2's own male pins plug in, top to
 # bottom VCC, RX, TX, GND, and the module (26.3 x 35.3 mm, measured; pins assumed centred on
 # a short edge) lies over the board to the left. J6 sits midway between the Dupont plugs on J5
@@ -56,9 +59,9 @@ pcb.place('J5', 'Connector_PinHeader_2.54mm', 'PinHeader_1x03_P2.54mm_Vertical',
 J6_Y = g(83)
 GPS_W, GPS_H = 35.3, 26.3
 GPS_EDGE = 2.0              # pin row to the module's edge: an estimate, not measured
-pcb.place('J6', 'Connector_PinSocket_2.54mm', 'PinSocket_1x04_P2.54mm_Vertical', 'GPS module', g(153), J6_Y)
+place('J6', g(153), J6_Y)
 for i, (x, y) in enumerate(((4, 37.5), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
-    pcb.place(f'H{i + 1}', 'MountingHole', 'MountingHole_3.2mm_M3', 'M3', x, y)
+    place(f'H{i + 1}', x, y)
 
 # ---------------------------------------------------------------- nets
 inv = {n: ('J2', p) for p, n in J2_PINS.items()}
@@ -141,7 +144,8 @@ router.emit()
 pcb.ground_zone('GND', pcbnew.F_Cu)
 pcb.ground_zone('GND', pcbnew.B_Cu)
 pcb.keepout(ANTENNA, 'ESP-12E antenna')
-pcb.save({'Capacitor_THT', 'Connector_PinHeader_2.54mm', 'Connector_PinSocket_2.54mm', 'Diode_THT', 'MountingHole', 'Package_DIP',
-          'Resistor_THT'},
+lib = Library()
+pcb.name_unconnected(lambda ref, num: lib.pin_name(SYMBOLS[ref], num))   # after routing: these pads take no tracks
+pcb.save(libraries(MAIN),
          rules='(rule "GND pads also have a track"\n  (condition "A.NetName == \'GND\'")\n  (constraint min_resolved_spokes 1))\n')
 print('tracks', len(router.tracks), 'vias', len(router.vias), 'nets', len(expected))

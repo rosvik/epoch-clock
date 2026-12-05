@@ -14,11 +14,12 @@ usage: footprints.py OUT_DIR.pretty
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from connectors import NODEMCU_LEFT, NODEMCU_RIGHT  # noqa: E402
+
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 
-NODEMCU_LEFT = ['3V', 'G', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'G', '3V', 'D4', 'D3', 'D2', 'D1', 'D0']
-NODEMCU_RIGHT = ['VIN', 'G', 'RST', 'EN', '3V', 'G', 'SK', 'SD', 'SC', 'S1', 'S2', 'S3', 'VU', 'G', 'A0']
 ROW = 27.94          # 1.1 in between the header rows
 FIRST_PIN = 10.5     # USB end of the NodeMCU board to the first pin (measured from a photo, about +-1 mm)
 NB_LEN, NB_W = 58.0, 31.0

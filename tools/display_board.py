@@ -13,7 +13,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew  # noqa: E402
 from connectors import J2_PINS, J3_PINS, label  # noqa: E402
+from parts import DISPLAY, SYMBOLS, libraries  # noqa: E402
 from pcbkit import G, PCB, Router  # noqa: E402
+from symlib import Library  # noqa: E402
 
 NETS = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
@@ -21,20 +23,21 @@ W, H = 141.4, 32.0
 
 pcb = PCB(OUT, W, H)
 g = lambda n: n * G
+place = lambda ref, *a, **k: pcb.place(ref, *DISPLAY[ref], *a, **k)
 
 ROW = g(30)                      # bottom pin row of every display
 C5 = g(31)                       # centre of U5 (5261AS)
 C3, C4 = C5 + 38.1, C5 + 88.9    # centres of U3 and U4 (5641AS)
-pcb.place('U5', 'epoch-clock', 'Display_5261AS', '5261AS', C5 - 5.08, ROW)
-pcb.place('U3', 'Display_7Segment', 'CC56-12GWA', '5641AS', C3 - 6.35, ROW, 90)
-pcb.place('U4', 'Display_7Segment', 'CC56-12GWA', '5641AS', C4 - 6.35, ROW, 90)
+place('U5', C5 - 5.08, ROW)
+place('U3', C3 - 6.35, ROW, 90)
+place('U4', C4 - 6.35, ROW, 90)
 J_Y = g(41)                      # pin row; flipped to the back, pin 1 at the right end seen from the front
 J3_X = g(53)                     # pin 1; pin 10 stays clear of the corner hole
 J2_X = (C3 + C4) / 2 + 7.5 * 2.54
-pcb.place('J3', 'Connector_PinHeader_2.54mm', 'PinHeader_1x10_P2.54mm_Vertical', 'from main J3', J3_X, J_Y, 90, back=True)
-pcb.place('J2', 'Connector_PinHeader_2.54mm', 'PinHeader_1x16_P2.54mm_Vertical', 'from main J2', J2_X, J_Y, 90, back=True)
+place('J3', J3_X, J_Y, 90, back=True)
+place('J2', J2_X, J_Y, 90, back=True)
 for i, (x, y) in enumerate(((3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W - 3.5, H - 3.5))):
-    pcb.place(f'H{i + 1}', 'MountingHole', 'MountingHole_3.2mm_M3', 'M3', x, y)
+    place(f'H{i + 1}', x, y)
 
 inv = {n: ('J2', p) for p, n in J2_PINS.items()}
 inv.update({n: ('J3', p) for p, n in J3_PINS.items()})
@@ -73,5 +76,7 @@ ok, partial = router.route_all(plan)
 if not ok:
     sys.exit('routing failed')
 router.emit()
-pcb.save({'Connector_PinHeader_2.54mm', 'Display_7Segment', 'MountingHole'})
+lib = Library()
+pcb.name_unconnected(lambda ref, num: lib.pin_name(SYMBOLS[ref], num))   # after routing: these pads take no tracks
+pcb.save(libraries(DISPLAY))
 print('tracks', len(router.tracks), 'vias', len(router.vias), 'nets', len(expected))

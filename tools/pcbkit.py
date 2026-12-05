@@ -115,6 +115,17 @@ class PCB:
         for ref, num in pins:
             self.pad(ref, num).SetNet(n)
 
+    def name_unconnected(self, pin_name):
+        """Put every unused pad on its own net, named as KiCad names an unconnected pin's net
+        in the schematic, so the board passes KiCad's schematic parity check.
+        pin_name(ref, number) gives the schematic symbol's pin name."""
+        for ref, fp in self.fps.items():
+            for p in fp.Pads():
+                num = p.GetNumber()
+                if num and not p.GetNetname():
+                    name = pin_name(ref, num)
+                    p.SetNet(self.net(f'unconnected-({ref}-{name}-Pad{num})' if name else f'unconnected-({ref}-Pad{num})'))
+
     def ref_at(self, ref, x, y, rot=0, size=1.0, layer=None):
         t = self.fps[ref].Reference()
         t.SetPosition(self.v(x, y))
