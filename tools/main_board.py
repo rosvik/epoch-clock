@@ -4,7 +4,8 @@ display board, a second 5 V input (J4) joined to the USB supply through Schottky
 diodes D1 and D2, a header (J5) for the brightness pot, which mounts off the board, and
 a female header (J6) for an optional GPS module, which plugs straight in or hangs on a cable.
 
-usage (KiCad's Python): main_board.py netlist.json OUT.kicad_pcb
+usage (KiCad's Python): main_board.py netlist.json SCHEMATIC.net OUT.kicad_pcb
+  (SCHEMATIC.net: `kicad-cli sch export netlist --format kicadsexpr` of the board's schematic)
 """
 import json
 import os
@@ -18,7 +19,7 @@ from pcbkit import G, PCB, Router  # noqa: E402
 from symlib import Library  # noqa: E402
 
 NETS = json.load(open(sys.argv[1]))
-OUT = sys.argv[2]
+SCH_NET, OUT = sys.argv[2], sys.argv[3]
 W, H = 99.9, 79.9          # 0.1 mm under 100 x 80 so JLCPCB's size check stays inside 100 x 100
 
 pcb = PCB(OUT, W, H)
@@ -144,6 +145,7 @@ router.emit()
 pcb.ground_zone('GND', pcbnew.F_Cu)
 pcb.ground_zone('GND', pcbnew.B_Cu)
 pcb.keepout(ANTENNA, 'ESP-12E antenna')
+pcb.link_schematic(SCH_NET)
 lib = Library()
 pcb.name_unconnected(lambda ref, num: lib.pin_name(SYMBOLS[ref], num))   # after routing: these pads take no tracks
 pcb.save(libraries(MAIN),

@@ -12,7 +12,7 @@ These scripts generate [`wiring.svg`](../wiring.svg), and both circuit boards an
 | `schematic.py` | Writes each board's schematic. Every pin gets a net label, a power symbol or a no-connect flag; there are no wires. |
 | `parts.py` | Each part's symbol, footprint and value, shared by the board scripts and `schematic.py` |
 | `main_board.py`, `display_board.py` | Place each board's parts |
-| `pcbkit.py` | Placement through KiCad's `pcbnew` API, and a two-layer router on a 0.635 mm grid |
+| `pcbkit.py` | Placement through KiCad's `pcbnew` API, a two-layer router on a 0.635 mm grid, and the link from each footprint to its schematic symbol, read from KiCad's netlist export |
 | `connectors.py` | Pin maps for the cable headers J2 and J3 and the NodeMCU footprint |
 | `verify_boards.py` | Checks the two boards together against the netlist |
 | `verify_schematics.py` | Checks the two schematics together against the netlist, from KiCad's netlist export |

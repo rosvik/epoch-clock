@@ -2,6 +2,7 @@
 # Rebuild the wiring diagram, both schematics and both boards from tools/netlist.json,
 # check them, and write the JLCPCB zips and renders. Run from the repository root.
 set -e
+set -o pipefail          # a failing script stops the build even when its output is filtered
 KP=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 T=$(mktemp -d)
@@ -24,8 +25,8 @@ for b in main display; do
   $K sch export netlist --format kicadsexpr -o "$T/$b.net" "$s" > /dev/null
 done
 python3 -I tools/verify_schematics.py $N "$T/main.net" "$T/display.net"
-$KP tools/main_board.py $N pcb/main/epoch-clock-main.kicad_pcb 2>&1 | quiet
-$KP tools/display_board.py $N pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
+$KP tools/main_board.py $N "$T/main.net" pcb/main/epoch-clock-main.kicad_pcb 2>&1 | quiet
+$KP tools/display_board.py $N "$T/display.net" pcb/display/epoch-clock-display.kicad_pcb 2>&1 | quiet
 
 for b in main display; do
   f=pcb/$b/epoch-clock-$b.kicad_pcb

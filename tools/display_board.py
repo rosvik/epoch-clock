@@ -4,7 +4,8 @@ displays, so their solder joints aren't hidden under a display.
 
 Display centres are 38.1 and 50.8 mm apart, so all ten digits sit 12.7 mm apart.
 
-usage (KiCad's Python): display_board.py netlist.json OUT.kicad_pcb
+usage (KiCad's Python): display_board.py netlist.json SCHEMATIC.net OUT.kicad_pcb
+  (SCHEMATIC.net: `kicad-cli sch export netlist --format kicadsexpr` of the board's schematic)
 """
 import json
 import os
@@ -18,7 +19,7 @@ from pcbkit import G, PCB, Router  # noqa: E402
 from symlib import Library  # noqa: E402
 
 NETS = json.load(open(sys.argv[1]))
-OUT = sys.argv[2]
+SCH_NET, OUT = sys.argv[2], sys.argv[3]
 W, H = 141.4, 32.0
 
 pcb = PCB(OUT, W, H)
@@ -76,6 +77,7 @@ ok, partial = router.route_all(plan)
 if not ok:
     sys.exit('routing failed')
 router.emit()
+pcb.link_schematic(SCH_NET)
 lib = Library()
 pcb.name_unconnected(lambda ref, num: lib.pin_name(SYMBOLS[ref], num))   # after routing: these pads take no tracks
 pcb.save(libraries(DISPLAY))

@@ -15,6 +15,7 @@ import os
 from array import array
 
 import pcbnew
+from sexpr import find, find_all, parse
 
 KICAD_FP = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LOCAL_LIB = 'epoch-clock'
@@ -114,6 +115,28 @@ class PCB:
         n = self.net(net)
         for ref, num in pins:
             self.pad(ref, num).SetNet(n)
+
+    def link_schematic(self, net_path):
+        """Link every footprint to its schematic symbol the way KiCad's Update PCB from
+        Schematic does: symbol path, sheet name and sheet file, read from the netlist KiCad
+        exports from the schematic (`kicad-cli sch export netlist --format kicadsexpr`).
+        Without the link, Update PCB from Schematic treats every symbol as new and adds a
+        second footprint for it. For a multi-unit symbol KiCad links the footprint to the
+        first unit the netlist lists, so this does too."""
+        linked = set()
+        for c in find_all(find(parse(open(net_path).read()), 'components'), 'comp'):
+            ref = find(c, 'ref')[1]
+            if ref not in self.fps:                # RV1 and U7: in the schematic, not on a board
+                continue
+            sheet = find(c, 'sheetpath')
+            props = {find(p, 'name')[1]: (find(p, 'value') or [None, ''])[1] for p in find_all(c, 'property')}   # some have no value
+            fp = self.fps[ref]
+            fp.SetPath(pcbnew.KIID_PATH(find(sheet, 'tstamps')[1] + find(c, 'tstamps')[1]))
+            fp.SetSheetname(find(sheet, 'names')[1])
+            fp.SetSheetfile(props['Sheetfile'])
+            linked.add(ref)
+        if linked != set(self.fps):
+            raise SystemExit(f'footprints without a schematic symbol: {sorted(set(self.fps) - linked)}')
 
     def name_unconnected(self, pin_name):
         """Put every unused pad on its own net, named as KiCad names an unconnected pin's net
