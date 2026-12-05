@@ -15,9 +15,10 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 
 ## Still to do
 
-1. Order the boards, and the parts in the [parts list](pcb/README.md#parts) not marked as on hand.
-2. Assemble the boards ([Assembly](pcb/README.md#assembly)) and follow [Bring-up](#bring-up).
-3. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
+1. Add a input button (on board and wireable) to use as a WiFi reset, or e.g. to switch clock modes. If the button is held down, a WiFi network should be created, that gives access to a web page where the user can select a network and enter its password. Figure out how to store credentials.
+2. Order the boards, and the parts in the [parts list](pcb/README.md#parts) not marked as on hand.
+3. Assemble the boards ([Assembly](pcb/README.md#assembly)) and follow [Bring-up](#bring-up).
+4. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
 
 ## How it works
 
