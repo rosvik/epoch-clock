@@ -6,7 +6,7 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 
 | Path | Contents |
 |---|---|
-| [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R5, C1–C5, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
+| [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R5, C1–C6, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | [`sketches/`](sketches/) | The clock firmware, a GPS test and a display test, and how to build and flash them |
 | [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects with schematics, Gerber zips, parts list, ordering and assembly |
 | [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg`, both boards and their schematics from it |
@@ -58,6 +58,7 @@ The board is NodeMCU-style, with an ESP-12E module and a CH340C USB-serial chip,
 | C2, C4 | 100 nF ceramic | |
 | U6 | 74AHCT125, DIP-14 (for example SN74AHCT125N) | Level shifter |
 | C5 | 100 nF ceramic | Across U6 pins 14 and 7, right at the chip |
+| C6 | 470 µF electrolytic, low-ESR | Bulk capacitor on the 5 V rail; see [Power](#power) |
 | D1, D2 | 1N5817 Schottky diode | Join the two 5 V inputs; see [Power](#power) |
 | J4 | 2-pin header, 2.54 mm | Second 5 V input |
 | RV1 | Potentiometer, 100 kΩ linear (marked B100K) | Brightness; see [Brightness](#brightness) |
@@ -142,10 +143,10 @@ The display pin names follow the XLITX datasheets, and the list was checked agai
 
 | Net | Connects |
 |---|---|
-| +5V | D1 cathode, D2 cathode, U6.12 (4A), U6.13 (4OE), U6.14 (VCC), U1.19 (V+), U2.19 (V+), R1, R2, C1+, C2, C3+, C4, C5 |
+| +5V | D1 cathode, D2 cathode, U6.12 (4A), U6.13 (4OE), U6.14 (VCC), U1.19 (V+), U2.19 (V+), R1, R2, C1+, C2, C3+, C4, C5, C6+ |
 | USB_5V | J1 VU, D2 anode |
 | EXT_5V | J4.1 (+5V), D1 anode, J1 VIN |
-| GND | J1 G, J4.2, RV1.1, U7.4 (GND), R3, R4, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
+| GND | J1 G, J4.2, RV1.1, U7.4 (GND), R3, R4, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5, C6− |
 | 3V3 | J1 3V, RV1.3, U7.1 (VCC), R5 |
 | POT | J1 A0, RV1.2 (wiper) |
 | GPS_TX | U7.3 (TX), J1 D2 |
@@ -195,9 +196,11 @@ Power the clock in either of two ways, or both at once:
 - **J4:** any regulated 5 V supply, 1 A or more. Pin 1 is +5V and pin 2 is GND. **5 V only:** J4 feeds the MAX7219s and U6 directly, and a 9–12 V adapter would destroy them.
 
 How the two inputs share the load:
-- D1 (from J4) and D2 (from VU) are Schottky diodes into the 5 V rail. Whichever supply is higher carries the load, and neither can feed the other. An external supply can't push current back into a computer's USB port, and a reversed J4 hookup is blocked.
+- D1 (from J4) and D2 (from VU) are Schottky diodes into the 5 V rail. Whichever supply is higher carries the load, and neither can feed the other. An external supply can't push current back into a computer's USB port.
 - J4 also feeds the NodeMCU's VIN pin, so the NodeMCU runs on J4 alone. On this LoLin board VIN is a separate input with its own diode, so it can't feed back into USB either.
-- The rail sits one diode drop, about 0.3 V, below the supply: around 4.7 V. That is within the MAX7219's 4.0–5.5 V and the 74AHCT125's 4.5–5.5 V. A supply of 5.0–5.25 V keeps some margin.
+- **Mind J4's polarity.** D1 keeps a reversed J4 hookup off the 5 V rail, but J4 pin 1 goes straight to the NodeMCU's VIN pin. That is only safe if the NodeMCU has its own diode on VIN. Forum reports say this board does, but it hasn't been measured; the check below shows it.
+- The rail sits one diode drop below the supply: about 0.3 V at light load, closer to 0.4 V at full brightness. On USB, the cable drops another 0.1–0.3 V, so expect 4.3–4.7 V. That is within the MAX7219's 4.0–5.5 V, but the low end is below the 74AHCT125's specified 4.5 V minimum. A 5.0–5.25 V supply on J4 with short, thick wires keeps more margin, so prefer J4 for a clock that runs all the time.
+- **C6, 470 µF on the rail.** Each MAX7219 scans its digits thousands of times a second, and its current jumps by up to about 240 mA as it moves from one digit to the next. C1 and C3 (10 µF each) are too small to cover those steps, so without C6 they come straight through D2 and the USB cable, the same cable that feeds the NodeMCU's 3.3 V regulator. C6 covers most of them. A rough simulation, not a measurement, with a 0.25 Ω cable at intensity 7 puts the swing in the cable current at about 270 mA peak to peak without C6 and 100 mA with it, and the ripple at the NodeMCU's USB input at 65 and 25 mV. C6 doesn't change the average drop across the cable and D2; only a better cable or J4 helps there. Use a low-ESR type: ordinary electrolytics have enough internal resistance to pass a good part of each step on.
 - Brightness doesn't change, because the MAX7219 sets the segment current itself.
 
 The NodeMCU's own regulator makes 3.3 V for the ESP8266, the pot and the GPS module.
@@ -249,7 +252,8 @@ U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongs
 3. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see [Brightness](#brightness)).
 4. Wire everything per [`wiring.svg`](wiring.svg), or plug the NodeMCU into the [assembled boards](pcb/README.md#assembly), and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
 5. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
-6. Optional: to check the GPS module, flash [`sketches/gps-test/`](sketches/gps-test/) in place of the clock firmware for a while.
+6. With RV1 at full brightness, measure the 5 V rail from U1 pin 19 to pin 4. At least 4.5 V keeps U6 within its rating. If it reads lower on USB, try a shorter USB cable or a supply on J4 (see [Power](#power)).
+7. Optional: to check the GPS module, flash [`sketches/gps-test/`](sketches/gps-test/) in place of the clock firmware for a while.
 
 To check the display circuit without the NodeMCU, [`sketches/display-test/`](sketches/display-test/) drives it from an Arduino Nano.
 
