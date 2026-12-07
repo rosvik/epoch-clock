@@ -27,24 +27,29 @@ g = lambda n: n * G        # grid units to mm
 place = lambda ref, *a, **k: pcb.place(ref, *MAIN[ref], *a, **k)
 
 # ---------------------------------------------------------------- placement
-U1_X, U2_X, U_Y = g(18), g(79), g(101)      # pin 1 of each MAX7219 (bottom row; notch left)
+# The NodeMCU stands at the left edge with its USB socket at the top edge, away from the
+# display cables at the bottom. Turned 270 degrees, its pads 1-15 run down the left column
+# from the USB end and 16-30 down the right one; the antenna end points at J2.
+J1_X, J1_Y = g(5), g(17)                    # pad 1, the USB end of the left column
+place('J1', J1_X, J1_Y, 270)
+U6_X, U6_Y = g(64), g(38)                   # pin 1 of the 74AHCT125 (bottom row; notch left)
+place('U6', U6_X, U6_Y, 90)
+place('C5', U6_X - g(6), U6_Y - 7.62, 270)
+U1_X, U1_Y = g(57), g(101)                  # pin 1 of each MAX7219 (bottom row; notch left)
+U2_X, U2_Y = g(89), g(72)
 J_Y = g(117)                                # pin row of J2 and J3
-J2_X, J3_X = U1_X, g(86)                    # pin 1 of each; the pins run right
-place('J1', g(17), g(49))
-place('U6', g(25), g(69), 90)
-place('C5', g(19), g(57), 270)
-place('U1', U1_X, U_Y, 90)
-place('U2', U2_X, U_Y, 90)
+J2_X, J3_X = g(18), g(86)                   # pin 1 of each; the pins run right
+place('U1', U1_X, U1_Y, 90)
+place('U2', U2_X, U2_Y, 90)
 place('J2', J2_X, J_Y, 90)
 place('J3', J3_X, J_Y, 90)
-PASS_Y = g(79)
-place('R1', U1_X + 10 * 2.54, PASS_Y, 180)
-place('C2', U1_X + 5 * 2.54, PASS_Y, 180)
-place('C1', g(19), PASS_Y)
-place('R2', U2_X + 10 * 2.54, PASS_Y, 180)
-place('C4', U2_X + 5 * 2.54, PASS_Y, 180)
-place('C3', g(80), PASS_Y)
-# The top-left corner is under the NodeMCU, so that hole moves down below it.
+# Each MAX7219's resistor and capacitors sit in a row above it, by its V+ and ISET pins (19, 18).
+# U2's row is one grid step lower, clear of D2's cathode mark.
+for (u_x, u_y, up), (c, cd, r) in (((U1_X, U1_Y, g(22)), ('C1', 'C2', 'R1')), ((U2_X, U2_Y, g(21)), ('C3', 'C4', 'R2'))):
+    pass_y = u_y - up
+    place(c, u_x + g(1), pass_y)
+    place(cd, u_x + 5 * 2.54, pass_y, 180)
+    place(r, u_x + 10 * 2.54, pass_y, 180)
 # Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail): pad 1 is the cathode.
 place('J4', g(153), g(36))
 place('D1', g(126), g(36))
@@ -55,13 +60,14 @@ place('J5', g(153), J5_Y)
 # GPS module socket in the same column. The GY-GPS6MV2's own male pins plug in, top to
 # bottom VCC, RX, TX, GND, and the module (26.3 x 35.3 mm, measured; pins assumed centred on
 # a short edge) lies over the board to the left. J6 sits midway between the Dupont plugs on J5
-# and on J3, so the module clears both by about 3.4 mm. It passes over R2 and the right half
-# of U2, and its far edge ends at C4.
+# and on J3, so the module clears both by about 3.4 mm. It passes over most of U2's
+# lower pin row and the right end of U1.
 J6_Y = g(83)
 GPS_W, GPS_H = 35.3, 26.3
 GPS_EDGE = 2.0              # pin row to the module's edge: an estimate, not measured
 place('J6', g(153), J6_Y)
-for i, (x, y) in enumerate(((4, 37.5), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
+# The top-left corner is under the NodeMCU's USB end, so that hole moves right along the top edge.
+for i, (x, y) in enumerate(((37.5, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4))):
     place(f'H{i + 1}', x, y)
 
 # ---------------------------------------------------------------- nets
@@ -89,9 +95,9 @@ for n in NETS['nets']:
         expected[name] = sorted(f'{r}.{p}' for r, p in keep)
 
 # ---------------------------------------------------------------- silkscreen
-for ref, x, y in (('U1', U1_X + 13.97, U_Y - 3.81), ('U2', U2_X + 13.97, U_Y - 3.81), ('U6', g(25) + 7.62, g(69) - 3.81)):
+for ref, x, y in (('U1', U1_X + 13.97, U1_Y - 3.81), ('U2', U2_X + 13.97, U2_Y - 3.81), ('U6', U6_X + 7.62, U6_Y - 3.81)):
     pcb.ref_at(ref, x, y, size=1.2)
-pcb.ref_at('C5', g(19) - 2.4, g(57) + 2.5, rot=90)
+pcb.ref_at('C5', U6_X - g(6) - 2.4, U6_Y - 7.62 + 2.5, rot=90)
 pcb.text('EPOCH CLOCK', 78, 9, 2.0, bold=True)
 pcb.text('main board v1', 78, 12.5, 1.2)
 pcb.text('NodeMCU + 74AHCT125 + 2x MAX7219', 78, 15.5, 1.0)
@@ -99,6 +105,7 @@ pcb.text('5 V: NodeMCU USB or J4', 78, 18, 1.0)
 pcb.text('+5V', g(153) - 3.3, g(36), 1.0)
 pcb.text('GND', g(153) - 3.3, g(40), 1.0)
 pcb.text('5V ONLY', g(153) - 1.4, g(40) + 2.6, 1.0, bold=True)
+pcb.ref_at('D2', g(126) - 10.16 - 2.8, g(44))           # left of D2: below it is R2
 pcb.ref_at('J4', g(153), g(36) - 2.4)
 pcb.ref_at('J5', g(153), J5_Y - 2.4)
 for k, lab in enumerate(('GND', 'POT', '3V3')):
@@ -122,7 +129,8 @@ for ref, pins, x1 in (('J2', J2_PINS, J2_X), ('J3', J3_PINS, J3_X)):
 pcb.text('JLCJLCJLCJLC', 80, 30, 1.0, layer=pcbnew.B_SilkS)
 
 # ---------------------------------------------------------------- routing
-ANTENNA = (49.5, 5.0, 59.2, 29.3)          # under the ESP-12E module's antenna end: no copper
+# Under the ESP-12E module's antenna end, between the header rows: no copper.
+ANTENNA = (J1_X + 1.8, J1_Y + 38.7, J1_X + 26.1, J1_Y + 48.4)
 router = Router(pcb, {'sig': 0.3, 'pwr': 0.5}, keepouts=[ANTENNA])
 
 
@@ -135,11 +143,13 @@ def hpwl(net):
 signals = sorted((n for n in router.netpads if n not in ('+5V', 'GND')), key=hpwl)
 POWER = ('+5V', 'USB_5V', 'EXT_5V')
 signals = [n for n in signals if n not in POWER]
-plan = [(n, 'pwr', False) for n in POWER] + [(n, 'sig', False) for n in signals] + [('GND', 'pwr', True)]
-ok, partial = router.route_all(plan)
+# GND goes last, but every GND pad must get a track: the copper fill alone can reach a pad
+# through a single thermal spoke, too thin for a MAX7219's ground pins. If GND can't reach
+# them all, route_all tries again with GND earlier in the order.
+plan = [(n, 'pwr', False) for n in POWER] + [(n, 'sig', False) for n in signals] + [('GND', 'pwr', False)]
+ok, _ = router.route_all(plan)
 if not ok:
     sys.exit('routing failed')
-print('GND pads left to the copper fill:', [f"{p['ref']}.{p['num']}" for p in partial.get('GND', [])])
 print('stitching vias:', router.stitch('GND', pitch=12))
 router.emit()
 pcb.ground_zone('GND', pcbnew.F_Cu)
