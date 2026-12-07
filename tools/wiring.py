@@ -605,12 +605,17 @@ def build(cfg):
     sh.wire('+5V', (xvu, d2k), (xvu, d1k))
     sh.wire('+5V', (xvu, under['+5V']), (l6['UP_5V'], under['+5V']), (l6['UP_5V'], bus['+5V']), (u2_v5, bus['+5V']))
     diode(sh, 'D1', xvu, d1a, d1k, 'D1', '1N5817')
+    # C6, the bulk capacitor, hangs from the 5 V line below the board; its GND joins J4's.
+    c6x, c6t, c6b = xvu - 123, under['+5V'] + 14, under['+5V'] + 76
+    sh.wire('+5V', (c6x, under['+5V']), (c6x, c6t))
+    elcap(sh, 'C6', c6x, c6t, c6b, 'C6', '470 µF')
     j4 = d1a + 30
     header2(sh, 'J4', [('2', 'G', xvu - 26), ('1', '+', xvu)], j4, 'J4 · 5 V in', '5 V only')
     sh.wire('EXT_5V', (xvu, d1a), (xvu, j4))
     sh.wire('EXT_5V', (xvu, d1a + 15), (xvin, d1a + 15), (xvin, j('VIN')[1]), j('VIN'))
     sh.wire('GND', j('G'), (xg, j('G')[1]), (xg, under['GND']), (l6['GND'], under['GND']))
     sh.wire('GND', (xvu - 26, j4), (xvu - 26, under['GND']))
+    sh.wire('GND', (c6x, c6b), (xvu - 26, c6b))
     sh.wire('GND', (l6['GND'], bus['GND']), (u2l['GND'], bus['GND']))
     # Brightness pot under the board: 3.3 V from the left-hand 3V pin, wiper to A0, GND from the G lane.
     pt = nb_pin_y(14) + NB_BOT + 16
@@ -849,7 +854,7 @@ def render(sh, info):
 def legend_and_text(sh):
     o = []
     o.append(text(40, 52, 'Epoch Clock · wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection, including R1–R5, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
+    o.append(text(40, 76, 'Every pin connection, including R1–R5, C1–C6, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
                   'Generated from tools/netlist.json and checked against it.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
@@ -923,10 +928,10 @@ def legend_and_text(sh):
          '3.3 V, so its TX and RX need no level shifting.'],
         ['Power: USB into the NodeMCU, or 5 V on J4',
          '(5 V only, 1 A or more). D1 and D2 let both be',
-         'connected at once; the rail sits near 4.7 V.',
-         'RV1 sets the brightness: turn it clockwise',
-         '(toward pin 3) for brighter. Leave D3, D4 and',
-         'D8 free (boot pins).'],
+         'connected at once; C6 smooths the rail, which',
+         'sits near 4.7 V. RV1 sets the brightness: turn',
+         'it clockwise (toward pin 3) for brighter. Leave',
+         'D3, D4 and D8 free (boot pins).'],
     ]
     colw = (W - 80) / len(cols)
     for ci, lines in enumerate(cols):
@@ -945,7 +950,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips, and C6 (470 microfarad) smooths the 5 volt rail. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

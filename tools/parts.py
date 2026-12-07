@@ -25,6 +25,7 @@ MAIN = {
     'C3': ('Capacitor_THT', 'CP_Radial_D5.0mm_P2.00mm', '10uF'),
     'C4': ('Capacitor_THT', 'C_Disc_D5.0mm_W2.5mm_P5.00mm', '100nF'),
     'C5': ('Capacitor_THT', 'C_Disc_D5.0mm_W2.5mm_P5.00mm', '100nF'),
+    'C6': ('Capacitor_THT', 'CP_Radial_D8.0mm_P3.50mm', '470uF'),
     'D1': ('Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817'),
     'D2': ('Diode_THT', 'D_DO-41_SOD81_P10.16mm_Horizontal', '1N5817'),
     'J2': (_HDR, 'PinHeader_1x16_P2.54mm_Vertical', 'to display J2'),
@@ -47,7 +48,7 @@ DISPLAY = {
 SYMBOLS = {
     'J1': 'epoch-clock:NodeMCU_LoLin_V3', 'U6': '74xx:74AHCT125', 'U1': 'Driver_LED:MAX7219', 'U2': 'Driver_LED:MAX7219',
     'R1': 'Device:R', 'R2': 'Device:R', 'R3': 'Device:R', 'R4': 'Device:R', 'R5': 'Device:R',
-    'C1': 'Device:C_Polarized', 'C3': 'Device:C_Polarized',
+    'C1': 'Device:C_Polarized', 'C3': 'Device:C_Polarized', 'C6': 'Device:C_Polarized',
     'C2': 'Device:C', 'C4': 'Device:C', 'C5': 'Device:C', 'D1': 'Diode:1N5817', 'D2': 'Diode:1N5817',
     'J2': 'Connector_Generic:Conn_01x16', 'J3': 'Connector_Generic:Conn_01x10', 'J4': 'Connector_Generic:Conn_01x02',
     'J5': 'Connector_Generic:Conn_01x03', 'J6': 'Connector_Generic:Conn_01x04',

@@ -1,9 +1,9 @@
 """Main board, 99.9 x 79.9 mm: NodeMCU on female headers, 74AHCT125 with pull resistors on
 its inputs, both MAX7219s with their resistors and capacitors, two 1-row pin headers (J2,
 J3) for Dupont cables to the display board, a second 5 V input (J4) joined to the USB
-supply through Schottky diodes D1 and D2, a header (J5) for the brightness pot, which
-mounts off the board, and a female header (J6) for an optional GPS module, which plugs
-straight in or hangs on a cable.
+supply through Schottky diodes D1 and D2 with a bulk capacitor (C6), a header (J5) for
+the brightness pot, which mounts off the board, and a female header (J6) for an optional
+GPS module, which plugs straight in or hangs on a cable.
 
 usage (KiCad's Python): main_board.py netlist.json SCHEMATIC.net OUT.kicad_pcb
   (SCHEMATIC.net: `kicad-cli sch export netlist --format kicadsexpr` of the board's schematic)
@@ -59,6 +59,10 @@ for (u_x, u_y, up), (c, cd, r) in (((U1_X, U1_Y, g(22)), ('C1', 'C2', 'R1')), ((
 place('J4', g(153), g(36))
 place('D1', g(126), g(36))
 place('D2', g(126), g(44), 180)
+# Bulk capacitor on the 5 V rail, between U6 and the diodes: it supplies the MAX7219s' current
+# steps, so the USB cable and the NodeMCU's regulator see a steadier load.
+C6_X, C6_Y = g(96), g(35)                   # + pad; the body's centre is 1.75 mm to the right
+place('C6', C6_X, C6_Y)
 # Brightness pot header under J4: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V).
 J5_Y = g(53)
 place('J5', g(153), J5_Y)
@@ -111,6 +115,7 @@ pcb.text('+5V', g(153) - 3.3, g(36), 1.0)
 pcb.text('GND', g(153) - 3.3, g(40), 1.0)
 pcb.text('5V ONLY', g(153) - 1.4, g(40) + 2.6, 1.0, bold=True)
 pcb.ref_at('D2', g(126) - 10.16 - 2.8, g(44))           # left of D2: below it is R2
+pcb.ref_at('C6', C6_X + 1.75, C6_Y + 5.3)                # below C6: above it is the title text
 pcb.ref_at('J4', g(153), g(36) - 2.4)
 pcb.ref_at('J5', g(153), J5_Y - 2.4)
 for k, lab in enumerate(('GND', 'POT', '3V3')):
