@@ -129,7 +129,7 @@ The pot mounts on the box, and three wires join it to J5 on the main board: pot 
 
 The GY-GPS6MV2 is optional. Without it, J6 stays empty.
 
-The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above R2 and the right half of U2, with its far edge at C4. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins are centred on one of the module's short edges, about 2 mm in from it.
+The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, above most of U2's lower pin row, with its far edge over the right end of U1. The board's fabrication layer (F.Fab, not in the Gerbers) shows the outline in KiCad. That outline assumes the pins are centred on one of the module's short edges, about 2 mm in from it.
 
 - **Sides:** the module measures 26.3 × 35.3 mm. J6 sits midway between the Dupont plugs on J5 and those on J3, so the module clears both by about 3.4 mm, and the bottom-right mounting hole by about 3 mm.
 - **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up. The tallest part under it is U2 in its socket, at roughly 8–9 mm. That leaves 2–3 mm, minus anything on the module's underside, so check the gap with the module plugged in. A taller female header gives more room.
@@ -146,7 +146,7 @@ The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, T
 4. The pin headers J2, J3, J4 and J5, and the female header J6, plastic on the top side.
 5. The NodeMCU's female headers: plug them onto the NodeMCU, set it in place and solder, so they line up.
 
-The NodeMCU goes in component side up, with its USB socket at the board's left edge.
+The NodeMCU goes in component side up, with its USB socket at the board's top edge, opposite the display cables.
 
 **Display board.**
 1. Put the two pin headers in from the back, plastic strip on the back, and solder them on the front, in the strip below the displays.
