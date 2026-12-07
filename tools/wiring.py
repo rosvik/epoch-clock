@@ -79,7 +79,10 @@ U6_NAMES = {1: '1OE', 2: '1A', 3: '1Y', 4: '2OE', 5: '2A', 6: '2Y', 7: 'GND',
 NB_LEFT = ['3V', 'G', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'G', '3V', 'D4', 'D3', 'D2', 'D1', 'D0']
 NB_RIGHT = ['VIN', 'G', 'RST', 'EN', '3V', 'G', 'SK', 'SD', 'SC', 'S1', 'S2', 'S3', 'VU', 'G', 'A0']
 NB_USED = {('L', 5): 'D7', ('L', 6): 'D6', ('L', 7): 'D5', ('L', 9): '3V', ('L', 12): 'D2', ('L', 13): 'D1',
-           ('R', 0): 'VIN', ('R', 12): 'VU', ('R', 13): 'G', ('R', 14): 'A0'}
+           ('R', 0): 'VIN', ('R', 12): 'VU', ('R', 13): 'G', ('R', 14): 'A0', ('L', 0): '3V', ('L', 1): 'G'}
+# The NodeMCU joins its 3V pins, and its G pins, on the board itself. A second pin with a name
+# already drawn gets the key NAME@SIDEi, and counts as the same pin when checking the netlist.
+ALIAS = '@'
 
 # ---------------------------------------------------------------- colours
 C = dict(bg='#fbfaf6', ink='#1c2026', muted='#68707c', faint='#c9ced6', panel='#f1efe8',
@@ -209,13 +212,17 @@ def display(sh, ref, x0, w, top, bot, names, places, title, sub):
     return xs
 
 
-def resistor(sh, ref, x, ytop, ybot, label, value):
+R18K = ['#7a4a1d', '#8a8f96', '#f07c1e']     # brown grey orange
+R10K = ['#7a4a1d', '#1f1f1f', '#f07c1e']     # brown black orange
+
+
+def resistor(sh, ref, x, ytop, ybot, label, value, bands=R18K):
     """Vertical resistor; pin 2 at the top, pin 1 at the bottom (R1.1 is the +5V end)."""
     p = sh.parts
     by0, by1 = (ytop + ybot) / 2 - 17, (ytop + ybot) / 2 + 17
     p.append(f'<line x1="{x}" y1="{ytop}" x2="{x}" y2="{ybot}" stroke="{C["lead"]}" stroke-width="1.6"/>')
     p.append(f'<rect x="{x - 6}" y="{by0}" width="12" height="{by1 - by0}" rx="5" fill="#e6d2a6" stroke="#a88e5c" stroke-width="1"/>')
-    for i, col in enumerate(['#7a4a1d', '#8a8f96', '#f07c1e']):   # brown grey orange = 18 kΩ
+    for i, col in enumerate(bands):
         p.append(f'<rect x="{x - 6}" y="{by0 + 6 + i * 6}" width="12" height="3.4" fill="{col}"/>')
     p.append(f'<rect x="{x - 6}" y="{by1 - 8}" width="12" height="3.4" fill="#c8a43a"/>')
     p.append(text(x + 11, by0 + 12, label, 11, C['ink'], 'start', '700', 'sans'))
@@ -382,12 +389,13 @@ def nodemcu(sh, x0, y0):
     p = sh.parts
     for (side, i), name in NB_USED.items():
         y = nb_pin_y(i)
+        key = ('J1', name) if ('J1', name) not in sh.pins else ('J1', f'{name}{ALIAS}{side}{i}')
         if side == 'L':
             p.append(f'<line x1="{x0 - STUB}" y1="{y}" x2="{x0}" y2="{y}" class="pinstub"/>')
-            sh.pins[('J1', name)] = (x0 - STUB, y)
+            sh.pins[key] = (x0 - STUB, y)
         else:
             p.append(f'<line x1="{x0 + w}" y1="{y}" x2="{x0 + w + STUB}" y2="{y}" class="pinstub"/>')
-            sh.pins[('J1', name)] = (x0 + w + STUB, y)
+            sh.pins[key] = (x0 + w + STUB, y)
     p.append(f'<rect x="{x0}" y="{y0}" width="{w}" height="{y1 - y0}" rx="9" fill="#1f2227" stroke="#0b0d10" stroke-width="1.5"/>')
     for hx, hy in ((x0 + 15, y0 + 15), (x0 + w - 15, y0 + 15), (x0 + 15, y1 - 15), (x0 + w - 15, y1 - 15)):
         p.append(f'<circle cx="{hx}" cy="{hy}" r="7" fill="{C["bg"]}" stroke="#a7adb5" stroke-width="2"/>')
@@ -544,6 +552,17 @@ def build(cfg):
     sh.wire('DIN_3V3', j('D7'), (LANE_X - 46, j('D7')[1]), (LANE_X - 46, yt7), (l6['IN_D7'], yt7), (l6['IN_D7'], u(5)[1]), u(5))
     sh.wire('LOAD_3V3', j('D6'), (LANE_X - 33, j('D6')[1]), (LANE_X - 33, yt6), (l6['IN_D6'], yt6), (l6['IN_D6'], u(2)[1]), u(2))
     sh.wire('CLK_3V3', j('D5'), (LANE_X - 20, j('D5')[1]), (LANE_X - 20, u(9)[1]), u(9))
+    # Pull resistors above those lines, fed from the NodeMCU's top 3V and G pins: R5 holds D6
+    # (LOAD) high, R4 and R3 hold D7 (DIN) and D5 (CLK) low while the ESP8266 boots.
+    v3, gt = j(f'3V{ALIAS}L0'), j(f'G{ALIAS}L1')
+    rx = {'R5': LANE_X + 12, 'R3': LANE_X + 64, 'R4': LANE_X + 116}
+    r_top, r_bot = gt[1] + 22, j('D7')[1] - 10
+    for ref, net, pin_name in (('R5', 'LOAD_3V3', 'D6'), ('R3', 'CLK_3V3', 'D5'), ('R4', 'DIN_3V3', 'D7')):
+        resistor(sh, ref, rx[ref], r_top, r_bot, ref, '10 kΩ', R10K)
+        sh.wire(net, (rx[ref], r_bot), (rx[ref], j(pin_name)[1]))
+    sh.wire('3V3', (rx['R5'], r_top), (rx['R5'], v3[1]), v3)
+    sh.wire('GND', (rx['R3'], r_top), (rx['R3'], gt[1]), gt)
+    sh.wire('GND', (rx['R4'], r_top), (rx['R4'], gt[1]))
 
     # 5 V outputs onto the bus.
     a = pin('U1', 1)
@@ -740,6 +759,9 @@ def connectivity(sh):
         for key, tip in sh.pins.items():
             if tip in (pts[0], pts[-1]):
                 union(('w', wi), ('p',) + key)
+    for key in sh.pins:                     # pins the NodeMCU joins on its own board
+        if ALIAS in key[1]:
+            union(('p',) + key, ('p', key[0], key[1].split(ALIAS)[0]))
     groups = defaultdict(set)
     for key in sh.pins:
         groups[find(('p',) + key)].add(key)
@@ -747,7 +769,7 @@ def connectivity(sh):
 
 
 def verify(sh):
-    drawn = {frozenset(f'{r}.{n}' for r, n in g) for g in connectivity(sh)}
+    drawn = {frozenset(f'{r}.{n.split(ALIAS)[0]}' for r, n in g) for g in connectivity(sh)}
     want = {frozenset(f'{r}.{n}' for r, n, _ in net['pins']) for net in NETS['nets'] if len(net['pins']) > 1}
     missing, extra = want - drawn, drawn - want
     for m in missing:
@@ -827,7 +849,7 @@ def render(sh, info):
 def legend_and_text(sh):
     o = []
     o.append(text(40, 52, 'Epoch Clock · wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
+    o.append(text(40, 76, 'Every pin connection, including R1–R5, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
                   'Generated from tools/netlist.json and checked against it.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
@@ -890,7 +912,9 @@ def legend_and_text(sh):
         ['Mount R1, C1, C2 at U1; R2, C3, C4 at U2; and',
          'C5 at U6. C1 and C3 are polarised: + to 5 V,',
          'striped side to GND. Connect both GND pins',
-         '(4 and 9) on each MAX7219.'],
+         '(4 and 9) on each MAX7219. R3–R5 hold D5 and',
+         'D7 low and D6 high while the NodeMCU boots,',
+         'so the MAX7219s see no stray clock or latch.'],
         ['U6 lifts the 3.3 V signals to 5 V: a MAX7219',
          'needs 3.5 V for a logic high. U6 channel 4 is',
          'unused: 4OE and 4A go to 5 V, 4Y stays open.',
@@ -921,7 +945,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

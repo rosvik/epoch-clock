@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1918 1550" width="1918" height="1550" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono { font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 .var-sans { font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -423,6 +423,8 @@
 <line x1="1748" y1="994" x2="1766" y2="994" class="pinstub"/>
 <line x1="1748" y1="1016" x2="1766" y2="1016" class="pinstub"/>
 <line x1="1748" y1="1038" x2="1766" y2="1038" class="pinstub"/>
+<line x1="1510" y1="730" x2="1528" y2="730" class="pinstub"/>
+<line x1="1510" y1="752" x2="1528" y2="752" class="pinstub"/>
 <rect x="1528" y="668" width="220" height="454" rx="9" fill="#1f2227" stroke="#0b0d10" stroke-width="1.5"/>
 <circle cx="1543" cy="683" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
 <circle cx="1733" cy="683" r="7" fill="#fbfaf6" stroke="#a7adb5" stroke-width="2"/>
@@ -444,10 +446,10 @@
 <path d="M1594.0,1100 h10 v-8 h12 v8 h12 v-8 h12 v8 h12 v-8 h12 v8 h12" fill="none" stroke="#c9a227" stroke-width="2.4"/>
 <circle cx="1542" cy="730" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
 <circle cx="1542" cy="730" r="2.4" fill="#1f2227"/>
-<text x="1554" y="734" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">3V</text>
+<text x="1554" y="734" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">3V</text>
 <circle cx="1542" cy="752" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
 <circle cx="1542" cy="752" r="2.4" fill="#1f2227"/>
-<text x="1554" y="756" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">G</text>
+<text x="1554" y="756" class="var-mono" font-size="11" fill="#ffffff" text-anchor="start" font-weight="700">G</text>
 <circle cx="1542" cy="774" r="6" fill="#c9a227" stroke="#8a6d12" stroke-width="1"/>
 <circle cx="1542" cy="774" r="2.4" fill="#1f2227"/>
 <text x="1554" y="778" class="var-mono" font-size="10" fill="#7f8893" text-anchor="start">TX</text>
@@ -534,6 +536,30 @@
 <text x="1722" y="1042" class="var-mono" font-size="11" fill="#ffffff" text-anchor="end" font-weight="700">A0</text>
 <text x="1528" y="638" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">J1 · NodeMCU</tspan><tspan fill="#68707c" font-size="12" dx="10">ESP-12E, CH340</tspan></text>
 <text x="1528" y="654" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">Seen from the top, USB up</text>
+<line x1="1372" y1="774" x2="1372" y2="830" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1366" y="785.0" width="12" height="34.0" rx="5" fill="#e6d2a6" stroke="#a88e5c" stroke-width="1"/>
+<rect x="1366" y="791.0" width="12" height="3.4" fill="#7a4a1d"/>
+<rect x="1366" y="797.0" width="12" height="3.4" fill="#1f1f1f"/>
+<rect x="1366" y="803.0" width="12" height="3.4" fill="#f07c1e"/>
+<rect x="1366" y="811.0" width="12" height="3.4" fill="#c8a43a"/>
+<text x="1383" y="797" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">R5</text>
+<text x="1383" y="811" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">10 kΩ</text>
+<line x1="1424" y1="774" x2="1424" y2="830" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1418" y="785.0" width="12" height="34.0" rx="5" fill="#e6d2a6" stroke="#a88e5c" stroke-width="1"/>
+<rect x="1418" y="791.0" width="12" height="3.4" fill="#7a4a1d"/>
+<rect x="1418" y="797.0" width="12" height="3.4" fill="#1f1f1f"/>
+<rect x="1418" y="803.0" width="12" height="3.4" fill="#f07c1e"/>
+<rect x="1418" y="811.0" width="12" height="3.4" fill="#c8a43a"/>
+<text x="1435" y="797" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">R3</text>
+<text x="1435" y="811" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">10 kΩ</text>
+<line x1="1476" y1="774" x2="1476" y2="830" stroke="#8e959e" stroke-width="1.6"/>
+<rect x="1470" y="785.0" width="12" height="34.0" rx="5" fill="#e6d2a6" stroke="#a88e5c" stroke-width="1"/>
+<rect x="1470" y="791.0" width="12" height="3.4" fill="#7a4a1d"/>
+<rect x="1470" y="797.0" width="12" height="3.4" fill="#1f1f1f"/>
+<rect x="1470" y="803.0" width="12" height="3.4" fill="#f07c1e"/>
+<rect x="1470" y="811.0" width="12" height="3.4" fill="#c8a43a"/>
+<text x="1487" y="797" class="var-sans" font-size="11" fill="#1c2026" text-anchor="start" font-weight="700">R4</text>
+<text x="1487" y="811" class="var-sans" font-size="11" fill="#68707c" text-anchor="start">10 kΩ</text>
 <line x1="1216" y1="1031.0" x2="1216" y2="1083.0" stroke="#8e959e" stroke-width="1.6"/>
 <rect x="1206" y="1047.0" width="20" height="20" rx="9" fill="#e3a83a" stroke="#a8761c" stroke-width="1"/>
 <text x="1216" y="1060.5" class="var-mono" font-size="8" fill="#5a3d08" text-anchor="middle" font-weight="700">104</text>
@@ -657,6 +683,12 @@
 <path d="M1510,840 L1314,840 L1314,864.5 A4.5,4.5 0 0 1 1314,873.5 L1314,884 L986,884 L986,1026.5 A4.5,4.5 0 0 1 986,1035.5 L986,1083 L1022,1083" fill="none" stroke="#e07400" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>DIN_3V3</title></path>
 <path d="M1510,862 L1327,862 L1327,897 L1012,897 L1012,974.5 A4.5,4.5 0 0 1 1012,983.5 L1012,1005 L1022,1005" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>LOAD_3V3</title></path>
 <path d="M1510,884 L1340,884 L1340,1109 L1178,1109" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>CLK_3V3</title></path>
+<path d="M1372,830 L1372,835.5 A4.5,4.5 0 0 1 1372,844.5 L1372,862" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>LOAD_3V3</title></path>
+<path d="M1424,830 L1424,835.5 A4.5,4.5 0 0 1 1424,844.5 L1424,857.5 A4.5,4.5 0 0 1 1424,866.5 L1424,884" fill="none" stroke="#7b3fc4" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>CLK_3V3</title></path>
+<path d="M1476,830 L1476,840" fill="none" stroke="#e07400" stroke-width="1.8" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>DIN_3V3</title></path>
+<path d="M1372,774 L1372,730 L1510,730" fill="none" stroke="#d22b2b" stroke-width="2.6" stroke-dasharray="7 4" stroke-linejoin="round" stroke-linecap="round"><title>3V3</title></path>
+<path d="M1424,774 L1424,752 L1510,752" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
+<path d="M1476,774 L1476,752" fill="none" stroke="#23272e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><title>GND</title></path>
 <path d="M1022,1109 L973,1109 L973,1091.5 A4.5,4.5 0 0 0 973,1082.5 L973,1045 L489,1045 L489,1035.5 A4.5,4.5 0 0 0 489,1026.5 L489,609 L631,609" fill="none" stroke="#e07400" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>DIN</title></path>
 <path d="M1022,1031 L934,1031 L120,1031 L120,1012.5 A4.5,4.5 0 0 0 120,1003.5 L120,895 L132,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
 <path d="M619,1031 L619,1012.5 A4.5,4.5 0 0 0 619,1003.5 L619,895 L631,895" fill="none" stroke="#c42a7c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><title>LOAD</title></path>
@@ -719,6 +751,8 @@
 <circle cx="1823" cy="1214" r="3.6" fill="#d22b2b"/>
 <circle cx="1498" cy="928" r="3.6" fill="#d22b2b"/>
 <circle cx="829" cy="1059" r="3.6" fill="#7b3fc4"/>
+<circle cx="1424" cy="884" r="3.6" fill="#7b3fc4"/>
+<circle cx="1476" cy="840" r="3.6" fill="#e07400"/>
 <circle cx="1823" cy="1315" r="3.6" fill="#d22b2b"/>
 <circle cx="107" cy="817" r="3.6" fill="#23272e"/>
 <circle cx="107" cy="1008" r="3.6" fill="#23272e"/>
@@ -733,9 +767,11 @@
 <circle cx="1216" cy="1083" r="3.6" fill="#23272e"/>
 <circle cx="1286" cy="1200" r="3.6" fill="#23272e"/>
 <circle cx="1462" cy="1200" r="3.6" fill="#23272e"/>
+<circle cx="1476" cy="752" r="3.6" fill="#23272e"/>
 <circle cx="1797" cy="1200" r="3.6" fill="#23272e"/>
 <circle cx="1810" cy="1138" r="3.6" fill="#23272e"/>
 <circle cx="619" cy="1031" r="3.6" fill="#c42a7c"/>
+<circle cx="1372" cy="862" r="3.6" fill="#c42a7c"/>
 <circle cx="988" cy="208" r="3.6" fill="#2563c9"/>
 <circle cx="1164" cy="234" r="3.6" fill="#2563c9"/>
 <circle cx="1076" cy="473" r="3.6" fill="#2563c9"/>
@@ -753,7 +789,7 @@
 <path d="M128,787.0 L136,795.0 M128,795.0 L136,787.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
 <path d="M1174,1053.0 L1182,1061.0 M1174,1061.0 L1182,1053.0" stroke="#b4232a" stroke-width="2" stroke-linecap="round"/>
 <text x="40" y="52" class="var-sans" font-size="28" fill="#1c2026" text-anchor="start" font-weight="700">Epoch Clock · wiring diagram</text>
-<text x="40" y="76" class="var-sans" font-size="13" fill="#68707c" text-anchor="start">Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. Generated from tools/netlist.json and checked against it.</text>
+<text x="40" y="76" class="var-sans" font-size="13" fill="#68707c" text-anchor="start">Every pin connection, including R1–R5, C1–C5, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. Generated from tools/netlist.json and checked against it.</text>
 <text x="110" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U5 · 5261AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10⁹–10⁸</tspan></text>
 <text x="584" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U3 · 5641AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10⁷–10⁴</tspan></text>
 <text x="904" y="112" class="var-sans" font-size="15" fill="#1c2026"><tspan font-weight="700">U4 · 5641AS</tspan><tspan fill="#68707c" font-size="12" dx="10">places 10³–10⁰</tspan></text>
@@ -821,7 +857,9 @@
 <text x="499.5" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">Mount R1, C1, C2 at U1; R2, C3, C4 at U2; and</text>
 <text x="499.5" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">C5 at U6. C1 and C3 are polarised: + to 5 V,</text>
 <text x="499.5" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">striped side to GND. Connect both GND pins</text>
-<text x="499.5" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">(4 and 9) on each MAX7219.</text>
+<text x="499.5" y="1501" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">(4 and 9) on each MAX7219. R3–R5 hold D5 and</text>
+<text x="499.5" y="1518" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">D7 low and D6 high while the NodeMCU boots,</text>
+<text x="499.5" y="1535" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">so the MAX7219s see no stray clock or latch.</text>
 <text x="959" y="1450" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">U6 lifts the 3.3 V signals to 5 V: a MAX7219</text>
 <text x="959" y="1467" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">needs 3.5 V for a logic high. U6 channel 4 is</text>
 <text x="959" y="1484" class="var-sans" font-size="12.5" fill="#1c2026" text-anchor="start">unused: 4OE and 4A go to 5 V, 4Y stays open.</text>

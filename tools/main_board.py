@@ -1,8 +1,9 @@
-"""Main board, 99.9 x 79.9 mm: NodeMCU on female headers, 74AHCT125, both MAX7219s with
-their resistors and capacitors, two 1-row pin headers (J2, J3) for Dupont cables to the
-display board, a second 5 V input (J4) joined to the USB supply through Schottky
-diodes D1 and D2, a header (J5) for the brightness pot, which mounts off the board, and
-a female header (J6) for an optional GPS module, which plugs straight in or hangs on a cable.
+"""Main board, 99.9 x 79.9 mm: NodeMCU on female headers, 74AHCT125 with pull resistors on
+its inputs, both MAX7219s with their resistors and capacitors, two 1-row pin headers (J2,
+J3) for Dupont cables to the display board, a second 5 V input (J4) joined to the USB
+supply through Schottky diodes D1 and D2, a header (J5) for the brightness pot, which
+mounts off the board, and a female header (J6) for an optional GPS module, which plugs
+straight in or hangs on a cable.
 
 usage (KiCad's Python): main_board.py netlist.json SCHEMATIC.net OUT.kicad_pcb
   (SCHEMATIC.net: `kicad-cli sch export netlist --format kicadsexpr` of the board's schematic)
@@ -35,6 +36,10 @@ place('J1', J1_X, J1_Y, 270)
 U6_X, U6_Y = g(64), g(38)                   # pin 1 of the 74AHCT125 (bottom row; notch left)
 place('U6', U6_X, U6_Y, 90)
 place('C5', U6_X - g(6), U6_Y - 7.62, 270)
+# Pull resistors on U6's inputs, standing below it: R3 (CLK) and R4 (DIN) to GND, R5 (LOAD)
+# to 3.3 V, so the MAX7219s see no clock or latch edges while the ESP8266 boots. Pad 1 on top.
+for k, ref in enumerate(('R3', 'R4', 'R5')):
+    place(ref, U6_X + k * 5.08, U6_Y + g(8), 270)
 U1_X, U1_Y = g(57), g(101)                  # pin 1 of each MAX7219 (bottom row; notch left)
 U2_X, U2_Y = g(89), g(72)
 J_Y = g(117)                                # pin row of J2 and J3

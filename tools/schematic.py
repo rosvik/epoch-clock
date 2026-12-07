@@ -34,6 +34,7 @@ DISPLAY_REFS = ('U3', 'U4', 'U5')
 # Layouts: (ref, unit, x, y[, rotation]) in mm on the page, y down.
 MAIN_LAYOUT = [
     ('J1', 1, 40.64, 55.88),
+    ('R3', 1, 22.86, 99.06), ('R4', 1, 35.56, 99.06), ('R5', 1, 48.26, 99.06),
     ('U6', 1, 88.9, 30.48), ('U6', 2, 88.9, 50.8), ('U6', 3, 88.9, 71.12), ('U6', 4, 88.9, 91.44),
     ('U6', 5, 119.38, 50.8), ('C5', 1, 129.54, 50.8),
     ('J4', 1, 157.48, 30.48), ('D1', 1, 157.48, 48.26), ('D2', 1, 157.48, 60.96),
@@ -48,6 +49,7 @@ MAIN_LAYOUT = [
 MAIN_FLAGS = [('+5V', 175.26, 54.61), ('GND', 185.42, 54.61)]
 MAIN_NOTES = [
     (71.12, 17.78, 'U6 lifts the 3.3 V signals to 5 V. Channel 4 is unused.'),
+    (17.78, 81.28, 'R3–R5 hold U6\'s inputs while the NodeMCU boots.'),
     (142.24, 20.32, 'Second 5 V input. D1 and D2 join it to the USB supply.'),
     (208.28, 20.32, 'RV1 mounts off the board and plugs into J5.'),
     (208.28, 50.8, 'The optional GPS module U7 plugs into J6.'),

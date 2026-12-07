@@ -6,7 +6,7 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 
 | Path | Contents |
 |---|---|
-| [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R2, C1–C5, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
+| [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R5, C1–C5, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | [`sketches/`](sketches/) | The clock firmware, a GPS test and a display test, and how to build and flash them |
 | [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects with schematics, Gerber zips, parts list, ordering and assembly |
 | [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg`, both boards and their schematics from it |
@@ -24,7 +24,7 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 
 <img width="500px" src="pcb/main/render-top.jpg">
 
-- The NodeMCU's D7, D5 and D6 send DIN, CLK and LOAD through U6, a 74AHCT125, which lifts the 3.3 V signals to 5 V.
+- The NodeMCU's D7, D5 and D6 send DIN, CLK and LOAD through U6, a 74AHCT125, which lifts the 3.3 V signals to 5 V. R3–R5 hold those three lines steady while the NodeMCU boots.
 - U1 drives the two 4-digit displays U3 and U4, places 10⁷–10⁰. Its DOUT feeds U2, which drives the 2-digit display U5, places 10⁹–10⁸.
 - RV1, a pot on A0, sets the brightness.
 - U7, the optional GPS module, talks to D1 and D2 over a software serial port.
@@ -38,6 +38,7 @@ The [firmware](sketches/epoch-clock/) covers the software side.
 - **8 + 2 split across the chips.** A display's digits share segment pins, so each display must sit on one chip. A 6 + 4 split, with both scan limits set to 6, would also work. It gives 1/6 duty (brighter at the same current) but makes the digit-to-chip mapping non-contiguous.
 - **Both chips scan 8 digits** with the same 18 kΩ ISET resistor. Every digit then gets the same duty cycle and current and matches in brightness. The MAX7219 datasheet warns that scan limits of 3 or fewer need a lower segment current.
 - **A level shifter, U6.** A MAX7219 running on 5 V needs at least 3.5 V to read a logic high. The ESP8266 outputs 3.3 V. Wired directly, it often works anyway, but it's below spec, and failures show up as random segments. The 74AHCT125 runs on 5 V and reads anything above 2 V as high, so it turns the 3.3 V signals into clean 5 V ones. A 74HCT125 has the same pinout and input threshold and works too.
+- **Pull resistors on U6's inputs, R3–R5.** The ESP8266 doesn't drive D5, D6 and D7 until the firmware starts, so during reset, boot and flashing U6's inputs would float and could pass on noise. A stray clock edge followed by a LOAD edge latches whatever is in a MAX7219's shift register: display-test mode, for example, lights every LED at full current. R3 and R4 hold CLK and DIN low, and R5 holds LOAD high, so nothing shifts and nothing latches. At 10 kΩ they draw at most 0.33 mA from a pin.
 
 ### The NodeMCU
 
@@ -52,6 +53,7 @@ The board is NodeMCU-style, with an ESP-12E module and a CH340C USB-serial chip,
 | U3, U4 | 5641AS, red, 4-digit, common cathode | Places 10⁷–10⁰ |
 | U5 | 5261AS, red, 2-digit, common cathode, 10-pin | Places 10⁹–10⁸ |
 | R1, R2 | 18 kΩ | Set the MAX7219s' segment current |
+| R3, R4, R5 | 10 kΩ | Hold U6's inputs while the NodeMCU boots: R3 and R4 to GND, R5 to 3.3 V |
 | C1, C3 | 10 µF electrolytic | Supply decoupling, one pair per MAX7219 |
 | C2, C4 | 100 nF ceramic | |
 | U6 | 74AHCT125, DIP-14 (for example SN74AHCT125N) | Level shifter |
@@ -72,13 +74,13 @@ Built on the circuit boards, the clock also needs IC sockets, headers and Dupont
 
 | NodeMCU pin | GPIO | Goes to | Signal |
 |---|---|---|---|
-| D7 | 13 | U6 pin 5 (2A) | DIN |
-| D5 | 14 | U6 pin 9 (3A) | CLK |
-| D6 | 12 | U6 pin 2 (1A) | LOAD |
+| D7 | 13 | U6 pin 5 (2A), and R4 to GND | DIN |
+| D5 | 14 | U6 pin 9 (3A), and R3 to GND | CLK |
+| D6 | 12 | U6 pin 2 (1A), and R5 to 3V | LOAD |
 | VU | | D2 anode; D2's cathode feeds the 5 V rail | USB 5 V |
 | VIN | | J4 pin 1 | 5 V from J4 |
 | G | | GND rail | GND |
-| 3V | | RV1 pin 3, U7 VCC | 3.3 V for the pot and the GPS module |
+| 3V | | RV1 pin 3, U7 VCC, R5 | 3.3 V for the pot, the GPS module and R5 |
 | A0 | ADC | RV1 pin 2 (wiper) | Brightness |
 | D2 | 4 | U7 TX | Serial from the GPS module |
 | D1 | 5 | U7 RX | Serial to the GPS module |
@@ -143,14 +145,14 @@ The display pin names follow the XLITX datasheets, and the list was checked agai
 | +5V | D1 cathode, D2 cathode, U6.12 (4A), U6.13 (4OE), U6.14 (VCC), U1.19 (V+), U2.19 (V+), R1, R2, C1+, C2, C3+, C4, C5 |
 | USB_5V | J1 VU, D2 anode |
 | EXT_5V | J4.1 (+5V), D1 anode, J1 VIN |
-| GND | J1 G, J4.2, RV1.1, U7.4 (GND), U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
-| 3V3 | J1 3V, RV1.3, U7.1 (VCC) |
+| GND | J1 G, J4.2, RV1.1, U7.4 (GND), R3, R4, U6.1 (1OE), U6.4 (2OE), U6.7 (GND), U6.10 (3OE), U1.4 (GND), U1.9 (GND), U2.4 (GND), U2.9 (GND), C1−, C2, C3−, C4, C5 |
+| 3V3 | J1 3V, RV1.3, U7.1 (VCC), R5 |
 | POT | J1 A0, RV1.2 (wiper) |
 | GPS_TX | U7.3 (TX), J1 D2 |
 | GPS_RX | J1 D1, U7.2 (RX) |
-| DIN_3V3 | J1 D7, U6.5 (2A) |
-| CLK_3V3 | J1 D5, U6.9 (3A) |
-| LOAD_3V3 | J1 D6, U6.2 (1A) |
+| DIN_3V3 | J1 D7, U6.5 (2A), R4 |
+| CLK_3V3 | J1 D5, U6.9 (3A), R3 |
+| LOAD_3V3 | J1 D6, U6.2 (1A), R5 |
 | DIN | U6.6 (2Y), U1.1 (DIN) |
 | CLK | U6.8 (3Y), U1.13 (CLK), U2.13 (CLK) |
 | LOAD | U6.3 (1Y), U1.12 (LOAD), U2.12 (LOAD) |
