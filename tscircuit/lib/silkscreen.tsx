@@ -44,7 +44,7 @@ export const silkscreen = (at: At) => ({
   PinLabels: (p: { x1: number; y: number; nets: readonly string[]; step?: number; layer?: Layer }) => (
     <>
       {p.nets.map((n, i) => (
-        <Fragment key={n}>
+        <Fragment key={i}>
           <silkscreentext text={label(n)} {...at(p.x1 + i * (p.step ?? 2.54), p.y)}
             // tscircuit mirrors back-side text so that at 90 degrees it would run down
             // over the pins; at 270 it runs up from y, as on the front.

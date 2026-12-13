@@ -12,7 +12,7 @@
  * take theirs from lib/connectors.ts.
  */
 import { Fragment } from "react"
-import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
+import { J2_PINS, J3_PINS, headerConnections, pinLabels } from "./lib/connectors"
 import { g, hideRef, placer } from "./lib/layout"
 import { wiring } from "./lib/netlist"
 import { Display5261, Display5641, FP } from "./lib/parts"
@@ -78,9 +78,9 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
 
     {/* ------------------------------------------------ cables from the main board, on the back */}
     <pinheader name="J3" pinCount={J3_PINS.length} schSectionName="j3" schX={8.3} schY={0} footprint={FP.header(J3_PINS.length)} {...at(J3_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
-      pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
+      pinLabels={pinLabels(J3_PINS)} connections={headerConnections(J3_PINS)} />
     <pinheader name="J2" pinCount={J2_PINS.length} schSectionName="j2" schX={-0.75} schY={0} footprint={FP.header(J2_PINS.length)} {...at(J2_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
-      pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
+      pinLabels={pinLabels(J2_PINS)} connections={headerConnections(J2_PINS)} />
 
     {HOLES.map(([x, y], i) => (
       <Fragment key={i}>

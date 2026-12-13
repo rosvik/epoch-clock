@@ -30,6 +30,13 @@ export const J3_PINS = [
 export const label = (net: string) =>
   net.includes("_") ? net.split("_").slice(1).join("_").replace("SEG_", "") : net
 
+/** A cable header's pin names: its short labels, with the ground pins numbered (GND1,
+ * GND2, ...), since tscircuit needs each port name to be unique. */
+export const pinLabels = (nets: readonly string[]) => {
+  let ground = 0
+  return nets.map((n) => (n === "GND" ? `GND${++ground}` : label(n)))
+}
+
 /** `connections` for a cable header: pin N to the Nth net of the map. */
 export const headerConnections = (nets: readonly string[]) =>
   Object.fromEntries(nets.map((n, i) => [`pin${i + 1}`, `net.${n}`]))

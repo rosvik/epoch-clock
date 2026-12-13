@@ -13,7 +13,7 @@
  * is called V5 here and 3V3 V3_3; the cable headers take theirs from lib/connectors.ts.
  */
 import { Fragment } from "react"
-import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
+import { J2_PINS, J3_PINS, headerConnections, pinLabels } from "./lib/connectors"
 import { g, hideRef, placer, refAt } from "./lib/layout"
 import { openPins, wiring } from "./lib/netlist"
 import { AHCT125, FP, MAX7219, NodeMCU } from "./lib/parts"
@@ -159,9 +159,9 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
 
     {/* ------------------------------------------------ cables to the display board */}
     <pinheader name="J2" pinCount={J2_PINS.length} schSectionName="u1" schX={6} schY={-0.5} footprint={FP.header(J2_PINS.length)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
-      pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
+      pinLabels={pinLabels(J2_PINS)} connections={headerConnections(J2_PINS)} />
     <pinheader name="J3" pinCount={J3_PINS.length} schSectionName="u2" schX={16} schY={-0.5} footprint={FP.header(J3_PINS.length)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
-      pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
+      pinLabels={pinLabels(J3_PINS)} connections={headerConnections(J3_PINS)} />
 
     {/* ------------------------------------------------ power */}
     {/* Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail). */}
