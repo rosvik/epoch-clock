@@ -15,7 +15,7 @@
  */
 import { Fragment } from "react"
 import { J2_PINS, headerConnections, pinLabels } from "./lib/connectors"
-import { g, hideRef, placer, refAt } from "./lib/layout"
+import { g, hideRef, placer } from "./lib/layout"
 import { openPins, wiring } from "./lib/netlist"
 import { Display5261, Display5641, FP, MAX7219 } from "./lib/parts"
 import { SavedRoutes } from "./lib/routes"
@@ -34,7 +34,7 @@ const C3 = C5 + 38.1, C4 = C5 + 88.9 // centres of U3 and U4 (5641AS)
 
 // The MAX7219s, on the back above the displays: pin rows at y = g(7) and g(19), clear of
 // the displays' bodies (top edge 14.6 mm) and of their pins' solder joints on the back.
-const CHIP_Y1 = g(7), CHIP_Y2 = g(19), CHIP_MID = (CHIP_Y1 + CHIP_Y2) / 2
+const CHIP_Y1 = g(7), CHIP_Y2 = g(19)
 const RC_Y = g(4), CAP_Y = g(14) // rows of the resistors and of the capacitors beside them
 const U2_X = g(21) // its left pin column, above U5, clear of the corner hole by a track's width
 const U1_X = g(109) // above where U3 and U4 meet
@@ -101,7 +101,6 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       {...at(U1_X, CHIP_Y1)}
       layer="bottom"
       pcbRotation={90}
-      pcbSx={refAt(at, { x: U1_X, y: CHIP_Y1, rot: 90, bottom: true }, U1_X + 13.97, CHIP_MID, 1.2)}
       connections={wiring("U1")}
     />
     <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u1" schX={-7} schY={1.5} schRotation={90} {...at(U1_X + g(52), RC_Y)} layer="bottom" pcbRotation={180}
@@ -118,7 +117,6 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       {...at(U2_X + 27.94, CHIP_Y2)}
       layer="bottom"
       pcbRotation={270}
-      pcbSx={refAt(at, { x: U2_X + 27.94, y: CHIP_Y2, rot: 270, bottom: true }, U2_X + 13.97, CHIP_MID, 1.2)}
       connections={wiring("U2")}
       noConnect={openPins("U2", 24)}
     />

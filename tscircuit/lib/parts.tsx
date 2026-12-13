@@ -1,14 +1,15 @@
 import type { ChipProps } from "tscircuit"
 import { NODEMCU_PIN_LABELS } from "./connectors"
-import { CC56Footprint, Display5261Footprint, NodeMCUFootprint } from "./footprints"
+import { CC56Footprint, Display5261Footprint, NodeMCUFootprint, dipSocketFootprint } from "./footprints"
 
 /**
  * Footprints. The kicad: footprints come from KiCad's standard libraries; the NodeMCU,
- * 5261AS and 5641AS are in footprints.tsx.
+ * 5261AS, 5641AS and DIP sockets are in footprints.tsx.
  */
 export const FP = {
-  DIP14: "kicad:Package_DIP/DIP-14_W7.62mm_Socket_LongPads",
-  DIP24: "kicad:Package_DIP/DIP-24_W7.62mm_Socket_LongPads",
+  // KiCad's DIP-14 and DIP-24 sockets with long pads, written out (see footprints.tsx)
+  DIP14: dipSocketFootprint(14),
+  DIP24: dipSocketFootprint(24),
   R_AXIAL: "kicad:Resistor_THT/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
   CP_5MM: "kicad:Capacitor_THT/CP_Radial_D5.0mm_P2.00mm",
   CP_6MM: "kicad:Capacitor_THT/CP_Radial_D6.3mm_P2.50mm",
@@ -25,6 +26,12 @@ export const FP = {
     `kicad:Connector_PinHeader_2.54mm/PinHeader_1x${String(n).padStart(2, "0")}_P2.54mm_Vertical`,
 } as const
 
+/** KiCad's 3D model of a DIP socket, from tscircuit's copy of KiCad's library. */
+const dipSocketModel = (n: number) => {
+  const base = `https://kicad-mod-cache.tscircuit.com/Package_DIP/DIP-${n}_W7.62mm_Socket_LongPads`
+  return { stepUrl: `${base}.step`, wrlUrl: `${base}.wrl` }
+}
+
 // ---------------------------------------------------------------- MAX7219
 const max7219Pins = {
   pin1: "DIN", pin2: "DIG0", pin3: "DIG4", pin4: "GND1", pin5: "DIG6", pin6: "DIG2",
@@ -38,6 +45,7 @@ export const MAX7219 = (props: ChipProps<typeof max7219Pins>) => (
   <chip
     manufacturerPartNumber="MAX7219CNG"
     footprint={FP.DIP24}
+    cadModel={dipSocketModel(24)}
     pinLabels={max7219Pins}
     schPinArrangement={{
       leftSide: { direction: "top-to-bottom", pins: ["V_PLUS", "ISET", "DIN", "CLK", "LOAD", "DOUT", "GND1", "GND2"] },
@@ -63,6 +71,7 @@ export const AHCT125 = (props: ChipProps<typeof ahct125Pins>) => (
   <chip
     manufacturerPartNumber="SN74AHCT125N"
     footprint={FP.DIP14}
+    cadModel={dipSocketModel(14)}
     pinLabels={ahct125Pins}
     schPinArrangement={{
       leftSide: { direction: "top-to-bottom", pins: ["VCC", "1A", "2A", "3A", "4A", "1OE", "2OE", "3OE", "4OE"] },

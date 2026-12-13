@@ -78,6 +78,55 @@ export const NodeMCUFootprint = (
   </footprint>
 )
 
+// ---------------------------------------------------------------- DIP sockets
+/**
+ * KiCad's DIP-n_W7.62mm_Socket_LongPads, written out: imported from KiCad's library,
+ * its outer outline comes in as a fab rectangle that tscircuit 0.0.3346 doesn't turn
+ * with the part, so a chip turned 90 degrees showed a second outline across the first.
+ * Pin 1 at the origin, pins 1 to n/2 down the left row, the rest up the right; the notch
+ * at the pin-1 end. The reference stands in the middle, along the chip, turned by
+ * refRotation in the footprint's own frame.
+ */
+export const dipSocketFootprint = (n: number, refRotation = 90) => {
+  const half = n / 2, L = (half - 1) * 2.54
+  const pt = (x: number, y: number) => ({ x, y: -y }) // KiCad's y points down
+  const path = (pts: [number, number][]) => pts.map(([x, y]) => pt(x, y))
+  const pin = (i: number) => (i < half ? [0, i * 2.54] : [7.62, (n - 1 - i) * 2.54])
+  // The notch: a half circle of radius 1 into the body, from (4.81, -1.33) to (2.81, -1.33)
+  const notch = Array.from({ length: 13 }, (_, k) => {
+    const a = (k / 12) * Math.PI
+    return pt(3.81 + Math.cos(a), -1.33 + Math.sin(a))
+  })
+  return (
+    <footprint>
+      {Array.from({ length: n }, (_, i) => {
+        const [x, y] = pin(i)
+        return (
+          <Fragment key={i}>
+            {i === 0 ? (
+              <platedhole portHints={["1"]} pcbX={x} pcbY={-y} shape="circular_hole_with_rect_pad"
+                holeDiameter={0.8} rectPadWidth={2.4} rectPadHeight={1.6} rectBorderRadius={0.25}
+                holeOffsetX={0} holeOffsetY={0} />
+            ) : (
+              <platedhole portHints={[String(i + 1)]} pcbX={x} pcbY={-y} shape="pill"
+                outerWidth={2.4} outerHeight={1.6} holeWidth={0.8} holeHeight={0.8} />
+            )}
+          </Fragment>
+        )
+      })}
+      {/* The chip's outline with its notch, and the socket's */}
+      <silkscreenpath strokeWidth={0.12} route={[
+        ...path([[2.81, -1.33], [1.56, -1.33], [1.56, L + 1.33], [6.06, L + 1.33], [6.06, -1.33], [4.81, -1.33]]),
+        ...notch,
+      ]} />
+      <silkscreenpath strokeWidth={0.12} route={path([[-1.44, -1.39], [9.06, -1.39], [9.06, L + 1.39], [-1.44, L + 1.39], [-1.44, -1.39]])} />
+      <silkscreentext text="{NAME}" pcbX={3.81} pcbY={-L / 2} pcbRotation={refRotation} fontSize={1.2} />
+      <fabricationnotepath strokeWidth={0.1} route={path([[1.635, -1.27], [6.985, -1.27], [6.985, L + 1.27], [0.635, L + 1.27], [0.635, -0.27], [1.635, -1.27]])} />
+      <courtyardoutline outline={path([[-1.52, -1.58], [9.14, -1.58], [9.14, L + 1.59], [-1.52, L + 1.59]])} />
+    </footprint>
+  )
+}
+
 // ---------------------------------------------------------------- 5261AS
 const DCX = 2 * 2.54, DCY = 15.24 / 2 // body centre
 const BX0 = DCX - 12.5, BX1 = DCX + 12.5, BY0 = DCY - 9.5, BY1 = DCY + 9.5

@@ -1,5 +1,5 @@
 /**
- * Main board, 60 x 49.5 mm.
+ * Main board, 66.35 x 49.5 mm.
  *
  * NodeMCU on female headers, a 74AHCT125 with pull resistors on its inputs and series
  * resistors on its outputs, a 1-row pin header (J2) for the Dupont cable to the display
@@ -20,7 +20,7 @@ import { SavedRoutes } from "./lib/routes"
 import { silkscreen } from "./lib/silkscreen"
 import routes from "./routes/main.json"
 
-const W = 60
+const W = 66.35
 const H = 49.5 // the bottom edge sits where the ESP-12E's antenna begins
 const at = placer(W, H)
 
@@ -30,15 +30,15 @@ const at = placer(W, H)
 // and 16-30 down the right one. Its antenna end overhangs the bottom edge, so no copper
 // lies under the antenna. R3-R8 lie under the NodeMCU, between its header strips; the
 // rest stands in a strip to its right.
-const J1_X = g(5), J1_Y = g(17) // pad 1, the USB end of the left column
-const R_X1 = g(19), R_X2 = R_X1 + 10.16 // R3-R8's pads, under the NodeMCU
+const J1_X = g(15), J1_Y = g(17) // pad 1, the USB end of the left column
+const R_X1 = g(29), R_X2 = R_X1 + 10.16 // R3-R8's pads, under the NodeMCU
 const R_Y = (k: number) => g(37 + 5 * k) // rows 3.175 mm apart, R4 level with D7
-const X0 = g(57) // left edge of the strip right of the NodeMCU: U6, D1, D2, C5, C6, J2
+const X0 = g(67) // left edge of the strip right of the NodeMCU: U6, D1, D2, C5, C6, J2
 const U6_Y = g(17) // pin 1 of the 74AHCT125 (bottom row; notch left)
 const D1_Y = g(31), D2_Y = g(37)
-const C6_X = g(61), C6_Y = g(49) // + pad; the body's centre is 1.75 mm to the right
+const C6_X = g(71), C6_Y = g(49) // + pad; the body's centre is 1.75 mm to the right
 const J_Y = g(74) // the cable header J2; its pins run right from X0
-const RIGHT = g(91) // column of J6, J4 and J5 at the right edge
+const RIGHT = g(101) // column of J6, J4 and J5 at the right edge
 const J6_Y = g(28) // pin 1 (VCC), at the bottom: the pins run up
 const J4_Y = g(48), J5_Y = g(58)
 
@@ -47,9 +47,9 @@ const J4_Y = g(48), J5_Y = g(58)
 const GPS_W = 35.3, GPS_H = 26.3, GPS_EDGE = 2.0
 const GPS_X1 = RIGHT - GPS_EDGE, GPS_YC = J6_Y - 1.5 * 2.54
 
-// Three holes: two at the right corners, one between the header strips under the
-// NodeMCU's USB end (fit its screw before plugging the NodeMCU in).
-const HOLES = [[J1_X + 13.97, 7.6], [W - 4, 4], [W - 4.5, H - 3.5]]
+// A hole at each corner, clear of the NodeMCU: its board's left edge is 2 mm right of an
+// M3 screw head in the left-hand holes.
+const HOLES = [[4, 4], [W - 4, 4], [4, H - 4], [W - 4.5, H - 3.5]]
 
 const { Text, PinLabels, Diode } = silkscreen(at)
 const Vertical = (p: { text: string; x: number; y: number }) => (
@@ -105,7 +105,6 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       schSectionName="mcu" schX={-4} schY={0.3}
       {...at(X0, U6_Y)}
       pcbRotation={90}
-      pcbSx={refAt(at, { x: X0, y: U6_Y, rot: 90 }, X0 + 7.62, U6_Y - 3.81, 1.2)}
       // The unused fourth buffer has its input and enable tied high and its output open.
       connections={wiring("U6")}
       noConnect={openPins("U6", 14)}
