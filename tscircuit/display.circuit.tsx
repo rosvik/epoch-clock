@@ -14,7 +14,9 @@ import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
 import { g, hideRef, placer } from "./lib/layout"
 import { wiring } from "./lib/netlist"
 import { Display5261, Display5641, FP } from "./lib/parts"
+import { SavedRoutes } from "./lib/routes"
 import { silkscreen } from "./lib/silkscreen"
+import routes from "./routes/display.json"
 
 const W = 141.4
 const H = 32
@@ -31,7 +33,7 @@ const J2_X = (C3 + C4) / 2 + 7.5 * 2.54
 
 const HOLES = [[3.5, 3.5], [W - 3.5, 3.5], [3.5, H - 3.5], [W - 3.5, H - 3.5]]
 
-export default () => (
+export default ({ reroute = false }: { reroute?: boolean }) => (
   <board
     width={W}
     height={H}
@@ -50,6 +52,8 @@ export default () => (
     // KiCad those fields hold the part's value, here they only clutter the previews.
     pcbSx={{ "& fabricationnotetext": { visibility: "hidden" } }}
   >
+    <SavedRoutes paths={routes} reroute={reroute} />
+
     {/* ------------------------------------------------ displays, left to right */}
     <Display5261
       name="U5"

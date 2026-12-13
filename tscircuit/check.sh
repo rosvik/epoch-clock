@@ -18,6 +18,7 @@ for b in main display; do
   printf '%s\n' "$out" | quiet
   mkdir -p dist/$b/kicad
   pnpm exec tsci export dist/$b/circuit.json -f kicad_pcb -o kicad/$b.kicad_pcb > /dev/null 2>&1 || { echo "KiCad export failed"; status=1; continue; }
+  python3 -I kicad_zones.py dist/$b/kicad/$b.kicad_pcb > /dev/null || status=1
   $K pcb drc --refill-zones --severity-all --format json -o dist/$b/kicad/drc.json dist/$b/kicad/$b.kicad_pcb > /dev/null 2>&1
   python3 -I kicad_drc.py dist/$b/kicad/drc.json || status=1
 done

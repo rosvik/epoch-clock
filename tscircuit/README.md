@@ -13,8 +13,12 @@ The KiCad boards in `pcb/` remain the ones to order. These haven't been through 
 | `lib/netlist.ts` | Reads `tools/netlist.json` and gives each part its `connections` and unconnected pins |
 | `lib/connectors.ts` | Pin maps of the cable headers and the NodeMCU, from `tools/connectors.py` |
 | `lib/layout.ts`, `lib/silkscreen.tsx` | Turn the KiCad scripts' coordinates into tscircuit's; silkscreen text and pin labels |
+| `routes/` | Each board's tracks, which every build lays instead of autorouting again |
+| `lib/routes.tsx` | Loads a board's `routes/<board>.json` |
+| `route.sh`, `save_routes.py` | Route a board afresh and save its tracks to `routes/` |
 | `check.sh` | Builds both boards and runs the checks below |
 | `compare_kicad.py` | Compares a built board with its KiCad board, pad by pad |
+| `kicad_zones.py` | Gives a board exported to KiCad one ground zone per layer, for KiCad to fill |
 | `kicad_drc.py` | Summarises KiCad's design rules check of a board tscircuit exported |
 | `verify_netlist.py` | Joins both boards through the cables and compares them with `tools/netlist.json` |
 
@@ -25,6 +29,7 @@ pnpm install
 pnpm dev                      # live preview of the main board at http://localhost:3020
 pnpm dev:display              # the same for the display board
 pnpm check                    # build both boards and check them; needs KiCad 10
+pnpm route                    # route both boards afresh (or: pnpm route main)
 pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
 ```
 
@@ -40,8 +45,18 @@ pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
   - The DO-41 diodes: with KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode.
   - The 5641AS uses KiCad's CC56-12 pads with a courtyard 0.1 mm outside the body, as the 5261AS has. KiCad's courtyards for U3 and U4 touch exactly, which KiCad allows and tscircuit counts as an overlap. It then refuses to route the board.
 - **Nets** are read from `tools/netlist.json`: `wiring("U1")` in `lib/netlist.ts` gives U1 its `connections`, and `openPins()` lists the pins that stay unconnected. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`. The NodeMCU's pins are named in the netlist (`D7`, `G`, …) and turn into pads through `NODEMCU_PADS`. The pot (RV1) and GPS module (U7) plug into J5 and J6. Only the cable headers J2 and J3 are wired from `lib/connectors.ts`, as the netlist has no cables.
-- **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets; vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
+- **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets where they fit (below); vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
 - **The main board** has ground pours on both layers and a keepout with no copper under the ESP-12E's antenna, as in KiCad. The GPS module's outline is a PCB note, not in the Gerbers, where KiCad has it on the fab layer.
+
+## The tracks
+
+The autorouter's result depends on the order parts and connections are declared in, and on the tscircuit version, so the boards don't route afresh on every build. `routes/main.json` and `routes/display.json` hold their tracks and vias, and each board lays them through `<autoroutingphase pcbTracePaths>`. A build from a fresh clone, with no `.tscircuit/` cache, lays exactly the same copper, and Git shows any change to a track.
+
+After moving a part or changing a net, run `pnpm route`. It builds the board with `reroute` set (`tsci build --inject-props '{"reroute":true}'`), which leaves the saved tracks out and lets the autorouter route the whole board. `save_routes.py` then saves the result. Review the new tracks in `dist/<board>/pcb.png` and run `./check.sh` before committing them. Saved tracks that no longer meet their pads fail the build.
+
+The autorouter gives a net's `nominalTraceWidth` only to the short connections it lays in a straight line; the longer ones come out at the default 0.3 mm. `save_routes.py` widens the 5 V and ground tracks to 0.5 mm, as on the KiCad boards, wherever they still keep 0.2 mm from every other net's copper and 0.5 mm from the board edge. On the main board 199 of their 341 track points are 0.5 mm; the rest run between pins too close together. The display board has no 5 V or ground tracks.
+
+`tsci build` exports poured copper to KiCad in pieces: the pour, its holes as extra outlines, and the islands inside them. KiCad refills zones from their outlines, and a sliver of island crossing a hole is a DRC error, so `kicad_zones.py` keeps one board-sized ground zone per layer. KiCad then fills it with its own clearances, as it fills the KiCad boards' zones.
 
 ## What `check.sh` checks
 
@@ -57,7 +72,7 @@ pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
 
 ## Differences from the KiCad boards
 
-- **The tracks.** tscircuit's autorouter lays them, so they take different paths from the KiCad router's, with a different number of vias: 81 against 76 on the main board, and 33 against 19 on the display board. The routes are cached in `.tscircuit/`, so a rebuild reuses them until a part or net changes.
+- **The tracks.** tscircuit's autorouter laid them, so they take different paths from the KiCad router's, with a different number of vias: 89 against 76 on the main board, and 30 against 19 on the display board.
 - **Ground.** On the main board, KiCad adds ground stitching vias every 12 mm and gives every ground pad a track as well as the pour. tscircuit routes every ground pad with a track too, but adds no stitching vias.
 - **The schematics** are tscircuit's automatic layout. They show the same nets but aren't laid out by hand like `pcb/*/epoch-clock-*.kicad_sch`. The pot (RV1) and the GPS module (U7) appear only as the headers they plug into, J5 and J6.
 - **Silkscreen** text is in tscircuit's font, so text lengths differ slightly. The reference designators of U1, U2, U6, C5, C6, J4–J6 and the displays sit where the KiCad scripts put them; the others sit where their footprints put them.

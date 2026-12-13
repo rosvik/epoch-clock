@@ -16,7 +16,9 @@ import { DO41 } from "./lib/footprints"
 import { g, hideRef, placer, refAt } from "./lib/layout"
 import { openPins, wiring } from "./lib/netlist"
 import { AHCT125, FP, MAX7219, NodeMCU } from "./lib/parts"
+import { SavedRoutes } from "./lib/routes"
 import { silkscreen } from "./lib/silkscreen"
+import routes from "./routes/main.json"
 
 const W = 99.9 // 0.1 mm under 100 x 80 so JLCPCB's size check stays inside 100 x 100
 const H = 79.9
@@ -53,7 +55,7 @@ const HOLES = [[37.5, 4], [W - 4, 4], [4, H - 4], [W - 4, H - 4]] // top-left is
 
 const { Text, PinLabels } = silkscreen(at)
 
-export default () => (
+export default ({ reroute = false }: { reroute?: boolean }) => (
   <board
     width={W}
     height={H}
@@ -72,6 +74,8 @@ export default () => (
     // KiCad those fields hold the part's value, here they only clutter the previews.
     pcbSx={{ "& fabricationnotetext": { visibility: "hidden" } }}
   >
+    <SavedRoutes paths={routes} reroute={reroute} />
+
     <net name="V5" isPowerNet nominalTraceWidth="0.5mm" />
     <net name="USB_5V" isPowerNet nominalTraceWidth="0.5mm" />
     <net name="EXT_5V" isPowerNet nominalTraceWidth="0.5mm" />

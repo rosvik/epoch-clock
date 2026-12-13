@@ -9,12 +9,13 @@
     "dev": "tsci dev main.circuit.tsx",
     "dev:display": "tsci dev display.circuit.tsx",
     "build": "tsci build",
+    "route": "./route.sh",
     "check": "./check.sh",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
-    "tscircuit": "^0.0.3346",
+    "tscircuit": "0.0.3346",
     "typescript": "^5.0.0"
   }
 }
