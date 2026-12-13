@@ -1,19 +1,20 @@
 /**
  * Main board, 99.9 x 79.9 mm.
  *
- * NodeMCU on female headers, a 74AHCT125 with pull resistors on its inputs, both MAX7219s
- * with their resistors and capacitors, two 1-row pin headers (J2, J3) for Dupont cables to
- * the display board, a second 5 V input (J4) joined to the USB supply through Schottky
- * diodes D1 and D2 with a bulk capacitor (C6), a header (J5) for the brightness pot, which
- * mounts off the board, and a female header (J6) for an optional GPS module.
+ * NodeMCU on female headers, a 74AHCT125 with pull resistors on its inputs and series
+ * resistors on its outputs, a 1-row pin header (J2) for the Dupont cable to the display
+ * board, which carries the MAX7219s, a second 5 V input (J4) joined to the USB supply
+ * through Schottky diodes D1 and D2 with a bulk capacitor (C6), a header (J5) for the
+ * brightness pot, which mounts off the board, and a female header (J6) for an optional GPS
+ * module.
  *
  * Placement is that of the KiCad board this was re-created from (pcb/main, now in Git
- * history), apart from J2 and J3, which spread out when the cables gained ground wires.
- * Every part takes its connections from tools/netlist.json (lib/netlist.ts), where +5V
- * is called V5 here and 3V3 V3_3; the cable headers take theirs from lib/connectors.ts.
+ * history), less the MAX7219s and their parts, which have since moved to the display
+ * board. Every part takes its connections from tools/netlist.json (lib/netlist.ts), where
+ * +5V is called V5 here and 3V3 V3_3; J2 takes its from lib/connectors.ts.
  */
 import { Fragment } from "react"
-import { J2_PINS, J3_PINS, headerConnections, pinLabels } from "./lib/connectors"
+import { J2_PINS, headerConnections, pinLabels } from "./lib/connectors"
 import { g, hideRef, placer, refAt } from "./lib/layout"
 import { openPins, wiring } from "./lib/netlist"
 import { AHCT125, FP, MAX7219, NodeMCU } from "./lib/parts"
@@ -31,18 +32,10 @@ const at = placer(W, H)
 // from the USB end and 16-30 down the right one; the antenna end points at J2.
 const J1_X = g(5), J1_Y = g(17) // pad 1, the USB end of the left column
 const U6_X = g(64), U6_Y = g(38) // pin 1 of the 74AHCT125 (bottom row; notch left)
-const U1_X = g(57), U1_Y = g(101) // pin 1 of each MAX7219 (bottom row; notch left)
-const U2_X = g(89), U2_Y = g(72)
-const J_Y = g(117) // pin row of J2 and J3
-const J2_X = g(13), J3_X = g(97) // pin 1 of each; the pins run right
+const J2_X = g(66), J_Y = g(117) // pin 1 of the cable header; the pins run right
 const RIGHT = g(153) // column of J4, J5 and J6 at the right edge
 const J4_Y = g(36), J5_Y = g(53), J6_Y = g(83)
 const C6_X = g(96), C6_Y = g(35) // + pad; the body's centre is 1.75 mm to the right
-
-// Each MAX7219's resistor and capacitors sit in a row above it, by its V+ and ISET pins
-// (19, 18). U2's row is one grid step lower, clear of D2's cathode mark.
-const U1_ROW = U1_Y - g(22)
-const U2_ROW = U2_Y - g(21)
 
 // The GY-GPS6MV2 (26.3 x 35.3 mm, measured; pins assumed centred on a short edge, 2 mm in)
 // plugs into J6 and lies over the board to its left.
@@ -87,8 +80,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
 
     {/* Schematic sections; each part below names its section and place (schX, schY). */}
     <schematicsection name="mcu" displayName="NodeMCU, 3.3 V to 5 V buffer, boot-time pulls" />
-    <schematicsection name="u1" displayName="MAX7219 for the eight 5641AS digits" />
-    <schematicsection name="u2" displayName="MAX7219 for the two 5261AS digits" />
+    <schematicsection name="cable" displayName="Cable to the display board" />
     <schematicsection name="power" displayName="5 V supply and decoupling" />
     <schematicsection name="offboard" displayName="Off-board: brightness pot and GPS" />
 
@@ -124,44 +116,18 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     <resistor name="R5" resistance="10k" footprint={FP.R_AXIAL} schSectionName="mcu" schX={-6} schY={-3} schRotation={90} {...at(U6_X + 10.16, U6_Y + g(8))} pcbRotation={270}
       connections={wiring("R5")} />
 
-    {/* ------------------------------------------------ MAX7219s */}
-    <MAX7219
-      name="U1"
-      schSectionName="u1" schX={3} schY={0}
-      {...at(U1_X, U1_Y)}
-      pcbRotation={90}
-      pcbSx={refAt(at, { x: U1_X, y: U1_Y, rot: 90 }, U1_X + 13.97, U1_Y - 3.81, 1.2)}
-      connections={wiring("U1")}
-    />
-    <capacitor name="C1" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="power" schX={-3.6} schY={5.5} schRotation={270} {...at(U1_X + g(1), U1_ROW)}
-      connections={wiring("C1")} />
-    <capacitor name="C2" capacitance="100nF" footprint={FP.C_DISC} schSectionName="power" schX={-2.4} schY={5.5} schRotation={270} {...at(U1_X + 12.7, U1_ROW)} pcbRotation={180}
-      connections={wiring("C2")} />
-    <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u1" schX={0.5} schY={0.8} schRotation={270} {...at(U1_X + 25.4, U1_ROW)} pcbRotation={180}
-      connections={wiring("R1")} />
-
-    {/* U2 drives only the two-digit 5261AS, so DIG2-DIG7 and its DOUT stay open. */}
-    <MAX7219
-      name="U2"
-      schSectionName="u2" schX={13} schY={0}
-      {...at(U2_X, U2_Y)}
-      pcbRotation={90}
-      pcbSx={refAt(at, { x: U2_X, y: U2_Y, rot: 90 }, U2_X + 13.97, U2_Y - 3.81, 1.2)}
-      connections={wiring("U2")}
-      noConnect={openPins("U2", 24)}
-    />
-    <capacitor name="C3" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="power" schX={-1.2} schY={5.5} schRotation={270} {...at(U2_X + g(1), U2_ROW)}
-      connections={wiring("C3")} />
-    <capacitor name="C4" capacitance="100nF" footprint={FP.C_DISC} schSectionName="power" schX={0} schY={5.5} schRotation={270} {...at(U2_X + 12.7, U2_ROW)} pcbRotation={180}
-      connections={wiring("C4")} />
-    <resistor name="R2" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u2" schX={10.5} schY={0.8} schRotation={270} {...at(U2_X + 25.4, U2_ROW)} pcbRotation={180}
-      connections={wiring("R2")} />
-
-    {/* ------------------------------------------------ cables to the display board */}
-    <pinheader name="J2" pinCount={J2_PINS.length} schSectionName="u1" schX={6} schY={-0.5} footprint={FP.header(J2_PINS.length)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
+    {/* ------------------------------------------------ cable to the display board */}
+    {/* Series resistors on U6's outputs, beside its pull resistors. With the cable's
+        capacitance they slow U6's edges to a few ns, so the clock line doesn't ring and
+        clock twice, and limit the current if a plug goes on one pin off. Pad 1 on top. */}
+    <resistor name="R6" resistance="330" footprint={FP.R_AXIAL} schSectionName="cable" schX={0} schY={0} schRotation={0} {...at(U6_X + 15.24, U6_Y + g(8))} pcbRotation={270}
+      connections={wiring("R6")} />
+    <resistor name="R7" resistance="330" footprint={FP.R_AXIAL} schSectionName="cable" schX={0} schY={1} schRotation={0} {...at(U6_X + 20.32, U6_Y + g(8))} pcbRotation={270}
+      connections={wiring("R7")} />
+    <resistor name="R8" resistance="330" footprint={FP.R_AXIAL} schSectionName="cable" schX={0} schY={-1} schRotation={0} {...at(U6_X + 25.4, U6_Y + g(8))} pcbRotation={270}
+      connections={wiring("R8")} />
+    <pinheader name="J2" pinCount={J2_PINS.length} schSectionName="cable" schX={2} schY={0} schFacingDirection="left" schPinSpacing={0.5} schWidth={0.675} footprint={FP.header(J2_PINS.length)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
       pinLabels={pinLabels(J2_PINS)} connections={headerConnections(J2_PINS)} />
-    <pinheader name="J3" pinCount={J3_PINS.length} schSectionName="u2" schX={16} schY={-0.5} footprint={FP.header(J3_PINS.length)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
-      pinLabels={pinLabels(J3_PINS)} connections={headerConnections(J3_PINS)} />
 
     {/* ------------------------------------------------ power */}
     {/* Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail). */}
@@ -206,7 +172,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     {/* ------------------------------------------------ silkscreen */}
     <Text text="EPOCH CLOCK" x={78} y={9} size={2} />
     <Text text="main board v1" x={78} y={12.5} size={1.2} />
-    <Text text="NodeMCU + 74AHCT125 + 2x MAX7219" x={78} y={15.5} />
+    <Text text="NodeMCU + 74AHCT125" x={78} y={15.5} />
     <Text text="5 V: NodeMCU USB or J4" x={78} y={18} />
     <Text text="+5V" x={RIGHT - 3.3} y={J4_Y} />
     <Text text="GND" x={RIGHT - 3.3} y={J4_Y + 2.54} />
@@ -217,9 +183,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     <Text text="GPS" x={RIGHT - 3} y={J6_Y + 4 * 2.54} />
     {/* Every cable pin named, with the cable's name below */}
     <PinLabels x1={J2_X} y={J_Y - 1.5} nets={J2_PINS} />
-    <PinLabels x1={J3_X} y={J_Y - 1.5} nets={J3_PINS} />
     <Text text="J2: cable to display J2" x={J2_X + (J2_PINS.length - 1) * 1.27} y={J_Y + 2.7} />
-    <Text text="J3: cable to display J3" x={J3_X + (J3_PINS.length - 1) * 1.27} y={J_Y + 2.7} />
     <Text text="JLCJLCJLCJLC" x={80} y={30} layer="bottom" />
     {/* Where the GPS module lies, as a note: it isn't in the Gerbers. */}
     <pcbnoterect {...at(GPS_X1 - GPS_W / 2, GPS_YC)} width={GPS_W} height={GPS_H} strokeWidth={0.12} isStrokeDashed />

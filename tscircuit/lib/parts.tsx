@@ -11,6 +11,7 @@ export const FP = {
   DIP24: "kicad:Package_DIP/DIP-24_W7.62mm_Socket_LongPads",
   R_AXIAL: "kicad:Resistor_THT/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
   CP_5MM: "kicad:Capacitor_THT/CP_Radial_D5.0mm_P2.00mm",
+  CP_6MM: "kicad:Capacitor_THT/CP_Radial_D6.3mm_P2.50mm",
   CP_8MM: "kicad:Capacitor_THT/CP_Radial_D8.0mm_P3.50mm",
   C_DISC: "kicad:Capacitor_THT/C_Disc_D5.0mm_W2.5mm_P5.00mm",
   SOCKET_1X04: "kicad:Connector_PinSocket_2.54mm/PinSocket_1x04_P2.54mm_Vertical",

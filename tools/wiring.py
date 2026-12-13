@@ -214,6 +214,7 @@ def display(sh, ref, x0, w, top, bot, names, places, title, sub):
 
 R18K = ['#7a4a1d', '#8a8f96', '#f07c1e']     # brown grey orange
 R10K = ['#7a4a1d', '#1f1f1f', '#f07c1e']     # brown black orange
+R330 = ['#f07c1e', '#f07c1e', '#7a4a1d']     # orange orange brown
 
 
 def resistor(sh, ref, x, ytop, ybot, label, value, bands=R18K):
@@ -564,15 +565,32 @@ def build(cfg):
     sh.wire('GND', (rx['R3'], r_top), (rx['R3'], gt[1]), gt)
     sh.wire('GND', (rx['R4'], r_top), (rx['R4'], gt[1]))
 
-    # 5 V outputs onto the bus.
+    # 5 V outputs down to their series resistors (R6-R8) below the bus, which soften the
+    # edges sent down the cable, then up onto the bus. Each resistor sits right of every
+    # chip pin its bus line feeds.
+    r_top = bus['U2_DIN'] + 30
+    r_bot = r_top + 60
+    sres = {'LOAD': ('R6', 760, r_bot + 56), 'DIN': ('R7', 690, r_bot + 70), 'CLK': ('R8', 875, r_bot + 42)}
+    assert sres['DIN'][1] > u1_din and sres['LOAD'][1] > u1_load and sres['CLK'][1] > u1_clk
+    for net, (ref, x, row) in sres.items():
+        resistor(sh, ref, x, r_top, r_bot, ref, '330 Ω', R330)
+        sh.wire(net, (x, r_top), (x, bus[net]))
+        sh.wire(f'{net}_U6', (x, r_bot), (x, row))
     a = pin('U1', 1)
-    sh.wire('DIN', u(6), (l6['OUT_DIN'], u(6)[1]), (l6['OUT_DIN'], bus['DIN']), (u1_din, bus['DIN']), (u1_din, a[1]), a)
-    sh.wire('LOAD', u(3), (l6['OUT_LOAD'], u(3)[1]), (l6['OUT_LOAD'], bus['LOAD']),
-            (u2l['LOAD'], bus['LOAD']), (u2l['LOAD'], pin('U2', 12)[1]), pin('U2', 12))
+    sh.wire('DIN_U6', u(6), (l6['OUT_DIN'], u(6)[1]), (l6['OUT_DIN'], sres['DIN'][2]), (sres['DIN'][1], sres['DIN'][2]))
+    sh.wire('DIN', (sres['DIN'][1], bus['DIN']), (u1_din, bus['DIN']), (u1_din, a[1]), a)
+    sh.wire('LOAD_U6', u(3), (l6['OUT_LOAD'], u(3)[1]), (l6['OUT_LOAD'], sres['LOAD'][2]), (sres['LOAD'][1], sres['LOAD'][2]))
+    sh.wire('LOAD', (sres['LOAD'][1], bus['LOAD']), (u2l['LOAD'], bus['LOAD']), (u2l['LOAD'], pin('U2', 12)[1]), pin('U2', 12))
     sh.wire('LOAD', (u1_load, bus['LOAD']), (u1_load, pin('U1', 12)[1]), pin('U1', 12))
-    sh.wire('CLK', u(8), (xr + 10, u(8)[1]), (xr + 10, under['CLK']), (l6['UP_CLK'], under['CLK']),
-            (l6['UP_CLK'], bus['CLK']), (u2_clk, bus['CLK']), (u2_clk, pin('U2', 13)[1]), pin('U2', 13))
+    sh.wire('CLK_U6', u(8), (xr + 10, u(8)[1]), (xr + 10, under['CLK']), (l6['UP_CLK'], under['CLK']),
+            (l6['UP_CLK'], sres['CLK'][2]), (sres['CLK'][1], sres['CLK'][2]))
+    sh.wire('CLK', (sres['CLK'][1], bus['CLK']), (u2_clk, bus['CLK']), (u2_clk, pin('U2', 13)[1]), pin('U2', 13))
     sh.wire('CLK', (u1_clk, bus['CLK']), (u1_clk, pin('U1', 13)[1]), pin('U1', 13))
+    # C7, the display board's bulk capacitor, hangs from the 5 V bus beside them.
+    c7x = 560
+    sh.wire('+5V', (c7x, bus['+5V']), (c7x, r_top))
+    elcap(sh, 'C7', c7x, r_top, r_bot, 'C7', '220 µF')
+    sh.wire('GND', (c7x, r_bot), (c7x - 20, r_bot), (c7x - 20, bus['GND']))
     # DOUT of U1 to DIN of U2.
     a, b = pin('U1', 24), pin('U2', 1)
     sh.wire('U2_DIN', a, (u1_dout, a[1]), (u1_dout, bus['U2_DIN']), (u2l['U2_DIN'], bus['U2_DIN']),
@@ -854,7 +872,7 @@ def render(sh, info):
 def legend_and_text(sh):
     o = []
     o.append(text(40, 52, 'Epoch Clock · wiring diagram', 28, C['ink'], 'start', '700', 'sans'))
-    o.append(text(40, 76, 'Every pin connection, including R1–R5, C1–C6, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
+    o.append(text(40, 76, 'Every pin connection, including R1–R8, C1–C7, D1–D2, the brightness pot, the optional GPS module and the 74AHCT125 buffer. '
                   'Generated from tools/netlist.json and checked against it.',
                   13, C['muted'], 'start', None, 'sans'))
     for x0, title, sub in sh.titles:
@@ -914,18 +932,18 @@ def legend_and_text(sh):
          'seen from above, notch up, pin 1 at the dot.',
          'J1 is seen from the top with USB up. Only the',
          'pins drawn with leads are used.'],
-        ['Mount R1, C1, C2 at U1; R2, C3, C4 at U2; and',
-         'C5 at U6. C1 and C3 are polarised: + to 5 V,',
+        ['U1, U2, R1, R2, C1–C4 and C7 sit on the display',
+         'board. C1, C3, C6 and C7 are polarised: + to 5 V,',
          'striped side to GND. Connect both GND pins',
          '(4 and 9) on each MAX7219. R3–R5 hold D5 and',
          'D7 low and D6 high while the NodeMCU boots,',
          'so the MAX7219s see no stray clock or latch.'],
         ['U6 lifts the 3.3 V signals to 5 V: a MAX7219',
-         'needs 3.5 V for a logic high. U6 channel 4 is',
-         'unused: 4OE and 4A go to 5 V, 4Y stays open.',
-         'U2 pins 3, 5–8, 10 and 24 stay unconnected.',
-         'U7, the GPS module, is optional. It runs on',
-         '3.3 V, so its TX and RX need no level shifting.'],
+         'needs 3.5 V for a logic high. R6–R8 soften its',
+         'edges for the cable. U6 channel 4 is unused:',
+         '4OE and 4A go to 5 V, 4Y stays open. U2 pins',
+         '3, 5–8, 10 and 24 stay unconnected. U7, the',
+         'GPS module, is optional and runs on 3.3 V.'],
         ['Power: USB into the NodeMCU, or 5 V on J4',
          '(5 V only, 1 A or more). D1 and D2 let both be',
          'connected at once; C6 smooths the rail, which',
@@ -950,7 +968,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips, and C6 (470 microfarad) smooths the 5 volt rail. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts, and 330 ohm series resistors (R6, R7, R8) that soften their edges for the cable to the display board. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips, C6 (470 microfarad) smooths the 5 volt rail, and C7 (220 microfarad) steadies it on the display board. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

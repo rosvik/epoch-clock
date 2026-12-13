@@ -24,11 +24,11 @@ const KICAD_TEXT = "& footprint[src^='kicad:'] silkscreentext"
  * origin is turned back by its rotation. The text keeps the part's rotation. The
  * default selector suits KiCad library footprints, whose only silkscreen text is the
  * reference. (It has no effect on the footprints of footprints.tsx, which place their
- * own reference.)
+ * own reference.) Set `bottom` for a part on the back.
  */
 export const refAt = (
   at: At,
-  part: { x: number; y: number; rot?: number },
+  part: { x: number; y: number; rot?: number; bottom?: boolean },
   x: number,
   y: number,
   size = 1,
@@ -37,9 +37,11 @@ export const refAt = (
   const dx = b.pcbX - a.pcbX, dy = b.pcbY - a.pcbY
   const r = (-(part.rot ?? 0) * Math.PI) / 180
   const round = (v: number) => Math.round(v * 1000) / 1000
+  // A part on the back is mirrored left to right in its own frame, then turned.
+  const mirror = part.bottom ? -1 : 1
   return {
     [KICAD_TEXT]: {
-      pcbX: round(dx * Math.cos(r) - dy * Math.sin(r)),
+      pcbX: round(mirror * (dx * Math.cos(r) - dy * Math.sin(r))),
       pcbY: round(dx * Math.sin(r) + dy * Math.cos(r)),
       fontSize: size,
     },
