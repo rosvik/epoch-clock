@@ -1,0 +1,63 @@
+# Epoch Clock · boards in tscircuit
+
+Both circuit boards of [`pcb/`](../pcb/), re-created in [tscircuit](https://tscircuit.com) as React/TypeScript. The parts, footprints, positions, nets, mounting holes, board outlines and silkscreen are the KiCad boards'. The tracks aren't: tscircuit's autorouter lays its own.
+
+The KiCad boards in `pcb/` remain the ones to order. These haven't been through JLCPCB's review or been made.
+
+| File | Purpose |
+|---|---|
+| `main.circuit.tsx` | Main board, 99.9 × 79.9 mm: NodeMCU, 74AHCT125, both MAX7219s, the cable headers J2 and J3, the power input, and the headers for the pot and GPS module |
+| `display.circuit.tsx` | Display board, 141.4 × 32 mm: the three displays on the front, the cable headers on the back |
+| `lib/parts.tsx` | The chips and displays with their pin names, and the KiCad library footprints both boards use |
+| `lib/footprints.tsx` | Footprints written out in TSX: the NodeMCU and the 5261AS (as `tools/footprints.py` draws them), the 5641AS and the DO-41 diode |
+| `lib/connectors.ts` | Pin maps of the cable headers and the NodeMCU, from `tools/connectors.py` |
+| `lib/layout.ts`, `lib/silkscreen.tsx` | Turn the KiCad scripts' coordinates into tscircuit's; silkscreen text and pin labels |
+| `check.sh` | Builds both boards and runs the checks below |
+| `compare_kicad.py` | Compares a built board with its KiCad board, pad by pad |
+| `kicad_drc.py` | Summarises KiCad's design rules check of a board tscircuit exported |
+
+## Using it
+
+```sh
+pnpm install
+pnpm dev                      # live preview of the main board at http://localhost:3020
+pnpm dev:display              # the same for the display board
+pnpm check                    # build both boards and check them; needs KiCad 10
+pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
+```
+
+`pnpm-workspace.yaml` turns off pnpm's `blockExoticSubdeps`: tscircuit's preview UI, `@tscircuit/runframe`, installs `@tscircuit/pcb-stackup-viewer` from a GitHub commit instead of npm.
+
+`tsci build` writes each board's Circuit JSON to `dist/<board>/circuit.json`. Footprints named `kicad:…` are KiCad's standard ones, which tscircuit fetches online on the first build and then caches in `.tscircuit/`.
+
+## How it maps to the KiCad boards
+
+- **Positions** are written as `tools/main_board.py` and `tools/display_board.py` write them: millimetres from the board's top-left corner, y down, mostly in steps of 0.635 mm (`g(n)`). `placer()` in `lib/layout.ts` turns them into tscircuit's coordinates, which run from the board's centre with y up. A part's position is its pad 1, as in KiCad, and rotations carry over. The one exception is the back side: tscircuit doesn't mirror a part there the way KiCad does, so the display board's headers turn 270° where KiCad's turn 90°.
+- **Footprints** are KiCad's own wherever KiCad's library has them (`kicad:Package_DIP/…` and so on), so their pads are identical. Four are written out in `lib/footprints.tsx`:
+  - The NodeMCU and the 5261AS aren't in KiCad's library. tscircuit can import the project's `.kicad_mod` files, but it turns their pin names into reference designators and leaves the NodeMCU's fab outline unrotated.
+  - The DO-41 diodes: with KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode.
+  - The 5641AS uses KiCad's CC56-12 pads with a courtyard 0.1 mm outside the body, as the 5261AS has. KiCad's courtyards for U3 and U4 touch exactly, which KiCad allows and tscircuit counts as an overlap. It then refuses to route the board.
+- **Nets** are those of `tools/netlist.json`, each pin wired through the part's `connections`. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`.
+- **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets; vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm to pads and 0.5 mm to the board edge.
+- **The main board** has ground pours on both layers and a keepout with no copper under the ESP-12E's antenna, as in KiCad. The GPS module's outline is a PCB note, not in the Gerbers, where KiCad has it on the fab layer.
+
+## What `check.sh` checks
+
+1. **tscircuit's build**, which fails on any error it records. Every connection has to be routed, and placement has to be clean, with no overlapping parts.
+2. **Against the KiCad boards** (`compare_kicad.py`). For every pad of the KiCad board, it looks for the tscircuit pad of the same part within 0.01 mm. It then checks that pad's drill, copper size and net, followed by the mounting holes and the board size. Results: all 153 pads on 43 nets of the main board and all 60 pads on 26 nets of the display board match.
+3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`). The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. Results: 0 errors and 0 unconnected items on both boards.
+   - The one error it ignores is expected: tscircuit exports the antenna keepout as keeping out footprints too, so the NodeMCU sits in it.
+   - Its warnings only say the exported footprints aren't linked to KiCad's libraries.
+
+`tsci check shorts` also finds no shorts between nets on either board.
+
+## Differences from the KiCad boards
+
+- **The tracks.** tscircuit's autorouter lays them, so they take different paths from the KiCad router's, with a different number of vias: 81 against 76 on the main board, and 33 against 19 on the display board. The routes are cached in `.tscircuit/`, so a rebuild reuses them until a part or net changes.
+- **Ground.** On the main board, KiCad adds ground stitching vias every 12 mm and gives every ground pad a track as well as the pour. tscircuit routes every ground pad with a track too, but adds no stitching vias.
+- **The schematics** are tscircuit's automatic layout. They show the same nets but aren't laid out by hand like `pcb/*/epoch-clock-*.kicad_sch`. The pot (RV1) and the GPS module (U7) appear only as the headers they plug into, J5 and J6.
+- **Silkscreen** text is in tscircuit's font, so text lengths differ slightly. The reference designators of U1, U2, U6, C5, C6, J4–J6 and the displays sit where the KiCad scripts put them; the others sit where their footprints put them.
+
+## Changing the circuit
+
+`tools/netlist.json` and the KiCad scripts remain the source of the boards in `pcb/`; nothing here is generated from them. After a change there, change the `.tsx` files to match, then run `./check.sh`. `compare_kicad.py` lists every pad whose position or net no longer matches the KiCad board.

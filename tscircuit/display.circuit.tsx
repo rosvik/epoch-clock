@@ -1,0 +1,97 @@
+/**
+ * Display board, 141.4 x 32 mm: a re-creation of pcb/display in tscircuit.
+ *
+ * The 5261AS (U5) and two 5641AS (U3, U4) in one row on the front, and the two 1-row pin
+ * headers for the Dupont cables on the back, below the displays, so their solder joints
+ * aren't hidden under a display. Display centres are 38.1 and 50.8 mm apart, so all ten
+ * digits sit 12.7 mm apart.
+ *
+ * Placement follows tools/display_board.py; the circuit is tools/netlist.json.
+ * tscircuit's autorouter lays the tracks, so they differ from the KiCad board's.
+ */
+import { Fragment } from "react"
+import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
+import { g, hideRef, placer } from "./lib/layout"
+import { Display5261, Display5641, FP } from "./lib/parts"
+import { silkscreen } from "./lib/silkscreen"
+
+const W = 141.4
+const H = 32
+const at = placer(W, H)
+const { Text, PinLabels } = silkscreen(at)
+
+const ROW = g(30) // bottom pin row of every display
+const C5 = g(31) // centre of U5 (5261AS)
+const C3 = C5 + 38.1, C4 = C5 + 88.9 // centres of U3 and U4 (5641AS)
+// The headers sit on the back. Seen from the front their pin 1 is at the right end.
+const J_Y = g(41)
+const J3_X = g(53) // pin 1; pin 10 stays clear of the corner hole
+const J2_X = (C3 + C4) / 2 + 7.5 * 2.54
+
+const HOLES = [[3.5, 3.5], [W - 3.5, 3.5], [3.5, H - 3.5], [W - 3.5, H - 3.5]]
+
+/** A 5641AS's pins, keyed by its pin labels, on U1's segment lines and four of its digits. */
+const fourDigits = (digits: [number, number, number, number]) => ({
+  a: "net.U1_SEG_A", b: "net.U1_SEG_B", c: "net.U1_SEG_C", d: "net.U1_SEG_D",
+  e: "net.U1_SEG_E", f: "net.U1_SEG_F", g: "net.U1_SEG_G", DPX: "net.U1_SEG_DP",
+  CC1: `net.U1_DIG${digits[0]}`, CC2: `net.U1_DIG${digits[1]}`,
+  CC3: `net.U1_DIG${digits[2]}`, CC4: `net.U1_DIG${digits[3]}`,
+})
+
+export default () => (
+  <board
+    width={W}
+    height={H}
+    title="Epoch Clock display board"
+    defaultTraceWidth="0.3mm"
+    // The KiCad board's tracks and vias, and KiCad's default rules, which it was checked against
+    minTraceWidth="0.3mm"
+    minViaHoleDiameter="0.3mm"
+    minViaPadDiameter="0.6mm"
+    minTraceToPadEdgeClearance="0.2mm"
+    minViaEdgeToPadEdgeClearance="0.2mm"
+    minBoardEdgeClearance="0.5mm"
+    // KiCad's library footprints carry their own name and REF** as fab-layer text; in
+    // KiCad those fields hold the part's value, here they only clutter the previews.
+    pcbSx={{ "& fabricationnotetext": { visibility: "hidden" } }}
+  >
+    {/* ------------------------------------------------ displays, left to right */}
+    <Display5261
+      name="U5"
+      {...at(C5 - 5.08, ROW)}
+      connections={{
+        a: "net.U2_SEG_A", b: "net.U2_SEG_B", c: "net.U2_SEG_C", d: "net.U2_SEG_D",
+        e: "net.U2_SEG_E", f: "net.U2_SEG_F", g: "net.U2_SEG_G", DP: "net.U2_SEG_DP",
+        CC1: "net.U2_DIG1", CC2: "net.U2_DIG0",
+      }}
+    />
+    {/* CC1 is each display's leftmost digit. */}
+    <Display5641 name="U3" {...at(C3 - 6.35, ROW)} pcbRotation={90}
+      connections={fourDigits([7, 6, 5, 4])} />
+    <Display5641 name="U4" {...at(C4 - 6.35, ROW)} pcbRotation={90}
+      connections={fourDigits([3, 2, 1, 0])} />
+
+    {/* ------------------------------------------------ cables from the main board, on the back */}
+    <pinheader name="J3" pinCount={10} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
+      pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
+    <pinheader name="J2" pinCount={16} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
+      pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
+
+    {HOLES.map(([x, y], i) => (
+      <Fragment key={i}>
+        <hole name={`H${i + 1}`} diameter="3.2mm" {...at(x, y)} />
+      </Fragment>
+    ))}
+
+    {/* ------------------------------------------------ silkscreen */}
+    <Text text="EPOCH CLOCK display board v1" x={W / 2 - 2} y={H - 1.6} />
+    {/* Back: every cable pin named, as on the main board, with the cable's name below. */}
+    <PinLabels x1={J3_X} y={J_Y - 1.5} nets={J3_PINS} step={-2.54} layer="bottom" />
+    <PinLabels x1={J2_X} y={J_Y - 1.5} nets={J2_PINS} step={-2.54} layer="bottom" />
+    <Text text="J3: cable from main J3" x={J3_X - 9 * 1.27} y={J_Y + 2.7} layer="bottom" />
+    <Text text="J2: cable from main J2" x={J2_X - 15 * 1.27} y={J_Y + 2.7} layer="bottom" />
+    <Text text="JLCJLCJLCJLC" x={49} y={J_Y} layer="bottom" />
+    <Text text="EPOCH CLOCK display board v1" x={40} y={ROW - 7.6} size={1.2} layer="bottom" />
+    <Text text="displays on the other side" x={40} y={ROW - 5.6} layer="bottom" />
+  </board>
+)

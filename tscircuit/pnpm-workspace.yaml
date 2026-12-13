@@ -1,0 +1,9 @@
+# @tscircuit/runframe, tscircuit's preview UI, installs @tscircuit/pcb-stackup-viewer
+# from a GitHub commit rather than npm, which pnpm otherwise refuses for a
+# transitive dependency.
+blockExoticSubdeps: false
+minimumReleaseAgeExclude:
+  - '@tscircuit/cli@0.1.2506'
+  - '@tscircuit/core@0.0.2529'
+  - '@tscircuit/runframe@0.0.3395'
+  - tscircuit@0.0.3346

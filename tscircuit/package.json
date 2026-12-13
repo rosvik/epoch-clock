@@ -1,0 +1,20 @@
+{
+  "name": "epoch-clock-boards",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Epoch Clock's two circuit boards in tscircuit, re-created from the KiCad boards in ../pcb",
+  "main": "main.circuit.tsx",
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "tsci dev main.circuit.tsx",
+    "dev:display": "tsci dev display.circuit.tsx",
+    "build": "tsci build",
+    "check": "./check.sh",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "tscircuit": "^0.0.3346",
+    "typescript": "^5.0.0"
+  }
+}
