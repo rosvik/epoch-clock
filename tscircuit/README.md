@@ -17,6 +17,8 @@ The KiCad boards in `pcb/` remain the ones to order. These haven't been through 
 | `lib/routes.tsx` | Loads a board's `routes/<board>.json` |
 | `route.sh`, `save_routes.py` | Route a board afresh and save its tracks to `routes/` |
 | `check.sh` | Builds both boards and runs the checks below |
+| `fab.sh` | Runs the checks, then writes the JLCPCB Gerber and drill zips to `fab/` |
+| `kicad/` | The KiCad design rules the boards are checked and plotted with, from `pcb/` |
 | `compare_kicad.py` | Compares a built board with its KiCad board, pad by pad |
 | `kicad_zones.py` | Gives a board exported to KiCad one ground zone per layer, for KiCad to fill |
 | `kicad_drc.py` | Summarises KiCad's design rules check of a board tscircuit exported |
@@ -30,7 +32,7 @@ pnpm dev                      # live preview of the main board at http://localho
 pnpm dev:display              # the same for the display board
 pnpm check                    # build both boards and check them; needs KiCad 10
 pnpm route                    # route both boards afresh (or: pnpm route main)
-pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
+pnpm fab                      # check, then write fab/epoch-clock-{main,display}-jlcpcb.zip
 ```
 
 `pnpm-workspace.yaml` turns off pnpm's `blockExoticSubdeps`: tscircuit's preview UI, `@tscircuit/runframe`, installs `@tscircuit/pcb-stackup-viewer` from a GitHub commit instead of npm.
@@ -58,11 +60,21 @@ The autorouter gives a net's `nominalTraceWidth` only to the short connections i
 
 `tsci build` exports poured copper to KiCad in pieces: the pour, its holes as extra outlines, and the islands inside them. KiCad refills zones from their outlines, and a sliver of island crossing a hole is a DRC error, so `kicad_zones.py` keeps one board-sized ground zone per layer. KiCad then fills it with its own clearances, as it fills the KiCad boards' zones.
 
+## Fab files
+
+`pnpm fab` runs `check.sh` and stops if any check fails. It then plots the board KiCad just checked, `dist/<board>/kicad/<board>.kicad_pcb`, with its ground zones filled by KiCad, using `tools/build_pcb.sh`'s settings for JLCPCB:
+- Gerbers of both copper layers, solder mask, silkscreen and the outline, with Protel file extensions and without X2 attributes.
+- Separate Excellon drill files for plated and unplated holes.
+
+The zips hold the same drills as the KiCad boards' zips: every pad hole and the four 3.2 mm mounting holes. Only the via count differs (see below).
+
+`tsci export -f gerbers` would write Gerbers straight from tscircuit, but those have tscircuit's own pour, which KiCad hasn't checked.
+
 ## What `check.sh` checks
 
 1. **tscircuit's build**, which fails on any error it records. Every connection has to be routed, and placement has to be clean, with no overlapping parts.
 2. **Against the KiCad boards** (`compare_kicad.py`). For every pad of the KiCad board, it looks for the tscircuit pad of the same part within 0.01 mm. It then checks that pad's drill, copper size and net, followed by the mounting holes and the board size. Results: all 153 pads on 43 nets of the main board and all 60 pads on 26 nets of the display board match.
-3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`). The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. A later routing put vias 0.11 mm apart, hence the via-to-via clearance. Results: 0 errors and 0 unconnected items on both boards.
+3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`), with the KiCad boards' design rules from `kicad/`. The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. A later routing put vias 0.11 mm apart, hence the via-to-via clearance. Results: 0 errors and 0 unconnected items on both boards.
    - The one error it ignores is expected: tscircuit exports the antenna keepout as keeping out footprints too, so the NodeMCU sits in it.
    - Its warnings only say the exported footprints aren't linked to KiCad's libraries.
 
