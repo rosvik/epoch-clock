@@ -251,8 +251,9 @@ U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongs
 - **3.3 V.** The module has its own regulator and also takes 5 V, but on the NodeMCU's 3.3 V its TX can never exceed 3.3 V, which is the most the ESP8266's pins should see. So it needs no level shifting. It draws about 50 mA, well within the NodeMCU's 3.3 V regulator.
 - **Serial.** Its TX goes to D2 and its RX to D1, for a software serial port at 9600 baud. The firmware only needs RX to configure the module, for example to ask it whether it knows the current leap-second count.
 - **Without the module,** the clock runs on NTP alone. The software serial port turns on D2's internal pull-up, so the empty line stays idle.
-- **On the main board** it plugs straight into J6, or hangs on four wires from J6; see [GPS module](tscircuit/README.md#gps-module).
+- **On the main board** it plugs straight into J6 and hangs off the board's right edge, or hangs on four wires from J6; see [GPS module](tscircuit/README.md#gps-module).
 - **Antenna.** Click the patch antenna onto the module's small round connector. The ceramic face goes up, toward the sky. Outdoors works best, a windowsill sometimes, deeper indoors rarely.
+- **In the clock's box,** the top, bottom and sides are metal, which GPS signals don't pass through, and the display board fills the front. Tape the patch to the inside of the plastic back panel instead, ceramic face against it, about 2 cm from the metal edges and away from the NodeMCU's end. Facing backwards, it sees only the sky behind the clock, so face the clock's back toward a window. If that isn't enough, an active GPS antenna on a cable, through the back panel, can sit on the windowsill.
 
 ## Bring-up
 

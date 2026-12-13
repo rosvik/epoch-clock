@@ -8,10 +8,10 @@ They began as a pad-for-pad re-creation of the KiCad boards first drawn in `pcb/
 
 | Board | Size | Holds |
 |---|---|---|
-| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, R3–R8, C5, C6, a 7-pin header J2 for the cable, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
+| Main | 60 × 49.5 mm | NodeMCU (on female headers), with R3–R8 under it; U6 74AHCT125, C5, C6, a 7-pin header J2 for the cable, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module, which hangs off the right edge |
 | Display | 141.4 × 44.7 mm | U5 5261AS, U3/U4 5641AS on the front; on the back, U1/U2 MAX7219, R1, R2 and C1–C4 above the displays, and the 7-pin header J2 and C7 below them |
 
-Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier. It extends 14.6 mm above the displays and 11.1 mm below them. With about 24 mm from the displays to the enclosure's ceiling and floor, that leaves about 9 mm above the board and 13 mm below it, clear of the rubber-feet mounts on the floor.
+Both boards are 2-layer, through-hole only, with M3 mounting holes: three on the main board, one of them under the NodeMCU, and four on the display board. The main board is well inside JLCPCB's 100 × 100 mm price limit. Its USB end faces the back panel, and the NodeMCU's antenna end overhangs its bottom edge by about 9 mm. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier. It extends 14.6 mm above the displays and 11.1 mm below them. With about 24 mm from the displays to the enclosure's ceiling and floor, that leaves about 9 mm above the board and 13 mm below it, clear of the rubber-feet mounts on the floor.
 
 <div align=center>
   <img width="600px" src="renders/main-top.jpg">
@@ -130,24 +130,24 @@ The pot mounts on the box, and three wires join it to J5 on the main board: pot 
 
 The GY-GPS6MV2 is optional. Without it, J6 stays empty.
 
-The module plugs straight into J6 by its own male pins: top to bottom VCC, RX, TX, GND, as labelled next to J6. It then lies over the board to the left of J6, about 11 mm up, over bare board. The main board draws its outline as a PCB note, which shows in tscircuit's preview but isn't in the Gerbers. That outline assumes the pins are centred on one of the module's short edges, about 2 mm in from it.
+The module plugs straight into J6 by its own male pins, component side up: top to bottom GND, TX, RX, VCC, as labelled next to J6. It then lies to the right of J6, about 11 mm up, off the board, by the top right corner, so at the end that faces the back panel. The main board draws its outline as a PCB note, which shows in tscircuit's preview but isn't in the Gerbers. That outline assumes the pins are centred on one of the module's short edges, about 2 mm in from it. The order assumes that, seen from above with the pins on the left, the module's pins run GND to VCC downwards. Check that on the module before soldering J6. A module with them the other way round would have to lie over the board, which is now too small for it, so use the cable instead.
 
-- **Sides:** the module measures 26.3 × 35.3 mm. It clears the Dupont plugs on J5 by about 3.4 mm and the bottom-right mounting hole by about 3 mm. The cable header J2 is to its left, clear of it.
-- **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up, with nothing under it but tracks.
-- **Support:** the module hangs from one row of four pins. A stack of double-sided foam tape on the board under its far end steadies it.
-- **On a cable instead:** if it doesn't fit, or the antenna needs a better spot, four female-to-female Dupont wires join J6 to the module, wire N to pin N, like the pot on J5.
-- **Reception:** the MAX7219s and their switching LED current are on the display board, and the cable under the module's edge carries only the supply and three slow logic lines. The NodeMCU's WiFi is the nearest source of noise. If reception is poor, compare it with the module on a cable away from the board. [`gps-test`](../sketches/gps-test/) shows the signal strength, and [GPS](../README.md#gps) covers where to put the antenna.
+- **Sides:** the module measures 26.3 × 35.3 mm and reaches about 31 mm past the board's right edge. The top right mounting hole is under it, with plenty of room for a screw head. Its upper edge is about 1 mm below the board's top edge, and its lower edge about 2 mm above the Dupont plug on J4.
+- **Height:** a standard 8.5 mm female header plus the 2.5 mm plastic strip on the module's pins puts its underside about 11 mm up.
+- **Support:** the module hangs from one row of four pins, with nothing of the board under its far end. Prop that end up from whatever sits below it in the box, for example with a stack of double-sided foam tape.
+- **On a cable instead:** if it doesn't fit, or the antenna needs a better spot, four female-to-female Dupont wires join J6 to the module, wire N to pin N (pin 1, VCC, is the square pad at the bottom), like the pot on J5.
+- **Reception:** the MAX7219s and their switching LED current are on the display board. The NodeMCU's WiFi is the nearest source of noise: the ESP-12E is about 30 mm from the module's corner. If reception is poor, compare it with the module on a cable away from the board. [`gps-test`](../sketches/gps-test/) shows the signal strength, and [GPS](../README.md#gps) covers where to put the antenna.
 
 ## Assembly
 
 **Main board.** Solder the lowest parts first.
-1. Resistors and the ceramic capacitor.
+1. The resistors R3–R8, which lie under the NodeMCU, and the ceramic capacitor. Check each resistor's value before going on: once the NodeMCU is in, they're hidden.
 2. U6's DIP socket, notch to the left to match the silkscreen. Pin 1 is the square pad at the bottom left.
 3. The electrolytic: the + lead goes in the square pad marked +. The diodes: the banded end goes in the pad marked K, at the band drawn on the silkscreen.
 4. The pin headers J2, J4 and J5, and the female header J6, plastic on the top side.
 5. The NodeMCU's female headers: plug them onto the NodeMCU, set it in place and solder, so they line up.
 
-The NodeMCU goes in component side up, with its USB socket at the board's top edge, opposite the display cables.
+The NodeMCU goes in component side up, with its USB socket at the board's top edge, opposite the display cable, and its antenna end overhanging the bottom edge. Fit the screw in the hole between its headers before plugging it in.
 
 **Display board.**
 Everything except the displays goes in from the back and is soldered on the front, above or below where the displays go. Fit those parts first, lowest first:
@@ -199,6 +199,7 @@ pnpm fab                      # check, then write the zips in fab/ and the rende
 
 ## How the boards are written
 
+- **Under the NodeMCU.** Its footprint's courtyard covers only its two header strips, not the board between them, since the NodeMCU sits about 11 mm up on its headers. That leaves room for R3–R8, which stand about 3 mm tall. Its silkscreen outline stops level with the headers' ends, at the board's edge.
 - **Positions** are millimetres from the board's top-left corner, y down, mostly in steps of 0.635 mm (`g(n)`). `placer()` in `lib/layout.ts` turns them into tscircuit's coordinates, which run from the board's centre with y up. A part's position is its pad 1, as in KiCad. On the back, tscircuit mirrors a part left to right in its own frame and then turns it, where KiCad turns it the other way, so the display board's header turns 270° where KiCad's would turn 90°. `refAt(…, { bottom: true })` places a back-side part's reference accordingly. tscircuit 0.0.3346 also draws a turned back-side part's courtyard and fab outline unturned (see the DIP sockets in `dist/display/pcb.png`); neither is in the Gerbers, and the parts and KiCad's checks are unaffected.
 - **Footprints** are KiCad's own wherever KiCad's library has them (`kicad:Package_DIP/…` and so on). Three are written out in `lib/footprints.tsx`, and the diodes use one of tscircuit's:
   - The NodeMCU and the 5261AS aren't in KiCad's library. tscircuit can import `.kicad_mod` files, but it turns their pin names into reference designators and leaves the NodeMCU's fab outline unrotated.
@@ -206,7 +207,7 @@ pnpm fab                      # check, then write the zips in fab/ and the rende
   - The DO-41 diodes use `axial_p10.16mm_id1.1mm_od2.2mm_nosilkscreen`: KiCad's holes, pad size and pitch, but a round cathode pad where KiCad's is square. With KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode. With any footprint other than such a string (TSX, a `.kicad_mod` file or `kicad:`), the diode loses its schematic symbol once another part uses a `kicad:` footprint. `silkscreen().Diode` in `lib/silkscreen.tsx` draws KiCad's outline, cathode band and K on the board instead.
 - **Nets** are read from `tools/netlist.json`: `wiring("U1")` in `lib/netlist.ts` gives U1 its `connections`, and `openPins()` lists the pins that stay unconnected. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`. The NodeMCU's pins are named in the netlist (`D7`, `G`, …) and turn into pads through `NODEMCU_PADS`. The pot (RV1) and GPS module (U7) plug into J5 and J6. Only the cable header J2 is wired from `lib/connectors.ts`, as the netlist has no cables.
 - **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets where they fit (see [The tracks](#the-tracks)); vias are 0.6 mm with a 0.3 mm drill, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
-- **Ground.** The main board has ground pours on both layers, joined by stitching vias on a 12 mm grid wherever there is room (`enableViaStitching`): 37 of them, some under the NodeMCU. Every ground pad also has a track. A keepout leaves no copper under the ESP-12E's antenna. The display board has the same pours and stitching (18 vias); its ground reaches the main board's through the cable's two ground wires.
+- **Ground.** The main board has ground pours on both layers, joined by stitching vias on a 12 mm grid wherever there is room (`enableViaStitching`). On a board this full there is room for only 4, so the pours are mostly joined through the ground pads and the ground tracks' vias. Every ground pad also has a track. The ESP-12E's antenna overhangs the board, so there is no copper under it. The display board has the same pours and stitching (18 vias); its ground reaches the main board's through the cable's two ground wires.
 - **Schematics** are laid out in sections: on the main board the NodeMCU with its buffer and pulls, the 5 V supply, the cable with R6–R8, and the off-board parts; on the display board one section per MAX7219 with its displays, and the cable with every decoupling capacitor in one row.
 
 ## The tracks
@@ -215,7 +216,7 @@ The autorouter's result depends on the order parts and connections are declared 
 
 After moving a part or changing a net, run `pnpm route`. It builds the board with `reroute` set (`tsci build --inject-props '{"reroute":true}'`), which leaves the saved tracks out and lets the autorouter route the whole board. `save_routes.py` then saves the result. Review the new tracks in `dist/<board>/pcb.png` and run `./check.sh` before committing them. Saved tracks that no longer meet their pads fail the build.
 
-The autorouter gives a net's `nominalTraceWidth` only to the short connections it lays in a straight line; the longer ones come out at the default 0.3 mm. `save_routes.py` widens the 5 V and ground tracks to 0.5 mm wherever they still keep 0.2 mm from every other net's copper and 0.5 mm from the board edge. On the main board 107 of their 144 track points are 0.5 mm, and on the display board 68 of 135; the rest run between pins too close together.
+The autorouter gives a net's `nominalTraceWidth` only to the short connections it lays in a straight line; the longer ones come out at the default 0.3 mm. `save_routes.py` widens the 5 V and ground tracks to 0.5 mm wherever they still keep 0.2 mm from every other net's copper and 0.5 mm from the board edge. On the main board 111 of their 161 track points are 0.5 mm, and on the display board 68 of 135; the rest run between pins too close together.
 
 ## Fab files
 
@@ -231,7 +232,6 @@ It also renders both sides of both boards to `renders/`, with KiCad's 3D models 
 
 1. **tscircuit's build**, which fails on any error it records. Every connection has to be routed, and placement has to be clean, with no overlapping parts.
 2. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`), with the design rules in `kicad/`: KiCad's default clearances, well within JLCPCB's limits, a 0.2 mm minimum track, and on the main board a custom rule (`main.kicad_dru`) that lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track. Results: 0 errors and 0 unconnected items on both boards.
-   - The one error it ignores is expected: tscircuit exports the antenna keepout as keeping out footprints too, so the NodeMCU sits in it.
    - Its warnings only say the exported footprints aren't linked to KiCad's libraries.
    - The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. A later routing put vias 0.11 mm apart, hence the via-to-via clearance.
 3. **Both boards together** (`verify_netlist.py`). It joins the two J2s pin for pin as the cable does, then compares every resulting net with `tools/netlist.json`, with J5 standing in for the pot and J6 for the GPS module. This catches a wrong cable pinout or NodeMCU pad, which the per-board checks can't. Result: all 46 nets match.
@@ -240,7 +240,7 @@ Also checked by hand:
 - `tsci check shorts` finds no shorts between nets on either board, and `tsci check schematic-placement` no issues on either schematic.
 - **Hole counts:** the drill files match the parts, for example 62 × 0.8 mm holes on the display board for the DIP sockets, resistors and capacitors.
 - **The MAX7219s' pin order on the back:** seen from the back, where the chips go in, each socket's pins run anticlockwise from pin 1, as on a DIP seen from above. KiCad's check finds every pad where tscircuit routed to it.
-- **Copper keep-out:** nothing is under the ESP-12E antenna on either layer, so the main board's ground copper doesn't detune it.
+- **No copper under the antenna:** the main board ends where the ESP-12E's antenna begins, so its ground copper doesn't detune it. Where the antenna begins is measured from a photo, about ±1 mm.
 
 Not checked: the displays' pinouts with a multimeter (only against the datasheets; see [Checked against the parts](#checked-against-the-parts)), where the GPS module's pins sit on its edge, and their order, against the J6 layout, the NodeMCU's VIN pin ([Power](../README.md#power)), and JLCPCB's own production review, which runs when you upload.
 

@@ -20,6 +20,7 @@ const FIRST_PIN = 10.5 // USB end of the NodeMCU board to the first pin (measure
 const NB_LEN = 58.0, NB_W = 31.0
 const NX0 = -FIRST_PIN, NX1 = -FIRST_PIN + NB_LEN // USB end, antenna end
 const NY0 = -(NB_W - ROW) / 2, NY1 = ROW + (NB_W - ROW) / 2
+const SILK_END = 14 * 2.54 + 1.27 // the outline stops level with the headers' ends
 
 /**
  * NodeMCU LoLin V3 (ESP-12E, CH340) on two 1x15 female headers, rows 27.94 mm apart,
@@ -55,22 +56,25 @@ export const NodeMCUFootprint = (
           anchorAlignment="center_right" fontSize={1} />
       </Fragment>
     ))}
-    {/* Outline on three sides; the USB end sits at the main board's edge. */}
-    <silkscreenpath strokeWidth={0.12} route={[
-      { x: NX0 + 1, y: NY1 + 0.12 }, { x: NX1 + 0.12, y: NY1 + 0.12 },
-      { x: NX1 + 0.12, y: NY0 - 0.12 }, { x: NX0 + 1, y: NY0 - 0.12 },
-    ]} />
+    {/* Outline along both sides, from the USB end to just past the headers: the antenna
+        end overhangs the main board's bottom edge. */}
+    {[NY0 - 0.12, NY1 + 0.12].map((y, i) => (
+      <Fragment key={`o${i}`}>
+        <silkscreenpath strokeWidth={0.12} route={[{ x: NX0 + 1, y }, { x: SILK_END, y }]} />
+      </Fragment>
+    ))}
     {/* Female header strips */}
     <silkscreenpath strokeWidth={0.12} route={box(-1.27, -1.27, 14 * 2.54 + 1.27, 1.27)} />
     <silkscreenpath strokeWidth={0.12} route={box(-1.27, ROW - 1.27, 14 * 2.54 + 1.27, ROW + 1.27)} />
     {/* Micro-USB socket, which overhangs the board end by about 1 mm */}
     <silkscreenpath strokeWidth={0.12} route={box(NX0 + 1, ROW / 2 - 4, NX0 + 5, ROW / 2 + 4)} />
     <silkscreentext text="USB" pcbX={NX0 + 3} pcbY={ROW / 2} pcbRotation={90} fontSize={1} />
-    {/* Antenna end: no copper under it on the main board */}
-    <silkscreentext text="ANTENNA" pcbX={NX1 - 4.5} pcbY={ROW / 2} pcbRotation={90} fontSize={1} />
-    <silkscreentext text="{NAME}" pcbX={18} pcbY={19.5} fontSize={1.2} />
+    <silkscreentext text="{NAME}" pcbX={-3.5} pcbY={ROW / 2 + 6} fontSize={1.2} />
     <fabricationnotepath strokeWidth={0.1} route={box(NX0, NY0, NX1, NY1)} />
-    <courtyardoutline outline={box(NX0 - 1.5, NY0 - 0.5, NX1 + 0.5, NY1 + 0.5).slice(0, 4)} />
+    {/* Courtyards round the header strips only. The NodeMCU's board sits about 11 mm up,
+        on its headers, so low parts fit under it, between the strips. */}
+    <courtyardrect pcbX={7 * 2.54} pcbY={0} width={14 * 2.54 + 3.5} height={3.5} />
+    <courtyardrect pcbX={7 * 2.54} pcbY={ROW} width={14 * 2.54 + 3.5} height={3.5} />
   </footprint>
 )
 

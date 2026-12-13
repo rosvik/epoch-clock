@@ -4,10 +4,8 @@ tscircuit's own checks passed boards with 0.2 mm vias and tracks narrowed to 0.1
 check.sh exports each board to KiCad and runs KiCad's check too, with KiCad's default
 rules (kicad/epoch-clock.kicad_pro).
 
-One error is expected and allowed: the NodeMCU (J1) sits in the antenna keepout. The
-keepout only has to keep copper out from under the ESP-12E's antenna, but tscircuit
-exports it as one that keeps out footprints too. Warnings are listed but don't fail:
-lib_footprint_issues only says the exported footprints aren't linked to KiCad's libraries.
+Warnings are listed but don't fail: lib_footprint_issues only says the exported
+footprints aren't linked to KiCad's libraries.
 
 usage: kicad_drc.py DRC.json
 """
@@ -16,8 +14,7 @@ import sys
 from collections import Counter
 
 d = json.load(open(sys.argv[1]))
-allowed = lambda v: v['type'] == 'items_not_allowed' and [i['description'] for i in v['items']] == ['Footprint J1']
-errors = [v for v in d['violations'] if v['severity'] == 'error' and not allowed(v)]
+errors = [v for v in d['violations'] if v['severity'] == 'error']
 warnings = Counter(v['type'] for v in d['violations'] if v['severity'] != 'error')
 print(f"KiCad DRC: {len(errors)} errors, {len(d['unconnected_items'])} unconnected items"
       + (f", warnings {dict(warnings)}" if warnings else ''))
