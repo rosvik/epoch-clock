@@ -8,7 +8,8 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 |---|---|
 | [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R5, C1–C6, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | [`sketches/`](sketches/) | The clock firmware, a GPS test and a display test, and how to build and flash them |
-| [`pcb/`](pcb/) | Main board and display board for JLCPCB: KiCad projects with schematics, Gerber zips, parts list, ordering and assembly |
+| [`tscircuit/`](tscircuit/) | Main board and display board for JLCPCB, in tscircuit: Gerber zips, renders, parts list, ordering, cables and assembly |
+| [`pcb/`](pcb/) | The KiCad boards the tscircuit boards were re-created from |
 | [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg`, both boards and their schematics from it |
 
 ![](wiring.svg)
@@ -16,13 +17,13 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 ## Still to do
 
 1. Add a input button (on board and wireable) to use as a WiFi reset, or e.g. to switch clock modes. If the button is held down, a WiFi network should be created, that gives access to a web page where the user can select a network and enter its password. Figure out how to store credentials.
-2. Order the boards, and the parts in the [parts list](pcb/README.md#parts) not marked as on hand.
-3. Assemble the boards ([Assembly](pcb/README.md#assembly)) and follow [Bring-up](#bring-up).
+2. Order the boards, and the parts in the [parts list](tscircuit/README.md#parts) not marked as on hand.
+3. Assemble the boards ([Assembly](tscircuit/README.md#assembly)) and follow [Bring-up](#bring-up).
 4. Use the GPS module as a time source in the [firmware](sketches/epoch-clock/). So far it syncs only over NTP.
 
 ## How it works
 
-<img width="500px" src="pcb/main/render-top.jpg">
+<img width="500px" src="tscircuit/renders/main-top.jpg">
 
 - The NodeMCU's D7, D5 and D6 send DIN, CLK and LOAD through U6, a 74AHCT125, which lifts the 3.3 V signals to 5 V. R3–R5 hold those three lines steady while the NodeMCU boots.
 - U1 drives the two 4-digit displays U3 and U4, places 10⁷–10⁰. Its DOUT feeds U2, which drives the 2-digit display U5, places 10⁹–10⁸.
@@ -65,7 +66,7 @@ The board is NodeMCU-style, with an ESP-12E module and a CH340C USB-serial chip,
 | U7 | GY-GPS6MV2 GPS module (u-blox NEO-6M) with its patch antenna | Optional; see [GPS](#gps) |
 | | 5 V USB charger, 1 A or more, and a micro-USB cable, or any 5 V supply on J4 | |
 
-Built on the circuit boards, the clock also needs IC sockets, headers and Dupont cables; the [boards' parts list](pcb/README.md#parts) has all of them.
+Built on the circuit boards, the clock also needs IC sockets, headers and Dupont cables; the [boards' parts list](tscircuit/README.md#parts) has all of them.
 
 ## Wiring
 
@@ -103,7 +104,7 @@ Built on the circuit boards, the clock also needs IC sockets, headers and Dupont
 | U7 TX | NodeMCU D2 |
 | U7 GND | GND |
 
-On the main board, J6 makes these four connections; see [GPS module](pcb/README.md#gps-module).
+On the main board, J6 makes these four connections; see [GPS module](tscircuit/README.md#gps-module).
 
 **Second 5 V input**
 
@@ -139,7 +140,7 @@ U1 DOUT (pin 24) feeds U2 DIN (pin 1) directly. Nothing goes from the 5 V side b
 
 ### Complete connection list
 
-The display pin names follow the XLITX datasheets, and the list was checked against them pin for pin (see [Checked against the parts](pcb/README.md#checked-against-the-parts)). C1 and C3 are polarised. [`tools/netlist.json`](tools/netlist.json) holds the same list for the scripts.
+The display pin names follow the XLITX datasheets, and the list was checked against them pin for pin (see [Checked against the parts](tscircuit/README.md#checked-against-the-parts)). C1 and C3 are polarised. [`tools/netlist.json`](tools/netlist.json) holds the same list for the scripts.
 
 | Net | Connects |
 |---|---|
@@ -242,7 +243,7 @@ U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongs
 - **3.3 V.** The module has its own regulator and also takes 5 V, but on the NodeMCU's 3.3 V its TX can never exceed 3.3 V, which is the most the ESP8266's pins should see. So it needs no level shifting. It draws about 50 mA, well within the NodeMCU's 3.3 V regulator.
 - **Serial.** Its TX goes to D2 and its RX to D1, for a software serial port at 9600 baud. The firmware only needs RX to configure the module, for example to ask it whether it knows the current leap-second count.
 - **Without the module,** the clock runs on NTP alone. The software serial port turns on D2's internal pull-up, so the empty line stays idle.
-- **On the main board** it plugs straight into J6, or hangs on four wires from J6; see [GPS module](pcb/README.md#gps-module).
+- **On the main board** it plugs straight into J6, or hangs on four wires from J6; see [GPS module](tscircuit/README.md#gps-module).
 - **Antenna.** Click the patch antenna onto the module's small round connector. The ceramic face goes up, toward the sky. Outdoors works best, a windowsill sometimes, deeper indoors rarely.
 
 ## Bring-up
@@ -250,7 +251,7 @@ U7 is an optional GY-GPS6MV2 GPS module (u-blox NEO-6M), as a time source alongs
 1. With nothing wired, plug in USB, [flash the firmware](sketches/README.md) and open the serial monitor. Expect `WiFi: connected` and then a `time:` line.
 2. Measure against G with only USB plugged in: VU about 5 V, and VIN well below 5 V (see [Power](#power)).
 3. Unpowered, measure from A0 to G: about 320 kΩ, which is the NodeMCU's divider (see [Brightness](#brightness)).
-4. Wire everything per [`wiring.svg`](wiring.svg), or plug the NodeMCU into the [assembled boards](pcb/README.md#assembly), and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
+4. Wire everything per [`wiring.svg`](wiring.svg), or plug the NodeMCU into the [assembled boards](tscircuit/README.md#assembly), and plug in USB. All ten digits should show dashes at once, even before WiFi connects. The Unix time replaces them within a few seconds of the first sync.
 5. Turn RV1 end to end. The brightness should step from dim to full, and the monitor logs each `brightness:` change.
 6. With RV1 at full brightness, measure the 5 V rail from U1 pin 19 to pin 4. At least 4.5 V keeps U6 within its rating. If it reads lower on USB, try a shorter USB cable or a supply on J4 (see [Power](#power)).
 7. Optional: to check the GPS module, flash [`sketches/gps-test/`](sketches/gps-test/) in place of the clock firmware for a while.

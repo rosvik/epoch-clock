@@ -32,9 +32,9 @@ It redraws `wiring.svg`, writes both schematics and runs KiCad's electrical rule
 - The board scripts take their nets from `netlist.json` and route them automatically. `wiring.py` lays out its wires by hand and only checks them against the netlist, so a change to the circuit needs a matching change there.
 - A new part needs a symbol, footprint and value in `parts.py`, a position in `main_board.py` or `display_board.py`, and a position in the board's layout in `schematic.py`. A net that crosses to the display board needs a cable pin in `connectors.py`.
 - The routing differs slightly from run to run, so a rebuild rewrites the board files, zips and renders even when the netlist hasn't changed. Every run passes the same checks.
-- A rebuild overwrites hand edits to the boards and schematics; see [Editing and rebuilding](../pcb/README.md#editing-and-rebuilding).
+- A rebuild overwrites hand edits to the boards and schematics; the KiCad boards in `pcb/` are no longer edited; the boards to order are in [`tscircuit/`](../tscircuit/).
 
-Before writing `wiring.svg`, `wiring.py` works out the connections again from the drawn wires alone and checks that they equal the netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the netlist's pin names. The board checks are listed under [What was checked](../pcb/README.md#what-was-checked).
+Before writing `wiring.svg`, `wiring.py` works out the connections again from the drawn wires alone and checks that they equal the netlist. It also checks that no wire touches another net or passes through a part, and that the pin labels on U1–U5 match the netlist's pin names. The board checks are listed under [What `check.sh` checks](../tscircuit/README.md#what-checksh-checks).
 
 ## Requirements
 

@@ -9,7 +9,7 @@ Checks whether a GY-GPS6MV2 (u-blox NEO-6M) gives the NodeMCU usable time. The s
 
 ## Wiring
 
-Unplug USB, then wire the module as in the GPS table under [Wiring](../../README.md#wiring), or plug it into [J6](../../pcb/README.md#gps-module) on the main board. The test only listens, so the module's RX wire is optional. Antenna placement is under [GPS](../../README.md#gps).
+Unplug USB, then wire the module as in the GPS table under [Wiring](../../README.md#wiring), or plug it into [J6](../../tscircuit/README.md#gps-module) on the main board. The test only listens, so the module's RX wire is optional. Antenna placement is under [GPS](../../README.md#gps).
 
 ## Build and upload
 
