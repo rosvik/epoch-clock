@@ -8,8 +8,9 @@
  * mounts off the board, and a female header (J6) for an optional GPS module.
  *
  * Placement is that of the KiCad board this was re-created from (pcb/main, now in Git
- * history). Every part takes its connections from tools/netlist.json (lib/netlist.ts),
- * where +5V is called V5 here and 3V3 V3_3.
+ * history), apart from J2 and J3, which spread out when the cables gained ground wires.
+ * Every part takes its connections from tools/netlist.json (lib/netlist.ts), where +5V
+ * is called V5 here and 3V3 V3_3; the cable headers take theirs from lib/connectors.ts.
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
@@ -33,7 +34,7 @@ const U6_X = g(64), U6_Y = g(38) // pin 1 of the 74AHCT125 (bottom row; notch le
 const U1_X = g(57), U1_Y = g(101) // pin 1 of each MAX7219 (bottom row; notch left)
 const U2_X = g(89), U2_Y = g(72)
 const J_Y = g(117) // pin row of J2 and J3
-const J2_X = g(18), J3_X = g(86) // pin 1 of each; the pins run right
+const J2_X = g(13), J3_X = g(97) // pin 1 of each; the pins run right
 const RIGHT = g(153) // column of J4, J5 and J6 at the right edge
 const J4_Y = g(36), J5_Y = g(53), J6_Y = g(83)
 const C6_X = g(96), C6_Y = g(35) // + pad; the body's centre is 1.75 mm to the right
@@ -157,9 +158,9 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       connections={wiring("R2")} />
 
     {/* ------------------------------------------------ cables to the display board */}
-    <pinheader name="J2" pinCount={16} schSectionName="u1" schX={6} schY={-0.5} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
+    <pinheader name="J2" pinCount={J2_PINS.length} schSectionName="u1" schX={6} schY={-0.5} footprint={FP.header(J2_PINS.length)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
       pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
-    <pinheader name="J3" pinCount={10} schSectionName="u2" schX={16} schY={-0.5} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
+    <pinheader name="J3" pinCount={J3_PINS.length} schSectionName="u2" schX={16} schY={-0.5} footprint={FP.header(J3_PINS.length)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
       pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
 
     {/* ------------------------------------------------ power */}
@@ -217,8 +218,8 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     {/* Every cable pin named, with the cable's name below */}
     <PinLabels x1={J2_X} y={J_Y - 1.5} nets={J2_PINS} />
     <PinLabels x1={J3_X} y={J_Y - 1.5} nets={J3_PINS} />
-    <Text text="J2: cable to display J2" x={J2_X + 15 * 1.27} y={J_Y + 2.7} />
-    <Text text="J3: cable to display J3" x={J3_X + 9 * 1.27} y={J_Y + 2.7} />
+    <Text text="J2: cable to display J2" x={J2_X + (J2_PINS.length - 1) * 1.27} y={J_Y + 2.7} />
+    <Text text="J3: cable to display J3" x={J3_X + (J3_PINS.length - 1) * 1.27} y={J_Y + 2.7} />
     <Text text="JLCJLCJLCJLC" x={80} y={30} layer="bottom" />
     {/* Where the GPS module lies, as a note: it isn't in the Gerbers. */}
     <pcbnoterect {...at(GPS_X1 - GPS_W / 2, GPS_YC)} width={GPS_W} height={GPS_H} strokeWidth={0.12} isStrokeDashed />

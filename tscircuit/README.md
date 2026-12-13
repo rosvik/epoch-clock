@@ -8,7 +8,7 @@ They re-create, pad for pad, the KiCad boards first drawn in `pcb/` by scripts i
 
 | Board | Size | Holds |
 |---|---|---|
-| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R5, C1–C6, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
+| Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R5, C1–C6, pin headers J2 (20 pins) and J3 (12 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
 | Display | 141.4 × 32 mm | U5 5261AS, U3/U4 5641AS on the front; pin headers J2 and J3 on the back |
 
 Both boards are 2-layer, through-hole only, with M3 mounting holes. The main board is 0.1 mm under 100 × 80 mm in each direction, so the outline line can't push it past JLCPCB's 100 × 100 mm price limit. The display board has to be wider than 100 mm to fit ten digits in a row, so it costs more than the $2 tier.
@@ -83,8 +83,8 @@ LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both or
 | 1 | 470 µF electrolytic, 10 V or more, low-ESR, 8 mm diameter, 3.5 mm lead spacing | Main C6 | Polarised. Low-ESR series, for example Panasonic FR or Rubycon ZLH |
 | 2 | 1N5817 Schottky diode (DO-41) | Main D1, D2 | 10.16 mm between holes |
 | 1 | Pin header 1×2, 2.54 mm | Main J4 | Second 5 V input; a supply with Dupont leads plugs straight on |
-| 2 | Male pin header 1×16, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from 1×40 breakaway strips: two strips make all four cable headers, J4 and J5. |
-| 2 | Male pin header 1×10, 2.54 mm, straight | Main J3, display J3 | Already on hand |
+| 2 | Male pin header 1×20, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from 1×40 breakaway strips: two strips make all four cable headers, J4 and J5. |
+| 2 | Male pin header 1×12, 2.54 mm, straight | Main J3, display J3 | Already on hand |
 | 1 | Male pin header 1×3, 2.54 mm, straight | Main J5 | Already on hand |
 | 1 | Potentiometer, 100 kΩ linear (B100K), and a knob | On the box, wired to main J5 | Already on hand. See [Brightness pot](#brightness-pot). |
 | 1 | Female header 1×4, 2.54 mm, standard 8.5 mm tall | Main J6 | Optional, for the GPS module |
@@ -96,34 +96,40 @@ LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both or
 
 ## Cables
 
-Both cables come from one 40-wire strip of female-to-female Dupont jumpers. Peel off a strip of 16 wires for J2 and a strip of 10 for J3. Keep each strip joined. The colours repeat every ten wires, so a joined strip is the easiest way to keep the order.
+Both cables come from one 40-wire strip of female-to-female Dupont jumpers. Peel off a strip of 20 wires for J2 and a strip of 12 for J3. Keep each strip joined. The colours repeat every ten wires, so a joined strip is the easiest way to keep the order.
 
-Each header is a single row, so a strip plugs straight on: wire N goes on pin N at both ends. Pin 1 is the square pad at the left end, labelled D on both boards; on the display board that is the left end as seen from the back. Put the same colour on pin 1 at both ends, then check two or three wires by their pin labels, which are the same on both boards.
+Each header is a single row, so a strip plugs straight on: wire N goes on pin N at both ends. Pin 1 is the square pad at the left end, labelled GND on both boards; on the display board that is the left end as seen from the back. Put the same colour on pin 1 at both ends, then check two or three wires by their pin labels, which are the same on both boards.
 
-Dupont plugs have no key, so nothing stops a strip going on backwards or one pin off. The cables carry no power or ground, so a wrong plug shows scrambled or missing segments; it doesn't short the supply. Dupont plugs hold by friction only. Once the clock works, a strip of tape or a dab of hot glue along each row keeps them on.
+Dupont plugs have no key, so nothing stops a strip going on backwards or one pin off. The cables carry no power, so a wrong plug mostly shows scrambled or missing segments. The ground wires are the exception: one that lands on a segment pin only takes that segment's limited current, but one on a digit pin fights the MAX7219, which pulls an unlit digit's line up to 5 V, by a current its datasheet doesn't give. Check both plugs by their GND labels before powering up. Dupont plugs hold by friction only. Once the clock works, a strip of tape or a dab of hot glue along each row keeps them on.
 
-The cables carry only the MAX7219 segment and digit lines:
+The cables carry the MAX7219 segment and digit lines, with a ground wire before every four or five of them:
 
 | Pin | J2 (U1) | J3 (U2) |
 |---|---|---|
-| 1 | SEG D | SEG D |
-| 2 | DIG0 | DIG0 |
-| 3 | SEG DP | SEG DP |
-| 4 | DIG4 | SEG E |
-| 5 | SEG E | SEG C |
-| 6 | DIG6 | SEG G |
-| 7 | SEG C | SEG B |
-| 8 | DIG2 | SEG F |
-| 9 | SEG G | SEG A |
-| 10 | DIG3 | DIG1 |
-| 11 | SEG B | |
-| 12 | DIG7 | |
-| 13 | SEG F | |
-| 14 | DIG5 | |
-| 15 | SEG A | |
-| 16 | DIG1 | |
+| 1 | GND | GND |
+| 2 | SEG D | SEG D |
+| 3 | DIG0 | DIG0 |
+| 4 | SEG DP | SEG DP |
+| 5 | DIG4 | SEG E |
+| 6 | GND | SEG C |
+| 7 | SEG E | GND |
+| 8 | DIG6 | SEG G |
+| 9 | SEG C | SEG B |
+| 10 | DIG2 | SEG F |
+| 11 | GND | SEG A |
+| 12 | SEG G | DIG1 |
+| 13 | DIG3 | |
+| 14 | SEG B | |
+| 15 | DIG7 | |
+| 16 | GND | |
+| 17 | SEG F | |
+| 18 | DIG5 | |
+| 19 | SEG A | |
+| 20 | DIG1 | |
 
 The order looks random but keeps the main board's tracks short: it alternates between the MAX7219's two pin rows.
+
+The LED current returns through the digit wires, not the ground wires, so these carry no current. They screen the segment and digit wires from each other and from the GPS module, which lies over the main board just above the cables. On the display board they join its ground pours, which screen its tracks the same way.
 
 ## Brightness pot
 
@@ -206,7 +212,7 @@ pnpm fab                      # check, then write the zips in fab/ and the rende
   - The DO-41 diodes use `axial_p10.16mm_id1.1mm_od2.2mm_nosilkscreen`: KiCad's holes, pad size and pitch, but a round cathode pad where KiCad's is square. With KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode. With any footprint other than such a string (TSX, a `.kicad_mod` file or `kicad:`), the diode loses its schematic symbol once another part uses a `kicad:` footprint. `silkscreen().Diode` in `lib/silkscreen.tsx` draws KiCad's outline, cathode band and K on the board instead.
 - **Nets** are read from `tools/netlist.json`: `wiring("U1")` in `lib/netlist.ts` gives U1 its `connections`, and `openPins()` lists the pins that stay unconnected. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`. The NodeMCU's pins are named in the netlist (`D7`, `G`, …) and turn into pads through `NODEMCU_PADS`. The pot (RV1) and GPS module (U7) plug into J5 and J6. Only the cable headers J2 and J3 are wired from `lib/connectors.ts`, as the netlist has no cables.
 - **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets where they fit (see [The tracks](#the-tracks)); vias are 0.6 mm with a 0.3 mm drill, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
-- **Ground.** The main board has ground pours on both layers, joined by stitching vias on a 12 mm grid wherever there is room (`enableViaStitching`): 28 of them, some under the NodeMCU. Every ground pad also has a track. A keepout leaves no copper under the ESP-12E's antenna.
+- **Ground.** The main board has ground pours on both layers, joined by stitching vias on a 12 mm grid wherever there is room (`enableViaStitching`): 27 of them, some under the NodeMCU. Every ground pad also has a track. A keepout leaves no copper under the ESP-12E's antenna. The display board has the same pours and stitching (20 vias), joined to the main board's ground only through the cables' ground wires.
 - **Schematics** are laid out in sections: on the main board the NodeMCU with its buffer and pulls, the 5 V supply with every decoupling capacitor in one row, one section per MAX7219 with its cable, and the off-board parts; on the display board one section per cable.
 
 ## The tracks
@@ -215,7 +221,7 @@ The autorouter's result depends on the order parts and connections are declared 
 
 After moving a part or changing a net, run `pnpm route`. It builds the board with `reroute` set (`tsci build --inject-props '{"reroute":true}'`), which leaves the saved tracks out and lets the autorouter route the whole board. `save_routes.py` then saves the result. Review the new tracks in `dist/<board>/pcb.png` and run `./check.sh` before committing them. Saved tracks that no longer meet their pads fail the build.
 
-The autorouter gives a net's `nominalTraceWidth` only to the short connections it lays in a straight line; the longer ones come out at the default 0.3 mm. `save_routes.py` widens the 5 V and ground tracks to 0.5 mm wherever they still keep 0.2 mm from every other net's copper and 0.5 mm from the board edge. On the main board 199 of their 341 track points are 0.5 mm; the rest run between pins too close together. The display board has no 5 V or ground tracks.
+The autorouter gives a net's `nominalTraceWidth` only to the short connections it lays in a straight line; the longer ones come out at the default 0.3 mm. `save_routes.py` widens the 5 V and ground tracks to 0.5 mm wherever they still keep 0.2 mm from every other net's copper and 0.5 mm from the board edge. On the main board 187 of their 243 track points are 0.5 mm, and on the display board, whose only such tracks join the cables' ground pins, 20 of 32; the rest run between pins too close together.
 
 ## Fab files
 
