@@ -3,8 +3,8 @@ import { NODEMCU_PIN_LABELS } from "./connectors"
 import { CC56Footprint, Display5261Footprint, NodeMCUFootprint } from "./footprints"
 
 /**
- * Footprints, the same ones tools/parts.py gives KiCad. The kicad: footprints come from
- * KiCad's standard libraries; the rest are in footprints.tsx.
+ * Footprints. The kicad: footprints come from KiCad's standard libraries; the NodeMCU,
+ * 5261AS and 5641AS are in footprints.tsx.
  */
 export const FP = {
   DIP14: "kicad:Package_DIP/DIP-14_W7.62mm_Socket_LongPads",

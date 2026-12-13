@@ -1,11 +1,11 @@
 """Link a board tscircuit exported to KiCad to KiCad's own 3D models, for renders.
 
 tscircuit links KiCad library footprints to models in its online cache; this points them
-at the copies installed with KiCad, under ${KICAD10_3DMODEL_DIR}, as the KiCad boards
-link them (the DIP sockets use KiCad's Socket model, as those boards do). It also gives
+at the copies installed with KiCad, under ${KICAD10_3DMODEL_DIR} (the DIP sockets use
+KiCad's Socket model). It also gives
 the 5641AS KiCad's CC56-12 model and the diodes, which use tscircuit's axial footprint
 (centred, anode at -5.08 mm), KiCad's DO-41 model turned round. The NodeMCU and the
-5261AS have no KiCad model, as on the KiCad boards.
+5261AS have no KiCad model.
 
 usage: kicad_models.py in.kicad_pcb out.kicad_pcb
 """

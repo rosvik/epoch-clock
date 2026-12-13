@@ -1,13 +1,13 @@
 /**
- * Display board, 141.4 x 32 mm: a re-creation of pcb/display in tscircuit.
+ * Display board, 141.4 x 32 mm.
  *
  * The 5261AS (U5) and two 5641AS (U3, U4) in one row on the front, and the two 1-row pin
  * headers for the Dupont cables on the back, below the displays, so their solder joints
  * aren't hidden under a display. Display centres are 38.1 and 50.8 mm apart, so all ten
  * digits sit 12.7 mm apart.
  *
- * Placement follows tools/display_board.py. Every part takes its connections from
- * tools/netlist.json (lib/netlist.ts).
+ * Placement is that of the KiCad board this was re-created from (pcb/display, now in
+ * Git history). Every part takes its connections from tools/netlist.json (lib/netlist.ts).
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
@@ -39,7 +39,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     height={H}
     title="Epoch Clock display board"
     defaultTraceWidth="0.3mm"
-    // The KiCad board's tracks and vias, and KiCad's default rules, which it was checked against
+    // 0.3 mm tracks and 0.6 mm vias with a 0.3 mm drill, and KiCad's default clearances
     minTraceWidth="0.3mm"
     minViaHoleDiameter="0.3mm"
     minViaPadDiameter="0.6mm"

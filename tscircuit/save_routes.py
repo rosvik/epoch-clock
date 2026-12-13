@@ -6,8 +6,8 @@ in the format of <autoroutingphase pcbTracePaths>, which each board loads.
 On the way it:
 - drops points that lie on a straight run between their neighbours, which the
   autorouter leaves in by the hundred;
-- widens the 5 V and ground tracks to 0.5 mm, as the KiCad boards have them, wherever
-  that keeps 0.2 mm from copper of every other net. tscircuit's autorouter gives a net's
+- widens the 5 V and ground tracks to 0.5 mm wherever that keeps 0.2 mm from copper of
+  every other net. tscircuit's autorouter gives a net's
   `nominalTraceWidth` only to the short connections it lays straight; the longer ones
   come out at the board's default 0.3 mm. A point is widened only if every segment that
   touches it fits at 0.5 mm, so a segment is wide only where it fits, whichever end its

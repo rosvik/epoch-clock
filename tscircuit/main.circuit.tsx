@@ -1,5 +1,5 @@
 /**
- * Main board, 99.9 x 79.9 mm: a re-creation of pcb/main in tscircuit.
+ * Main board, 99.9 x 79.9 mm.
  *
  * NodeMCU on female headers, a 74AHCT125 with pull resistors on its inputs, both MAX7219s
  * with their resistors and capacitors, two 1-row pin headers (J2, J3) for Dupont cables to
@@ -7,8 +7,9 @@
  * diodes D1 and D2 with a bulk capacitor (C6), a header (J5) for the brightness pot, which
  * mounts off the board, and a female header (J6) for an optional GPS module.
  *
- * Placement follows tools/main_board.py. Every part takes its connections from
- * tools/netlist.json (lib/netlist.ts), where +5V is called V5 here and 3V3 V3_3.
+ * Placement is that of the KiCad board this was re-created from (pcb/main, now in Git
+ * history). Every part takes its connections from tools/netlist.json (lib/netlist.ts),
+ * where +5V is called V5 here and 3V3 V3_3.
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
@@ -60,7 +61,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     height={H}
     title="Epoch Clock main board"
     defaultTraceWidth="0.3mm"
-    // The KiCad board's tracks and vias, and KiCad's default rules, which it was checked against
+    // 0.3 mm tracks and 0.6 mm vias with a 0.3 mm drill, and KiCad's default clearances
     minTraceWidth="0.3mm"
     minViaHoleDiameter="0.3mm"
     minViaPadDiameter="0.6mm"

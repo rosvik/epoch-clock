@@ -2,7 +2,7 @@
 # Check both boards (check.sh), then plot the KiCad board it checked, with its zones
 # filled by KiCad, into the Gerber and drill files JLCPCB takes:
 # fab/epoch-clock-<board>-jlcpcb.zip, and render both sides of each board with KiCad's 3D
-# models (kicad_models.py) to renders/. The settings are tools/build_pcb.sh's.
+# models (kicad_models.py) to renders/.
 # Run from this directory. Needs KiCad 10 in /Applications.
 cd "$(dirname "$0")"
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli

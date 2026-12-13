@@ -1,7 +1,6 @@
 /**
- * Positions are written the way tools/main_board.py and tools/display_board.py write
- * them: millimetres from the board's top-left corner, y pointing down, mostly in steps
- * of the KiCad router's 0.635 mm grid. tscircuit measures from the board's centre with
+ * Positions are written as KiCad writes them: millimetres from the board's top-left
+ * corner, y pointing down, mostly in steps of a 0.635 mm grid. tscircuit measures from the board's centre with
  * y pointing up; `placer` converts.
  *
  * A footprint's position is its pad 1, as in KiCad, and rotations carry over unchanged:

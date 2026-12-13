@@ -2,7 +2,7 @@
   "name": "epoch-clock-boards",
   "version": "1.0.0",
   "private": true,
-  "description": "The Epoch Clock's two circuit boards in tscircuit, re-created from the KiCad boards in ../pcb",
+  "description": "The Epoch Clock's two circuit boards in tscircuit",
   "main": "main.circuit.tsx",
   "packageManager": "pnpm@12.3.4",
   "scripts": {

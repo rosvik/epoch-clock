@@ -4,6 +4,8 @@ Two boards for the clock: a main board with the electronics and a display board 
 
 Both boards are written in [tscircuit](https://tscircuit.com), as React/TypeScript, and take their connections from the clock's netlist, [`tools/netlist.json`](../tools/netlist.json). KiCad checks them and writes the fab files.
 
+They re-create, pad for pad, the KiCad boards first drawn in `pcb/` by scripts in `tools/`. Those were removed once these boards passed the same checks, and are in Git history.
+
 | Board | Size | Holds |
 |---|---|---|
 | Main | 99.9 × 79.9 mm | NodeMCU (on female headers), U6 74AHCT125, U1/U2 MAX7219, R1–R5, C1–C6, pin headers J2 (16 pins) and J3 (10 pins) for the cables, a second 5 V input J4 with diodes D1 and D2, header J5 for the brightness pot, female header J6 for an optional GPS module |
@@ -179,7 +181,6 @@ Then follow [Bring-up](../README.md#bring-up).
 | `kicad_drc.py` | Summarises KiCad's design rules check of an exported board |
 | `kicad_models.py` | Links an exported board to KiCad's 3D models, for the renders |
 | `verify_netlist.py` | Joins both boards through the cables and compares them with `tools/netlist.json` |
-| `compare_kicad.py` | Compares a built board with its KiCad board in `pcb/`, pad by pad |
 
 ## Using it
 
@@ -229,12 +230,11 @@ It also renders both sides of both boards to `renders/`, with KiCad's 3D models 
 ## What `check.sh` checks
 
 1. **tscircuit's build**, which fails on any error it records. Every connection has to be routed, and placement has to be clean, with no overlapping parts.
-2. **Against the KiCad boards in `pcb/`** (`compare_kicad.py`), which these boards re-create. For every pad of the KiCad board, it looks for the tscircuit pad of the same part within 0.01 mm. It then checks that pad's drill, copper size and net, followed by the mounting holes and the board size. Results: all 153 pads on 43 nets of the main board and all 60 pads on 26 nets of the display board match.
-3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`), with the design rules in `kicad/`: KiCad's default clearances, well within JLCPCB's limits, a 0.2 mm minimum track, and on the main board a custom rule (`main.kicad_dru`) that lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track. Results: 0 errors and 0 unconnected items on both boards.
+2. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`), with the design rules in `kicad/`: KiCad's default clearances, well within JLCPCB's limits, a 0.2 mm minimum track, and on the main board a custom rule (`main.kicad_dru`) that lets a GND pad's thermal relief have a single spoke, because every GND pad also has a track. Results: 0 errors and 0 unconnected items on both boards.
    - The one error it ignores is expected: tscircuit exports the antenna keepout as keeping out footprints too, so the NodeMCU sits in it.
    - Its warnings only say the exported footprints aren't linked to KiCad's libraries.
    - The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. A later routing put vias 0.11 mm apart, hence the via-to-via clearance.
-4. **Both boards together** (`verify_netlist.py`). It joins J2 and J3 pin for pin as the cables do, then compares every resulting net with `tools/netlist.json`, with J5 standing in for the pot and J6 for the GPS module. This catches a wrong cable pinout or NodeMCU pad, which the per-board checks can't. Result: all 43 nets match.
+3. **Both boards together** (`verify_netlist.py`). It joins J2 and J3 pin for pin as the cables do, then compares every resulting net with `tools/netlist.json`, with J5 standing in for the pot and J6 for the GPS module. This catches a wrong cable pinout or NodeMCU pad, which the per-board checks can't. Result: all 43 nets match.
 
 Also checked by hand:
 - `tsci check shorts` finds no shorts between nets on either board, and `tsci check schematic-placement` no issues on either schematic.

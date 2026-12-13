@@ -2,7 +2,7 @@
 
 tscircuit's own checks passed boards with 0.2 mm vias and tracks narrowed to 0.15 mm, so
 check.sh exports each board to KiCad and runs KiCad's check too, with KiCad's default
-rules, the ones the KiCad boards pass.
+rules (kicad/epoch-clock.kicad_pro).
 
 One error is expected and allowed: the NodeMCU (J1) sits in the antenna keepout. The
 keepout only has to keep copper out from under the ESP-12E's antenna, but tscircuit

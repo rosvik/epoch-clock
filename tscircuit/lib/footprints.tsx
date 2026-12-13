@@ -1,6 +1,6 @@
 /**
- * The footprints KiCad's library lacks, drawn as tools/footprints.py draws them for KiCad,
- * plus KiCad's DO-41 diode footprint, redrawn so its pads are named by polarity.
+ * The footprints KiCad's library lacks (NodeMCU, 5261AS), and KiCad's CC56-12 for the
+ * 5641AS with a tighter courtyard.
  *
  * Coordinates are the footprint's own, in mm with y pointing up: KiCad's with y negated.
  * Each footprint's origin is its pad 1, as in KiCad. (tscircuit can import .kicad_mod

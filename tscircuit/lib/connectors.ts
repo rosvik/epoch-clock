@@ -1,5 +1,5 @@
 /**
- * Pin maps shared by both boards, copied from tools/connectors.py.
+ * Pin maps shared by both boards.
  *
  * Each cable header is a single row of male pins. A strip of female-to-female
  * Dupont wires joins pin N to pin N, so both boards use the same map. The order

@@ -6,7 +6,7 @@ as a zone of its own. KiCad refills zones from their outlines, so the pieces add
 nothing, and a sliver of an island that crosses a hole's outline is an error
 ("copper zones intersect"). This keeps each layer's board-sized outline, drops the rest,
 and leaves rule areas (the antenna keepout) alone. KiCad then fills the pours with its
-own clearances, as the KiCad boards' ground zones are filled.
+own clearances.
 
 usage: kicad_zones.py board.kicad_pcb   (rewrites the file)
 """

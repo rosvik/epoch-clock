@@ -9,8 +9,7 @@ Status: designed but not yet built. The firmware compiles but hasn't run on hard
 | [`wiring.svg`](wiring.svg) | Every pin connection, including R1–R5, C1–C6, D1–D2, the brightness pot RV1, the GPS module U7 and the 74AHCT125 |
 | [`sketches/`](sketches/) | The clock firmware, a GPS test and a display test, and how to build and flash them |
 | [`tscircuit/`](tscircuit/) | Main board and display board for JLCPCB, in tscircuit: Gerber zips, renders, parts list, ordering, cables and assembly |
-| [`pcb/`](pcb/) | The KiCad boards the tscircuit boards were re-created from |
-| [`tools/`](tools/) | The netlist, and the scripts that generate `wiring.svg`, both boards and their schematics from it |
+| [`tools/`](tools/) | The netlist both boards are built from, and the script that draws `wiring.svg` from it |
 
 ![](wiring.svg)
 
