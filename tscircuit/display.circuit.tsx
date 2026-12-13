@@ -54,22 +54,27 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
   >
     <SavedRoutes paths={routes} reroute={reroute} />
 
+    {/* Schematic sections; each part below names its section and place (schX, schY). */}
+    <schematicsection name="j2" displayName="Cable J2: the eight 5641AS digits (U1 on the main board)" />
+    <schematicsection name="j3" displayName="Cable J3: the two 5261AS digits (U2 on the main board)" />
+
     {/* ------------------------------------------------ displays, left to right */}
     <Display5261
       name="U5"
+      schSectionName="j3" schX={12.7} schY={-0.2}
       {...at(C5 - 5.08, ROW)}
       connections={wiring("U5")}
     />
     {/* CC1 is each display's leftmost digit. */}
-    <Display5641 name="U3" {...at(C3 - 6.35, ROW)} pcbRotation={90}
+    <Display5641 name="U3" schSectionName="j2" schX={3.4} schY={1.5} {...at(C3 - 6.35, ROW)} pcbRotation={90}
       connections={wiring("U3")} />
-    <Display5641 name="U4" {...at(C4 - 6.35, ROW)} pcbRotation={90}
+    <Display5641 name="U4" schSectionName="j2" schX={3.4} schY={-1.5} {...at(C4 - 6.35, ROW)} pcbRotation={90}
       connections={wiring("U4")} />
 
     {/* ------------------------------------------------ cables from the main board, on the back */}
-    <pinheader name="J3" pinCount={10} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
+    <pinheader name="J3" pinCount={10} schSectionName="j3" schX={8.3} schY={0} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
       pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
-    <pinheader name="J2" pinCount={16} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
+    <pinheader name="J2" pinCount={16} schSectionName="j2" schX={-0.75} schY={0} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}
       pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
 
     {HOLES.map(([x, y], i) => (

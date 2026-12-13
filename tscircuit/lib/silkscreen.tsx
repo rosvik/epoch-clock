@@ -6,6 +6,32 @@ type Layer = "top" | "bottom"
 
 /** Silkscreen helpers that take positions in the board's KiCad coordinates (see layout.ts). */
 export const silkscreen = (at: At) => ({
+  /**
+   * A DO-41 diode's outline, as KiCad's Diode_THT footprint draws it: body, leads, cathode
+   * band, a K by the cathode pad, and the reference above (or, for a diode turned round,
+   * below) the body. (x, y) is the cathode pad; dir is +1 when the anode lies to its right.
+   * The diodes use tscircuit's axial footprint, which draws none of this (see parts.tsx).
+   */
+  Diode: (p: { name: string; x: number; y: number; dir: 1 | -1 }) => {
+    const X = (d: number) => p.x + p.dir * d
+    const path = (pts: [number, number][]) => (
+      <silkscreenpath strokeWidth={0.12} route={pts.map(([d, dy]) => {
+        const q = at(X(d), p.y + dy)
+        return { x: q.pcbX, y: q.pcbY }
+      })} />
+    )
+    const side = p.dir === 1 ? -1 : 1 // text above the body for a diode facing right
+    return (
+      <>
+        {path([[2.36, -1.47], [7.8, -1.47], [7.8, 1.47], [2.36, 1.47], [2.36, -1.47]])}
+        {path([[1.34, 0], [2.36, 0]])}
+        {path([[7.8, 0], [8.82, 0]])}
+        {[3.14, 3.26, 3.38].map((d) => <Fragment key={d}>{path([[d, -1.47], [d, 1.47]])}</Fragment>)}
+        <silkscreentext text="K" {...at(p.x, p.y + side * 2.1)} fontSize={1} />
+        <silkscreentext text={p.name} {...at(X(5.08), p.y + side * 2.47)} fontSize={1} />
+      </>
+    )
+  },
   /** Text centred at (x, y). */
   Text: (p: { text: string; x: number; y: number; size?: number; layer?: Layer }) => (
     <silkscreentext text={p.text} {...at(p.x, p.y)} fontSize={p.size ?? 1} layer={p.layer ?? "top"} />

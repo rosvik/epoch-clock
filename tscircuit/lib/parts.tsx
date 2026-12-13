@@ -14,6 +14,12 @@ export const FP = {
   CP_8MM: "kicad:Capacitor_THT/CP_Radial_D8.0mm_P3.50mm",
   C_DISC: "kicad:Capacitor_THT/C_Disc_D5.0mm_W2.5mm_P5.00mm",
   SOCKET_1X04: "kicad:Connector_PinSocket_2.54mm/PinSocket_1x04_P2.54mm_Vertical",
+  // KiCad's DO-41 pads, holes and pitch, but both pads round where KiCad's cathode pad is
+  // square. With KiCad's footprint, or any footprint other than a footprinter string, a
+  // diode loses its schematic symbol once another part uses a kicad: footprint
+  // (tscircuit 0.0.3346). Pin 1 is the anode. silkscreen().Diode draws the outline the
+  // footprinter leaves out (nosilkscreen).
+  DO41: "axial_p10.16mm_id1.1mm_od2.2mm_nosilkscreen",
   header: (n: number) =>
     `kicad:Connector_PinHeader_2.54mm/PinHeader_1x${String(n).padStart(2, "0")}_P2.54mm_Vertical`,
 } as const
@@ -81,6 +87,16 @@ export const NodeMCU = (props: ChipProps) => (
     footprint={NodeMCUFootprint}
     pinLabels={NODEMCU_PIN_LABELS}
     pinAttributes={nodemcuPinAttributes}
+    // Schematic: the pins the clock uses face the rest of the circuit, ground below,
+    // and the unused pins to the left.
+    schPinArrangement={{
+      rightSide: { direction: "top-to-bottom", pins: ["VU", "VIN", "3V_10", "D6", "D7", "D5", "D1", "D2", "A0"] },
+      bottomSide: { direction: "left-to-right", pins: ["G_2", "G_9", "G_17", "G_21", "G_29"] },
+      leftSide: {
+        direction: "top-to-bottom",
+        pins: ["3V_1", "3V_20", "TX", "RX", "D8", "D4", "D3", "D0", "RST", "EN", "SK", "SD", "SC", "S1", "S2", "S3"],
+      },
+    }}
     // The micro-USB socket overhangs the board's top edge by about a millimetre.
     allowOffBoard
     {...props}

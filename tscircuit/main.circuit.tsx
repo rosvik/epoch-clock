@@ -12,7 +12,6 @@
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
-import { DO41 } from "./lib/footprints"
 import { g, hideRef, placer, refAt } from "./lib/layout"
 import { openPins, wiring } from "./lib/netlist"
 import { AHCT125, FP, MAX7219, NodeMCU } from "./lib/parts"
@@ -53,7 +52,7 @@ const ANTENNA = { x1: J1_X + 1.8, y1: J1_Y + 38.7, x2: J1_X + 26.1, y2: J1_Y + 4
 
 const HOLES = [[37.5, 4], [W - 4, 4], [4, H - 4], [W - 4, H - 4]] // top-left is under the USB end
 
-const { Text, PinLabels } = silkscreen(at)
+const { Text, PinLabels, Diode } = silkscreen(at)
 
 export default ({ reroute = false }: { reroute?: boolean }) => (
   <board
@@ -69,6 +68,8 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     minViaEdgeToPadEdgeClearance="0.2mm"
     // 0.2 mm of copper between 0.6 mm vias
     minViaHoleEdgeToViaHoleEdgeClearance="0.5mm"
+    enableViaStitching
+    viaStitchPitch="12mm"
     minBoardEdgeClearance="0.5mm"
     // KiCad's library footprints carry their own name and REF** as fab-layer text; in
     // KiCad those fields hold the part's value, here they only clutter the previews.
@@ -82,9 +83,17 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     <net name="V3_3" isPowerNet />
     <net name="GND" isGroundNet nominalTraceWidth="0.5mm" />
 
+    {/* Schematic sections; each part below names its section and place (schX, schY). */}
+    <schematicsection name="mcu" displayName="NodeMCU, 3.3 V to 5 V buffer, boot-time pulls" />
+    <schematicsection name="u1" displayName="MAX7219 for the eight 5641AS digits" />
+    <schematicsection name="u2" displayName="MAX7219 for the two 5261AS digits" />
+    <schematicsection name="power" displayName="5 V supply and decoupling" />
+    <schematicsection name="offboard" displayName="Off-board: brightness pot and GPS" />
+
     {/* ------------------------------------------------ NodeMCU and level shifter */}
     <NodeMCU
       name="J1"
+      schSectionName="mcu" schX={-11} schY={0} schWidth={1.72}
       {...at(J1_X, J1_Y)}
       pcbRotation={270}
       connections={wiring("J1")}
@@ -92,6 +101,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
     />
     <AHCT125
       name="U6"
+      schSectionName="mcu" schX={-4} schY={0.3}
       {...at(U6_X, U6_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U6_X, y: U6_Y, rot: 90 }, U6_X + 7.62, U6_Y - 3.81, 1.2)}
@@ -99,78 +109,82 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       connections={wiring("U6")}
       noConnect={openPins("U6", 14)}
     />
-    <capacitor name="C5" capacitance="100nF" footprint={FP.C_DISC} {...at(U6_X - g(6), U6_Y - 7.62)}
+    <capacitor name="C5" capacitance="100nF" footprint={FP.C_DISC} schSectionName="power" schX={-4.8} schY={5.5} schRotation={270} {...at(U6_X - g(6), U6_Y - 7.62)}
       pcbRotation={270} connections={wiring("C5")}
       pcbSx={refAt(at, { x: U6_X - g(6), y: U6_Y - 7.62, rot: 270 }, U6_X - g(6) - 2.4, U6_Y - 7.62 + 2.5)} />
     {/* Pull resistors on U6's inputs, standing below it: R3 (CLK) and R4 (DIN) to GND, R5
         (LOAD) to 3.3 V, so the MAX7219s see no clock or latch edges while the ESP8266
         boots. Pad 1 on top. */}
-    <resistor name="R3" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X, U6_Y + g(8))} pcbRotation={270}
+    <resistor name="R3" resistance="10k" footprint={FP.R_AXIAL} schSectionName="mcu" schX={-8} schY={-3} schRotation={270} {...at(U6_X, U6_Y + g(8))} pcbRotation={270}
       connections={wiring("R3")} />
-    <resistor name="R4" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X + 5.08, U6_Y + g(8))} pcbRotation={270}
+    <resistor name="R4" resistance="10k" footprint={FP.R_AXIAL} schSectionName="mcu" schX={-7} schY={-3} schRotation={270} {...at(U6_X + 5.08, U6_Y + g(8))} pcbRotation={270}
       connections={wiring("R4")} />
-    <resistor name="R5" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X + 10.16, U6_Y + g(8))} pcbRotation={270}
+    <resistor name="R5" resistance="10k" footprint={FP.R_AXIAL} schSectionName="mcu" schX={-6} schY={-3} schRotation={90} {...at(U6_X + 10.16, U6_Y + g(8))} pcbRotation={270}
       connections={wiring("R5")} />
 
     {/* ------------------------------------------------ MAX7219s */}
     <MAX7219
       name="U1"
+      schSectionName="u1" schX={3} schY={0}
       {...at(U1_X, U1_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U1_X, y: U1_Y, rot: 90 }, U1_X + 13.97, U1_Y - 3.81, 1.2)}
       connections={wiring("U1")}
     />
-    <capacitor name="C1" capacitance="10uF" polarized footprint={FP.CP_5MM} {...at(U1_X + g(1), U1_ROW)}
+    <capacitor name="C1" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="power" schX={-3.6} schY={5.5} schRotation={270} {...at(U1_X + g(1), U1_ROW)}
       connections={wiring("C1")} />
-    <capacitor name="C2" capacitance="100nF" footprint={FP.C_DISC} {...at(U1_X + 12.7, U1_ROW)} pcbRotation={180}
+    <capacitor name="C2" capacitance="100nF" footprint={FP.C_DISC} schSectionName="power" schX={-2.4} schY={5.5} schRotation={270} {...at(U1_X + 12.7, U1_ROW)} pcbRotation={180}
       connections={wiring("C2")} />
-    <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} {...at(U1_X + 25.4, U1_ROW)} pcbRotation={180}
+    <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u1" schX={0.5} schY={0.8} schRotation={270} {...at(U1_X + 25.4, U1_ROW)} pcbRotation={180}
       connections={wiring("R1")} />
 
     {/* U2 drives only the two-digit 5261AS, so DIG2-DIG7 and its DOUT stay open. */}
     <MAX7219
       name="U2"
+      schSectionName="u2" schX={13} schY={0}
       {...at(U2_X, U2_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U2_X, y: U2_Y, rot: 90 }, U2_X + 13.97, U2_Y - 3.81, 1.2)}
       connections={wiring("U2")}
       noConnect={openPins("U2", 24)}
     />
-    <capacitor name="C3" capacitance="10uF" polarized footprint={FP.CP_5MM} {...at(U2_X + g(1), U2_ROW)}
+    <capacitor name="C3" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="power" schX={-1.2} schY={5.5} schRotation={270} {...at(U2_X + g(1), U2_ROW)}
       connections={wiring("C3")} />
-    <capacitor name="C4" capacitance="100nF" footprint={FP.C_DISC} {...at(U2_X + 12.7, U2_ROW)} pcbRotation={180}
+    <capacitor name="C4" capacitance="100nF" footprint={FP.C_DISC} schSectionName="power" schX={0} schY={5.5} schRotation={270} {...at(U2_X + 12.7, U2_ROW)} pcbRotation={180}
       connections={wiring("C4")} />
-    <resistor name="R2" resistance="18k" footprint={FP.R_AXIAL} {...at(U2_X + 25.4, U2_ROW)} pcbRotation={180}
+    <resistor name="R2" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u2" schX={10.5} schY={0.8} schRotation={270} {...at(U2_X + 25.4, U2_ROW)} pcbRotation={180}
       connections={wiring("R2")} />
 
     {/* ------------------------------------------------ cables to the display board */}
-    <pinheader name="J2" pinCount={16} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
+    <pinheader name="J2" pinCount={16} schSectionName="u1" schX={6} schY={-0.5} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
       pinLabels={J2_PINS.map(label)} connections={headerConnections(J2_PINS)} />
-    <pinheader name="J3" pinCount={10} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
+    <pinheader name="J3" pinCount={10} schSectionName="u2" schX={16} schY={-0.5} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
       pinLabels={J3_PINS.map(label)} connections={headerConnections(J3_PINS)} />
 
     {/* ------------------------------------------------ power */}
     {/* Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail). */}
-    <pinheader name="J4" pinCount={2} footprint={FP.header(2)} {...at(RIGHT, J4_Y)}
-      pcbSx={refAt(at, { x: RIGHT, y: J4_Y }, RIGHT, J4_Y - 2.4)} pinLabels={["V5", "GND"]}
+    <pinheader name="J4" pinCount={2} schSectionName="power" schX={-13} schY={5.5} footprint={FP.header(2)} {...at(RIGHT, J4_Y)}
+      pcbSx={refAt(at, { x: RIGHT, y: J4_Y }, RIGHT, J4_Y - 2.4)} pinLabels={["EXT_5V", "GND"]}
       connections={wiring("J4")} />
-    <diode name="D1" manufacturerPartNumber="1N5817" footprint={DO41} {...at(g(126), g(36))}
-      connections={wiring("D1")} />
-    <diode name="D2" manufacturerPartNumber="1N5817" footprint={DO41} {...at(g(126), g(44))} pcbRotation={180}
-      connections={wiring("D2")} />
+    <diode name="D1" manufacturerPartNumber="1N5817" schSectionName="power" schX={-11} schY={6} footprint={FP.DO41}
+      {...at(g(126) + 5.08, g(36))} pcbRotation={180} connections={wiring("D1")} />
+    <Diode name="D1" x={g(126)} y={g(36)} dir={1} />
+    <diode name="D2" manufacturerPartNumber="1N5817" schSectionName="power" schX={-11} schY={5} footprint={FP.DO41}
+      {...at(g(126) - 5.08, g(44))} connections={wiring("D2")} />
+    <Diode name="D2" x={g(126)} y={g(44)} dir={-1} />
     {/* Bulk capacitor on the 5 V rail, between U6 and the diodes: it supplies the MAX7219s'
         current steps, so the USB cable and the NodeMCU's regulator see a steadier load. */}
-    <capacitor name="C6" capacitance="470uF" polarized footprint={FP.CP_8MM} {...at(C6_X, C6_Y)}
+    <capacitor name="C6" capacitance="470uF" polarized footprint={FP.CP_8MM} schSectionName="power" schX={-6} schY={5.5} schRotation={270} {...at(C6_X, C6_Y)}
       pcbSx={refAt(at, { x: C6_X, y: C6_Y }, C6_X + 1.75, C6_Y + 5.3)}
       connections={wiring("C6")} />
 
     {/* ------------------------------------------------ off-board parts */}
     {/* Brightness pot: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V). */}
-    <pinheader name="J5" pinCount={3} footprint={FP.header(3)} {...at(RIGHT, J5_Y)}
+    <pinheader name="J5" pinCount={3} schSectionName="offboard" schX={3} schY={5.5} footprint={FP.header(3)} {...at(RIGHT, J5_Y)}
       pcbSx={refAt(at, { x: RIGHT, y: J5_Y }, RIGHT, J5_Y - 2.4)} pinLabels={["GND", "POT", "V3_3"]}
       connections={wiring("J5")} />
     {/* GPS module socket. The GY-GPS6MV2's own pins plug in, top to bottom VCC, RX, TX, GND. */}
-    <pinheader name="J6" pinCount={4} gender="female" footprint={FP.SOCKET_1X04} {...at(RIGHT, J6_Y)}
+    <pinheader name="J6" pinCount={4} schSectionName="offboard" schX={5.5} schY={5.5} gender="female" footprint={FP.SOCKET_1X04} {...at(RIGHT, J6_Y)}
       pcbSx={refAt(at, { x: RIGHT, y: J6_Y }, RIGHT, J6_Y - 2.4)}
       pinLabels={["VCC", "RX", "TX", "GND"]}
       connections={wiring("J6")} />

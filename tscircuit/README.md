@@ -9,7 +9,7 @@ The KiCad boards in `pcb/` remain the ones to order. These haven't been through 
 | `main.circuit.tsx` | Main board, 99.9 × 79.9 mm: NodeMCU, 74AHCT125, both MAX7219s, the cable headers J2 and J3, the power input, and the headers for the pot and GPS module |
 | `display.circuit.tsx` | Display board, 141.4 × 32 mm: the three displays on the front, the cable headers on the back |
 | `lib/parts.tsx` | The chips and displays with their pin names, and the KiCad library footprints both boards use |
-| `lib/footprints.tsx` | Footprints written out in TSX: the NodeMCU and the 5261AS (as `tools/footprints.py` draws them), the 5641AS and the DO-41 diode |
+| `lib/footprints.tsx` | Footprints written out in TSX: the NodeMCU and the 5261AS (as `tools/footprints.py` draws them) and the 5641AS |
 | `lib/netlist.ts` | Reads `tools/netlist.json` and gives each part its `connections` and unconnected pins |
 | `lib/connectors.ts` | Pin maps of the cable headers and the NodeMCU, from `tools/connectors.py` |
 | `lib/layout.ts`, `lib/silkscreen.tsx` | Turn the KiCad scripts' coordinates into tscircuit's; silkscreen text and pin labels |
@@ -17,7 +17,8 @@ The KiCad boards in `pcb/` remain the ones to order. These haven't been through 
 | `lib/routes.tsx` | Loads a board's `routes/<board>.json` |
 | `route.sh`, `save_routes.py` | Route a board afresh and save its tracks to `routes/` |
 | `check.sh` | Builds both boards and runs the checks below |
-| `fab.sh` | Runs the checks, then writes the JLCPCB Gerber and drill zips to `fab/` |
+| `fab.sh` | Runs the checks, then writes the JLCPCB Gerber and drill zips to `fab/` and 3D renders to `renders/` |
+| `kicad_models.py` | Links an exported board to KiCad's 3D models, for the renders |
 | `kicad/` | The KiCad design rules the boards are checked and plotted with, from `pcb/` |
 | `compare_kicad.py` | Compares a built board with its KiCad board, pad by pad |
 | `kicad_zones.py` | Gives a board exported to KiCad one ground zone per layer, for KiCad to fill |
@@ -42,9 +43,9 @@ pnpm fab                      # check, then write fab/epoch-clock-{main,display}
 ## How it maps to the KiCad boards
 
 - **Positions** are written as `tools/main_board.py` and `tools/display_board.py` write them: millimetres from the board's top-left corner, y down, mostly in steps of 0.635 mm (`g(n)`). `placer()` in `lib/layout.ts` turns them into tscircuit's coordinates, which run from the board's centre with y up. A part's position is its pad 1, as in KiCad, and rotations carry over. The one exception is the back side: tscircuit doesn't mirror a part there the way KiCad does, so the display board's headers turn 270° where KiCad's turn 90°.
-- **Footprints** are KiCad's own wherever KiCad's library has them (`kicad:Package_DIP/…` and so on), so their pads are identical. Four are written out in `lib/footprints.tsx`:
+- **Footprints** are KiCad's own wherever KiCad's library has them (`kicad:Package_DIP/…` and so on), so their pads are identical. Three are written out in `lib/footprints.tsx`, and the diodes use one of tscircuit's:
   - The NodeMCU and the 5261AS aren't in KiCad's library. tscircuit can import the project's `.kicad_mod` files, but it turns their pin names into reference designators and leaves the NodeMCU's fab outline unrotated.
-  - The DO-41 diodes: with KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode.
+  - The DO-41 diodes use `axial_p10.16mm_id1.1mm_od2.2mm_nosilkscreen`: KiCad's holes, pad size and pitch, but a round cathode pad where KiCad's is square. With KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode. With any footprint other than such a string (TSX, a `.kicad_mod` file or `kicad:`), the diode loses its schematic symbol once another part uses a `kicad:` footprint. `silkscreen().Diode` in `lib/silkscreen.tsx` draws KiCad's outline, cathode band and K on the board instead.
   - The 5641AS uses KiCad's CC56-12 pads with a courtyard 0.1 mm outside the body, as the 5261AS has. KiCad's courtyards for U3 and U4 touch exactly, which KiCad allows and tscircuit counts as an overlap. It then refuses to route the board.
 - **Nets** are read from `tools/netlist.json`: `wiring("U1")` in `lib/netlist.ts` gives U1 its `connections`, and `openPins()` lists the pins that stay unconnected. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`. The NodeMCU's pins are named in the netlist (`D7`, `G`, …) and turn into pads through `NODEMCU_PADS`. The pot (RV1) and GPS module (U7) plug into J5 and J6. Only the cable headers J2 and J3 are wired from `lib/connectors.ts`, as the netlist has no cables.
 - **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets where they fit (below); vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
@@ -68,6 +69,8 @@ The autorouter gives a net's `nominalTraceWidth` only to the short connections i
 
 The zips hold the same drills as the KiCad boards' zips: every pad hole and the four 3.2 mm mounting holes. Only the via count differs (see below).
 
+It also renders both sides of both boards to `renders/`, with KiCad's 3D models linked by `kicad_models.py`. As on the KiCad boards, the NodeMCU and the 5261AS have no model.
+
 `tsci export -f gerbers` would write Gerbers straight from tscircuit, but those have tscircuit's own pour, which KiCad hasn't checked.
 
 ## What `check.sh` checks
@@ -85,8 +88,8 @@ The zips hold the same drills as the KiCad boards' zips: every pad hole and the 
 ## Differences from the KiCad boards
 
 - **The tracks.** tscircuit's autorouter laid them, so they take different paths from the KiCad router's, with a different number of vias: 89 against 76 on the main board, and 30 against 19 on the display board.
-- **Ground.** On the main board, KiCad adds ground stitching vias every 12 mm and gives every ground pad a track as well as the pour. tscircuit routes every ground pad with a track too, but adds no stitching vias.
-- **The schematics** are tscircuit's automatic layout. They show the same nets but aren't laid out by hand like `pcb/*/epoch-clock-*.kicad_sch`. The pot (RV1) and the GPS module (U7) appear only as the headers they plug into, J5 and J6.
+- **Ground stitching.** Both main boards join their two ground pours with vias on a 12 mm grid wherever there is room: 15 on the KiCad board, 28 here (`enableViaStitching`), some of them under the NodeMCU on both. Both give every ground pad a track as well as the pour.
+- **The schematics** are laid out in sections like the KiCad schematics' groups. The main board has the NodeMCU with its buffer and pulls, the 5 V supply with every decoupling capacitor in one row, one section per MAX7219 with its cable, and the off-board parts. The display board has one section per cable. `tsci check schematic-placement` reports no issues on either. The pot (RV1) and the GPS module (U7) appear only as the headers they plug into, J5 and J6.
 - **Silkscreen** text is in tscircuit's font, so text lengths differ slightly. The reference designators of U1, U2, U6, C5, C6, J4–J6 and the displays sit where the KiCad scripts put them; the others sit where their footprints put them.
 
 ## Changing the circuit

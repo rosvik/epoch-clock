@@ -147,30 +147,3 @@ export const CC56Footprint = (
     <courtyardoutline outline={box(-1.98, -31.6, 17.22, 18.9).slice(0, 4)} />
   </footprint>
 )
-
-// ---------------------------------------------------------------- DO-41
-/**
- * KiCad's Diode_THT/D_DO-41_SOD81_P10.16mm_Horizontal. With the kicad: footprint,
- * tscircuit joins KiCad's pad 1, the cathode, to the diode's pin1, which is its anode.
- * Origin at the cathode pad, the anode 10.16 mm to the right.
- */
-export const DO41 = (
-  <footprint>
-    <platedhole portHints={["cathode"]} pcbX={0} pcbY={0} shape="circular_hole_with_rect_pad"
-      holeDiameter={1.1} rectPadWidth={2.2} rectPadHeight={2.2} />
-    <platedhole portHints={["anode"]} pcbX={10.16} pcbY={0} shape="circle" holeDiameter={1.1} outerDiameter={2.2} />
-    <silkscreenpath strokeWidth={0.12} route={box(2.36, -1.47, 7.8, 1.47)} />
-    <silkscreenpath strokeWidth={0.12} route={[{ x: 1.34, y: 0 }, { x: 2.36, y: 0 }]} />
-    <silkscreenpath strokeWidth={0.12} route={[{ x: 7.8, y: 0 }, { x: 8.82, y: 0 }]} />
-    {/* Cathode band */}
-    {[3.14, 3.26, 3.38].map((x) => (
-      <Fragment key={x}>
-        <silkscreenpath strokeWidth={0.12} route={[{ x, y: -1.47 }, { x, y: 1.47 }]} />
-      </Fragment>
-    ))}
-    <silkscreentext text="K" pcbX={0} pcbY={2.1} fontSize={1} />
-    <silkscreentext text="{NAME}" pcbX={5.08} pcbY={2.47} fontSize={1} />
-    <fabricationnotepath strokeWidth={0.1} route={box(2.48, -1.35, 7.68, 1.35)} />
-    <courtyardoutline outline={box(-1.35, -1.6, 11.51, 1.6).slice(0, 4)} />
-  </footprint>
-)
