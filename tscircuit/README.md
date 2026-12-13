@@ -176,6 +176,7 @@ Then follow [Bring-up](../README.md#bring-up).
 | `lib/parts.tsx` | The chips and displays with their pin names, and the library footprints both boards use |
 | `lib/footprints.tsx` | Footprints written out in TSX: the NodeMCU, the 5261AS and the 5641AS |
 | `lib/netlist.ts` | Reads `tools/netlist.json` and gives each part its `connections` and unconnected pins |
+| `netlist.json` | A link to `../tools/netlist.json`: `pnpm dev` serves the browser only the files inside this folder |
 | `lib/connectors.ts` | Pin maps of the cable headers and the NodeMCU |
 | `lib/layout.ts`, `lib/silkscreen.tsx` | Board coordinates; silkscreen text, pin labels and the diodes' outlines |
 | `routes/`, `lib/routes.tsx` | Each board's tracks, which every build lays instead of autorouting again |

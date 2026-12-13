@@ -3,7 +3,7 @@
  * wiring.svg are drawn from. Each part takes its `connections` from here, so a change to
  * the circuit is a change to netlist.json, not to the boards' .tsx files.
  */
-import netlist from "../../tools/netlist.json"
+import netlist from "../netlist.json" // a link to ../tools/netlist.json, which tsci dev can only serve from inside this folder
 import { NODEMCU_PADS } from "./connectors"
 
 /** tscircuit's net names can't start with a digit or contain "+". */
