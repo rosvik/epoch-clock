@@ -6,12 +6,13 @@
  * aren't hidden under a display. Display centres are 38.1 and 50.8 mm apart, so all ten
  * digits sit 12.7 mm apart.
  *
- * Placement follows tools/display_board.py; the circuit is tools/netlist.json.
- * tscircuit's autorouter lays the tracks, so they differ from the KiCad board's.
+ * Placement follows tools/display_board.py. Every part takes its connections from
+ * tools/netlist.json (lib/netlist.ts).
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
 import { g, hideRef, placer } from "./lib/layout"
+import { wiring } from "./lib/netlist"
 import { Display5261, Display5641, FP } from "./lib/parts"
 import { silkscreen } from "./lib/silkscreen"
 
@@ -30,14 +31,6 @@ const J2_X = (C3 + C4) / 2 + 7.5 * 2.54
 
 const HOLES = [[3.5, 3.5], [W - 3.5, 3.5], [3.5, H - 3.5], [W - 3.5, H - 3.5]]
 
-/** A 5641AS's pins, keyed by its pin labels, on U1's segment lines and four of its digits. */
-const fourDigits = (digits: [number, number, number, number]) => ({
-  a: "net.U1_SEG_A", b: "net.U1_SEG_B", c: "net.U1_SEG_C", d: "net.U1_SEG_D",
-  e: "net.U1_SEG_E", f: "net.U1_SEG_F", g: "net.U1_SEG_G", DPX: "net.U1_SEG_DP",
-  CC1: `net.U1_DIG${digits[0]}`, CC2: `net.U1_DIG${digits[1]}`,
-  CC3: `net.U1_DIG${digits[2]}`, CC4: `net.U1_DIG${digits[3]}`,
-})
-
 export default () => (
   <board
     width={W}
@@ -50,6 +43,8 @@ export default () => (
     minViaPadDiameter="0.6mm"
     minTraceToPadEdgeClearance="0.2mm"
     minViaEdgeToPadEdgeClearance="0.2mm"
+    // 0.2 mm of copper between 0.6 mm vias
+    minViaHoleEdgeToViaHoleEdgeClearance="0.5mm"
     minBoardEdgeClearance="0.5mm"
     // KiCad's library footprints carry their own name and REF** as fab-layer text; in
     // KiCad those fields hold the part's value, here they only clutter the previews.
@@ -59,17 +54,13 @@ export default () => (
     <Display5261
       name="U5"
       {...at(C5 - 5.08, ROW)}
-      connections={{
-        a: "net.U2_SEG_A", b: "net.U2_SEG_B", c: "net.U2_SEG_C", d: "net.U2_SEG_D",
-        e: "net.U2_SEG_E", f: "net.U2_SEG_F", g: "net.U2_SEG_G", DP: "net.U2_SEG_DP",
-        CC1: "net.U2_DIG1", CC2: "net.U2_DIG0",
-      }}
+      connections={wiring("U5")}
     />
     {/* CC1 is each display's leftmost digit. */}
     <Display5641 name="U3" {...at(C3 - 6.35, ROW)} pcbRotation={90}
-      connections={fourDigits([7, 6, 5, 4])} />
+      connections={wiring("U3")} />
     <Display5641 name="U4" {...at(C4 - 6.35, ROW)} pcbRotation={90}
-      connections={fourDigits([3, 2, 1, 0])} />
+      connections={wiring("U4")} />
 
     {/* ------------------------------------------------ cables from the main board, on the back */}
     <pinheader name="J3" pinCount={10} footprint={FP.header(10)} {...at(J3_X, J_Y)} pcbRotation={270} layer="bottom" pcbSx={hideRef}

@@ -34,6 +34,13 @@ export const headerConnections = (nets: readonly string[]) =>
 export const NODEMCU_LEFT = ["3V", "G", "TX", "RX", "D8", "D7", "D6", "D5", "G", "3V", "D4", "D3", "D2", "D1", "D0"]
 export const NODEMCU_RIGHT = ["VIN", "G", "RST", "EN", "3V", "G", "SK", "SD", "SC", "S1", "S2", "S3", "VU", "G", "A0"]
 const PAD_NAMES = [...NODEMCU_LEFT, ...NODEMCU_RIGHT]
+/** The NodeMCU footprint's pad numbers for the pins the clock uses. The three 3V pads are
+ * joined on the NodeMCU, so the board uses one of them. */
+export const NODEMCU_PADS: Record<string, string[]> = {
+  D7: ["6"], D6: ["7"], D5: ["8"], VU: ["28"], VIN: ["16"], G: ["2", "9", "17", "21", "29"],
+  "3V": ["10"], A0: ["30"], D2: ["13"], D1: ["14"],
+}
+
 export const NODEMCU_PIN_LABELS: Record<string, string> = Object.fromEntries(
   PAD_NAMES.map((name, i) => {
     const repeated = PAD_NAMES.filter((n) => n === name).length > 1

@@ -7,15 +7,15 @@
  * diodes D1 and D2 with a bulk capacitor (C6), a header (J5) for the brightness pot, which
  * mounts off the board, and a female header (J6) for an optional GPS module.
  *
- * Placement follows tools/main_board.py; the circuit is tools/netlist.json. Net names that
- * tscircuit can't take are renamed: +5V is V5 and 3V3 is V3_3. tscircuit's autorouter lays
- * the tracks, so they differ from the KiCad board's.
+ * Placement follows tools/main_board.py. Every part takes its connections from
+ * tools/netlist.json (lib/netlist.ts), where +5V is called V5 here and 3V3 V3_3.
  */
 import { Fragment } from "react"
 import { J2_PINS, J3_PINS, headerConnections, label } from "./lib/connectors"
 import { DO41 } from "./lib/footprints"
 import { g, hideRef, placer, refAt } from "./lib/layout"
-import { AHCT125, FP, MAX7219, NodeMCU, driverOutputs } from "./lib/parts"
+import { openPins, wiring } from "./lib/netlist"
+import { AHCT125, FP, MAX7219, NodeMCU } from "./lib/parts"
 import { silkscreen } from "./lib/silkscreen"
 
 const W = 99.9 // 0.1 mm under 100 x 80 so JLCPCB's size check stays inside 100 x 100
@@ -65,6 +65,8 @@ export default () => (
     minViaPadDiameter="0.6mm"
     minTraceToPadEdgeClearance="0.2mm"
     minViaEdgeToPadEdgeClearance="0.2mm"
+    // 0.2 mm of copper between 0.6 mm vias
+    minViaHoleEdgeToViaHoleEdgeClearance="0.5mm"
     minBoardEdgeClearance="0.5mm"
     // KiCad's library footprints carry their own name and REF** as fab-layer text; in
     // KiCad those fields hold the part's value, here they only clutter the previews.
@@ -81,42 +83,30 @@ export default () => (
       name="J1"
       {...at(J1_X, J1_Y)}
       pcbRotation={270}
-      connections={{
-        D5: "net.CLK_3V3", D6: "net.LOAD_3V3", D7: "net.DIN_3V3",
-        D1: "net.GPS_RX", D2: "net.GPS_TX", A0: "net.POT",
-        "3V_10": "net.V3_3", VIN: "net.EXT_5V", VU: "net.USB_5V",
-        G_2: "net.GND", G_9: "net.GND", G_17: "net.GND", G_21: "net.GND", G_29: "net.GND",
-      }}
-      noConnect={["3V_1", "3V_20", "TX", "RX", "D8", "D4", "D3", "D0", "RST", "EN", "SK", "SD", "SC", "S1", "S2", "S3"]}
+      connections={wiring("J1")}
+      noConnect={openPins("J1", 30)}
     />
     <AHCT125
       name="U6"
       {...at(U6_X, U6_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U6_X, y: U6_Y, rot: 90 }, U6_X + 7.62, U6_Y - 3.81, 1.2)}
-      connections={{
-        "1A": "net.LOAD_3V3", "1Y": "net.LOAD",
-        "2A": "net.DIN_3V3", "2Y": "net.DIN",
-        "3A": "net.CLK_3V3", "3Y": "net.CLK",
-        "1OE": "net.GND", "2OE": "net.GND", "3OE": "net.GND",
-        // The unused fourth buffer: input and enable tied high, output open.
-        "4A": "net.V5", "4OE": "net.V5",
-        VCC: "net.V5", GND: "net.GND",
-      }}
-      noConnect={["4Y"]}
+      // The unused fourth buffer has its input and enable tied high and its output open.
+      connections={wiring("U6")}
+      noConnect={openPins("U6", 14)}
     />
     <capacitor name="C5" capacitance="100nF" footprint={FP.C_DISC} {...at(U6_X - g(6), U6_Y - 7.62)}
-      pcbRotation={270} connections={{ pin1: "net.V5", pin2: "net.GND" }}
+      pcbRotation={270} connections={wiring("C5")}
       pcbSx={refAt(at, { x: U6_X - g(6), y: U6_Y - 7.62, rot: 270 }, U6_X - g(6) - 2.4, U6_Y - 7.62 + 2.5)} />
     {/* Pull resistors on U6's inputs, standing below it: R3 (CLK) and R4 (DIN) to GND, R5
         (LOAD) to 3.3 V, so the MAX7219s see no clock or latch edges while the ESP8266
         boots. Pad 1 on top. */}
     <resistor name="R3" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X, U6_Y + g(8))} pcbRotation={270}
-      connections={{ pin1: "net.CLK_3V3", pin2: "net.GND" }} />
+      connections={wiring("R3")} />
     <resistor name="R4" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X + 5.08, U6_Y + g(8))} pcbRotation={270}
-      connections={{ pin1: "net.DIN_3V3", pin2: "net.GND" }} />
+      connections={wiring("R4")} />
     <resistor name="R5" resistance="10k" footprint={FP.R_AXIAL} {...at(U6_X + 10.16, U6_Y + g(8))} pcbRotation={270}
-      connections={{ pin1: "net.LOAD_3V3", pin2: "net.V3_3" }} />
+      connections={wiring("R5")} />
 
     {/* ------------------------------------------------ MAX7219s */}
     <MAX7219
@@ -124,18 +114,14 @@ export default () => (
       {...at(U1_X, U1_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U1_X, y: U1_Y, rot: 90 }, U1_X + 13.97, U1_Y - 3.81, 1.2)}
-      connections={{
-        DIN: "net.DIN", CLK: "net.CLK", LOAD: "net.LOAD", DOUT: "net.U2_DIN",
-        ISET: "net.U1_ISET", V_PLUS: "net.V5", GND1: "net.GND", GND2: "net.GND",
-        ...driverOutputs("U1", 8),
-      }}
+      connections={wiring("U1")}
     />
     <capacitor name="C1" capacitance="10uF" polarized footprint={FP.CP_5MM} {...at(U1_X + g(1), U1_ROW)}
-      connections={{ pos: "net.V5", neg: "net.GND" }} />
+      connections={wiring("C1")} />
     <capacitor name="C2" capacitance="100nF" footprint={FP.C_DISC} {...at(U1_X + 12.7, U1_ROW)} pcbRotation={180}
-      connections={{ pin1: "net.V5", pin2: "net.GND" }} />
+      connections={wiring("C2")} />
     <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} {...at(U1_X + 25.4, U1_ROW)} pcbRotation={180}
-      connections={{ pin1: "net.V5", pin2: "net.U1_ISET" }} />
+      connections={wiring("R1")} />
 
     {/* U2 drives only the two-digit 5261AS, so DIG2-DIG7 and its DOUT stay open. */}
     <MAX7219
@@ -143,19 +129,15 @@ export default () => (
       {...at(U2_X, U2_Y)}
       pcbRotation={90}
       pcbSx={refAt(at, { x: U2_X, y: U2_Y, rot: 90 }, U2_X + 13.97, U2_Y - 3.81, 1.2)}
-      connections={{
-        DIN: "net.U2_DIN", CLK: "net.CLK", LOAD: "net.LOAD",
-        ISET: "net.U2_ISET", V_PLUS: "net.V5", GND1: "net.GND", GND2: "net.GND",
-        ...driverOutputs("U2", 2),
-      }}
-      noConnect={["DIG2", "DIG3", "DIG4", "DIG5", "DIG6", "DIG7", "DOUT"]}
+      connections={wiring("U2")}
+      noConnect={openPins("U2", 24)}
     />
     <capacitor name="C3" capacitance="10uF" polarized footprint={FP.CP_5MM} {...at(U2_X + g(1), U2_ROW)}
-      connections={{ pos: "net.V5", neg: "net.GND" }} />
+      connections={wiring("C3")} />
     <capacitor name="C4" capacitance="100nF" footprint={FP.C_DISC} {...at(U2_X + 12.7, U2_ROW)} pcbRotation={180}
-      connections={{ pin1: "net.V5", pin2: "net.GND" }} />
+      connections={wiring("C4")} />
     <resistor name="R2" resistance="18k" footprint={FP.R_AXIAL} {...at(U2_X + 25.4, U2_ROW)} pcbRotation={180}
-      connections={{ pin1: "net.V5", pin2: "net.U2_ISET" }} />
+      connections={wiring("R2")} />
 
     {/* ------------------------------------------------ cables to the display board */}
     <pinheader name="J2" pinCount={16} footprint={FP.header(16)} {...at(J2_X, J_Y)} pcbRotation={90} pcbSx={hideRef}
@@ -167,27 +149,27 @@ export default () => (
     {/* Second 5 V input at the right edge. D1 (J4 -> rail) and D2 (USB VU -> rail). */}
     <pinheader name="J4" pinCount={2} footprint={FP.header(2)} {...at(RIGHT, J4_Y)}
       pcbSx={refAt(at, { x: RIGHT, y: J4_Y }, RIGHT, J4_Y - 2.4)} pinLabels={["V5", "GND"]}
-      connections={{ pin1: "net.EXT_5V", pin2: "net.GND" }} />
+      connections={wiring("J4")} />
     <diode name="D1" manufacturerPartNumber="1N5817" footprint={DO41} {...at(g(126), g(36))}
-      connections={{ cathode: "net.V5", anode: "net.EXT_5V" }} />
+      connections={wiring("D1")} />
     <diode name="D2" manufacturerPartNumber="1N5817" footprint={DO41} {...at(g(126), g(44))} pcbRotation={180}
-      connections={{ cathode: "net.V5", anode: "net.USB_5V" }} />
+      connections={wiring("D2")} />
     {/* Bulk capacitor on the 5 V rail, between U6 and the diodes: it supplies the MAX7219s'
         current steps, so the USB cable and the NodeMCU's regulator see a steadier load. */}
     <capacitor name="C6" capacitance="470uF" polarized footprint={FP.CP_8MM} {...at(C6_X, C6_Y)}
       pcbSx={refAt(at, { x: C6_X, y: C6_Y }, C6_X + 1.75, C6_Y + 5.3)}
-      connections={{ pos: "net.V5", neg: "net.GND" }} />
+      connections={wiring("C6")} />
 
     {/* ------------------------------------------------ off-board parts */}
     {/* Brightness pot: pins 1-3 go to pot pins 1-3 (GND, wiper, 3.3 V). */}
     <pinheader name="J5" pinCount={3} footprint={FP.header(3)} {...at(RIGHT, J5_Y)}
       pcbSx={refAt(at, { x: RIGHT, y: J5_Y }, RIGHT, J5_Y - 2.4)} pinLabels={["GND", "POT", "V3_3"]}
-      connections={{ pin1: "net.GND", pin2: "net.POT", pin3: "net.V3_3" }} />
+      connections={wiring("J5")} />
     {/* GPS module socket. The GY-GPS6MV2's own pins plug in, top to bottom VCC, RX, TX, GND. */}
     <pinheader name="J6" pinCount={4} gender="female" footprint={FP.SOCKET_1X04} {...at(RIGHT, J6_Y)}
       pcbSx={refAt(at, { x: RIGHT, y: J6_Y }, RIGHT, J6_Y - 2.4)}
       pinLabels={["VCC", "RX", "TX", "GND"]}
-      connections={{ pin1: "net.V3_3", pin2: "net.GPS_RX", pin3: "net.GPS_TX", pin4: "net.GND" }} />
+      connections={wiring("J6")} />
 
     {/* ------------------------------------------------ mechanical */}
     {HOLES.map(([x, y], i) => (

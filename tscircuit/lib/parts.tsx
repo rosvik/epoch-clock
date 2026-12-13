@@ -124,9 +124,3 @@ export const Display5261 = (props: ChipProps<typeof display5261Pins>) => (
     {...props}
   />
 )
-
-/** The segment and digit nets of one MAX7219, keyed by its pin labels. */
-export const driverOutputs = (prefix: "U1" | "U2", digits: number) => ({
-  ...Object.fromEntries(["A", "B", "C", "D", "E", "F", "G", "DP"].map((s) => [`SEG_${s}`, `net.${prefix}_SEG_${s}`])),
-  ...Object.fromEntries(Array.from({ length: digits }, (_, i) => [`DIG${i}`, `net.${prefix}_DIG${i}`])),
-})

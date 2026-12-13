@@ -10,11 +10,13 @@ The KiCad boards in `pcb/` remain the ones to order. These haven't been through 
 | `display.circuit.tsx` | Display board, 141.4 × 32 mm: the three displays on the front, the cable headers on the back |
 | `lib/parts.tsx` | The chips and displays with their pin names, and the KiCad library footprints both boards use |
 | `lib/footprints.tsx` | Footprints written out in TSX: the NodeMCU and the 5261AS (as `tools/footprints.py` draws them), the 5641AS and the DO-41 diode |
+| `lib/netlist.ts` | Reads `tools/netlist.json` and gives each part its `connections` and unconnected pins |
 | `lib/connectors.ts` | Pin maps of the cable headers and the NodeMCU, from `tools/connectors.py` |
 | `lib/layout.ts`, `lib/silkscreen.tsx` | Turn the KiCad scripts' coordinates into tscircuit's; silkscreen text and pin labels |
 | `check.sh` | Builds both boards and runs the checks below |
 | `compare_kicad.py` | Compares a built board with its KiCad board, pad by pad |
 | `kicad_drc.py` | Summarises KiCad's design rules check of a board tscircuit exported |
+| `verify_netlist.py` | Joins both boards through the cables and compares them with `tools/netlist.json` |
 
 ## Using it
 
@@ -37,17 +39,19 @@ pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
   - The NodeMCU and the 5261AS aren't in KiCad's library. tscircuit can import the project's `.kicad_mod` files, but it turns their pin names into reference designators and leaves the NodeMCU's fab outline unrotated.
   - The DO-41 diodes: with KiCad's footprint, tscircuit joins pad 1, the cathode, to the diode's anode.
   - The 5641AS uses KiCad's CC56-12 pads with a courtyard 0.1 mm outside the body, as the 5261AS has. KiCad's courtyards for U3 and U4 touch exactly, which KiCad allows and tscircuit counts as an overlap. It then refuses to route the board.
-- **Nets** are those of `tools/netlist.json`, each pin wired through the part's `connections`. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`.
-- **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets; vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm to pads and 0.5 mm to the board edge.
+- **Nets** are read from `tools/netlist.json`: `wiring("U1")` in `lib/netlist.ts` gives U1 its `connections`, and `openPins()` lists the pins that stay unconnected. tscircuit's net names can't start with a digit or contain `+`, so `+5V` is `V5` and `3V3` is `V3_3`. The NodeMCU's pins are named in the netlist (`D7`, `G`, …) and turn into pads through `NODEMCU_PADS`. The pot (RV1) and GPS module (U7) plug into J5 and J6. Only the cable headers J2 and J3 are wired from `lib/connectors.ts`, as the netlist has no cables.
+- **Tracks** are 0.3 mm, or 0.5 mm on the 5 V and ground nets; vias are 0.6 mm with a 0.3 mm drill. These are the KiCad boards' sizes, set as the boards' minimums. Clearances are KiCad's defaults: 0.2 mm of copper to pads and between vias (0.5 mm between via holes), and 0.5 mm to the board edge.
 - **The main board** has ground pours on both layers and a keepout with no copper under the ESP-12E's antenna, as in KiCad. The GPS module's outline is a PCB note, not in the Gerbers, where KiCad has it on the fab layer.
 
 ## What `check.sh` checks
 
 1. **tscircuit's build**, which fails on any error it records. Every connection has to be routed, and placement has to be clean, with no overlapping parts.
 2. **Against the KiCad boards** (`compare_kicad.py`). For every pad of the KiCad board, it looks for the tscircuit pad of the same part within 0.01 mm. It then checks that pad's drill, copper size and net, followed by the mounting holes and the board size. Results: all 153 pads on 43 nets of the main board and all 60 pads on 26 nets of the display board match.
-3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`). The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. Results: 0 errors and 0 unconnected items on both boards.
+3. **KiCad's design rules check** of each board, exported from tscircuit to KiCad (`kicad_drc.py`). The first routing passed tscircuit's own checks with 0.2 mm vias, tracks narrowed to 0.15 mm, and a via 0.16 mm from a pad. KiCad caught all three, which is why the via and track sizes are now set. A later routing put vias 0.11 mm apart, hence the via-to-via clearance. Results: 0 errors and 0 unconnected items on both boards.
    - The one error it ignores is expected: tscircuit exports the antenna keepout as keeping out footprints too, so the NodeMCU sits in it.
    - Its warnings only say the exported footprints aren't linked to KiCad's libraries.
+
+4. **Both boards together** (`verify_netlist.py`). It joins J2 and J3 pin for pin as the cables do, then compares every resulting net with `tools/netlist.json`. This catches a wrong cable pinout or NodeMCU pad, which the per-board checks can't. Result: all 43 nets match.
 
 `tsci check shorts` also finds no shorts between nets on either board.
 
@@ -60,4 +64,4 @@ pnpm exec tsci export dist/main/circuit.json -f gerbers -o main-gerbers.zip
 
 ## Changing the circuit
 
-`tools/netlist.json` and the KiCad scripts remain the source of the boards in `pcb/`; nothing here is generated from them. After a change there, change the `.tsx` files to match, then run `./check.sh`. `compare_kicad.py` lists every pad whose position or net no longer matches the KiCad board.
+Change the circuit in `tools/netlist.json`; `tools/wiring.py` redraws `wiring.svg` from it. Both boards follow on the next build. Place any new part in its board's `.tsx` file, then run `./check.sh`.
