@@ -212,12 +212,12 @@ def display(sh, ref, x0, w, top, bot, names, places, title, sub):
     return xs
 
 
-R18K = ['#7a4a1d', '#8a8f96', '#f07c1e']     # brown grey orange
+R22K = ['#d23c2a', '#d23c2a', '#f07c1e']     # red red orange
 R10K = ['#7a4a1d', '#1f1f1f', '#f07c1e']     # brown black orange
 R330 = ['#f07c1e', '#f07c1e', '#7a4a1d']     # orange orange brown
 
 
-def resistor(sh, ref, x, ytop, ybot, label, value, bands=R18K):
+def resistor(sh, ref, x, ytop, ybot, label, value, bands=R22K):
     """Vertical resistor; pin 2 at the top, pin 1 at the bottom (R1.1 is the +5V end)."""
     p = sh.parts
     by0, by1 = (ytop + ybot) / 2 - 17, (ytop + ybot) / 2 + 17
@@ -668,7 +668,7 @@ def build(cfg):
         i18 = pin(ref, 18)
         r_top, r_bot = band_top + 4, band_bot - 4
         sh.wire(f'{ref}_ISET', i18, (isetx, i18[1]), (isetx, r_top))
-        resistor(sh, rr, isetx, r_top, r_bot, rr, '18 kΩ')
+        resistor(sh, rr, isetx, r_top, r_bot, rr, '22 kΩ')
         sh.wire('+5V', (isetx, r_bot), (isetx, r_bot + 10), (v5x, r_bot + 10))
         # Capacitors under the chip between a 5 V branch and a GND branch.
         cx1, cx2 = x0 + 38, x0 + 98
@@ -968,7 +968,7 @@ def write(sh, info):
     wires, ncross, ndots = render(sh, info)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">
 <title id="t">Epoch Clock wiring diagram</title>
-<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts, and 330 ohm series resistors (R6, R7, R8) that soften their edges for the cable to the display board. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (18 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips, C6 (470 microfarad) smooths the 5 volt rail, and C7 (220 microfarad) steadies it on the display board. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
+<desc id="d">Pin-level wiring of the Epoch Clock: a NodeMCU ESP8266 board (J1) drives two daisy-chained MAX7219 display drivers (U1, U2) from pins D7 (DIN), D5 (CLK) and D6 (LOAD) through a 74AHCT125 buffer (U6) that lifts the 3.3 volt signals to 5 volts, and 330 ohm series resistors (R6, R7, R8) that soften their edges for the cable to the display board. U1 drives two 5641AS four-digit displays (U3, U4); U2 drives one 5261AS two-digit display (U5). R1 and R2 (22 kilohm) set the segment current. R3 and R4 (10 kilohm) pull D5 and D7 to ground and R5 (10 kilohm) pulls D6 to 3.3 volts, so the MAX7219s see no stray clock or latch edges while the NodeMCU boots; C1 and C3 (10 microfarad) and C2, C4 and C5 (100 nanofarad) decouple the chips, C6 (470 microfarad) smooths the 5 volt rail, and C7 (220 microfarad) steadies it on the display board. The 5 volt rail comes from the NodeMCU's USB (VU pin) through diode D2, or from a 5 volt supply on J4 through diode D1; J4 also feeds the NodeMCU's VIN pin. A 100 kilohm brightness potentiometer (RV1) sits across the NodeMCU's 3.3 volt and ground pins with its wiper on A0. An optional GY-GPS6MV2 GPS module (U7) runs on the same 3.3 volts, with its TX pin on D2 and its RX pin on D1.</desc>
 <style>
 .var-mono {{ font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }}
 .var-sans {{ font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }}

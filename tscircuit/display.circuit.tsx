@@ -103,7 +103,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       pcbRotation={90}
       connections={wiring("U1")}
     />
-    <resistor name="R1" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u1" schX={-7} schY={1.5} schRotation={90} {...at(U1_X + g(52), RC_Y)} layer="bottom" pcbRotation={180}
+    <resistor name="R1" resistance="22k" footprint={FP.R_AXIAL} schSectionName="u1" schX={-7} schY={1.5} schRotation={90} {...at(U1_X + g(52), RC_Y)} layer="bottom" pcbRotation={180}
       connections={wiring("R1")} />
     <capacitor name="C1" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="cable" schX={-13.8} schY={-2.5} schRotation={270} {...at(U1_X + g(55), CAP_Y)} layer="bottom" pcbRotation={180}
       connections={wiring("C1")} />
@@ -120,7 +120,7 @@ export default ({ reroute = false }: { reroute?: boolean }) => (
       connections={wiring("U2")}
       noConnect={openPins("U2", 24)}
     />
-    <resistor name="R2" resistance="18k" footprint={FP.R_AXIAL} schSectionName="u2" schX={11} schY={1.5} schRotation={90} {...at(U2_X + g(52), RC_Y)} layer="bottom" pcbRotation={180}
+    <resistor name="R2" resistance="22k" footprint={FP.R_AXIAL} schSectionName="u2" schX={11} schY={1.5} schRotation={90} {...at(U2_X + g(52), RC_Y)} layer="bottom" pcbRotation={180}
       connections={wiring("R2")} />
     <capacitor name="C3" capacitance="10uF" polarized footprint={FP.CP_5MM} schSectionName="cable" schX={-11.4} schY={-2.5} schRotation={270} {...at(U2_X + g(55), CAP_Y)} layer="bottom" pcbRotation={180}
       connections={wiring("C3")} />

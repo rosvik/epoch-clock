@@ -64,36 +64,94 @@ Each zip holds the copper, solder mask, silkscreen and outline Gerbers plus sepa
 
 ## Parts
 
-The IC sockets come with specific LCSC part numbers. The render uses KiCad's generic 3D model of a stamped DIP socket, and the listed sockets are standard versions that fit the same footprint. They cost under $2 at LCSC's prices when checked, though some cheap LCSC parts come in minimum lots of a few pieces.
+The parts by type. Put a ✓ in the Have column for each part on hand; the ones already ticked were on hand when the boards were designed. LCSC sells everything from the IC sockets to the capacitors by the piece, and the [LCSC parts](#lcsc-parts) below the tables are the ones picked so far. Some cheap LCSC parts come in minimum lots of a few pieces.
 
-LCSC can ship the sockets in the same parcel as the JLCPCB boards. Place both orders, then email support@lcsc.com with both order numbers, as described on LCSC's help page "Combine LCSC and JLCPCB Orders in One Shipment".
+LCSC can ship its parts in the same parcel as the JLCPCB boards. Place both orders, then email support@lcsc.com with both order numbers, as described on LCSC's help page "Combine LCSC and JLCPCB Orders in One Shipment".
 
-| Qty | Part | Where | Notes |
+### Modules and displays
+
+| Have | Qty | Part | Where |
 |---|---|---|---|
-| 1 | NodeMCU LoLin V3 (ESP-12E, CH340) | Main J1 | Already on hand |
-| 2 | Female header 1×15, 2.54 mm | Main J1 | The NodeMCU plugs into these |
-| 2 | MAX7219CNG | Display U1, U2 | Narrow (0.3 in) DIP-24 |
-| 2 | IC socket DIP-24, narrow (0.3 in): BOOMELE IC-24P (Narrow), LCSC **C5302** | Display U1, U2 | Stamped contacts with square holes, like the render. Alternative: Ckmtw Z-ICS0S24P-NG00, LCSC C146581 |
-| 1 | 74AHCT125 (for example SN74AHCT125N); 74HCT125 also works | Main U6 | DIP-14 |
-| 1 | IC socket DIP-14: BOOMELE IC-14P, LCSC **C2325** | Main U6 | Same series as the DIP-24 sockets |
-| 2 | 18 kΩ resistor, ¼ W | Display R1, R2 | 10.16 mm (0.4 in) between holes |
-| 3 | 10 kΩ resistor, ¼ W | Main R3, R4, R5 | 10.16 mm between holes |
-| 3 | 330 Ω resistor, ¼ W | Main R6, R7, R8 | 10.16 mm between holes |
-| 2 | 10 µF electrolytic, 10 V or more, 5 mm diameter, 2.0 mm lead spacing | Display C1, C3 | Polarised |
-| 3 | 100 nF ceramic, 5 mm lead spacing | Display C2, C4; main C5 | 2.54 mm parts fit if their leads are bent out |
-| 1 | 470 µF electrolytic, 10 V or more, low-ESR, 8 mm diameter, 3.5 mm lead spacing | Main C6 | Polarised. Low-ESR series, for example Panasonic FR or Rubycon ZLH |
-| 1 | 220 µF electrolytic, 10 V or more, low-ESR, 6.3 mm diameter, 2.5 mm lead spacing | Display C7 | Polarised. Same series as C6 |
-| 2 | 1N5817 Schottky diode (DO-41) | Main D1, D2 | 10.16 mm between holes |
-| 1 | Pin header 1×2, 2.54 mm | Main J4 | Second 5 V input; a supply with Dupont leads plugs straight on |
-| 2 | Male pin header 1×7, 2.54 mm, straight | Main J2, display J2 | Already on hand. Cut from a 1×40 breakaway strip, which makes both cable headers, J4 and J5. |
-| 1 | Male pin header 1×3, 2.54 mm, straight | Main J5 | Already on hand |
-| 1 | Potentiometer, 100 kΩ linear (B100K), and a knob | On the box, wired to main J5 | Already on hand. See [Brightness pot](#brightness-pot). |
-| 1 | Female header 1×4, 2.54 mm, standard 8.5 mm tall | Main J6 | Optional, for the GPS module |
-| 1 | GY-GPS6MV2 GPS module, with its patch antenna | Plugs into main J6 | Already on hand. Optional; see [GPS module](#gps-module). |
-| 2 | 5641AS | Display U3, U4 | Already on hand |
-| 1 | 5261AS (10-pin) | Display U5 | Already on hand |
-| 1 | Dupont jumper wire strip, female to female, 2.54 mm, 10 wires or more | The cable and the pot | Seven wires make the cable and three the pot's wires (see [Cable](#cable)). 20 cm is the common length; pick one that reaches between the boards in the box. |
-| 8 | M3 screws and standoffs | Mounting holes | |
+| ✓ | 1 | NodeMCU LoLin V3 (ESP-12E, CH340) | Main J1 |
+| ✓ | 2 | 5641AS, red, 4-digit, common cathode | Display U3, U4 |
+| ✓ | 1 | 5261AS, red, 2-digit, common cathode, 10-pin | Display U5 |
+| ✓ | 1 | GY-GPS6MV2 GPS module, with its patch antenna (optional) | Plugs into main J6 |
+
+### Chips and sockets
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 2 | MAX7219CNG, narrow (0.3 in) DIP-24 | Display U1, U2 |
+| ✓ | 1 | 74AHCT125, DIP-14 (for example SN74AHCT125N); 74HCT125 also works | Main U6 |
+| ✓ | 2 | IC socket DIP-24, narrow (0.3 in) | Display U1, U2 |
+| ✓ | 1 | IC socket DIP-14 | Main U6 |
+
+### Resistors
+
+All ¼ W, 10.16 mm (0.4 in) between holes.
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 2 | 22 kΩ | Display R1, R2 |
+| ✓ | 3 | 10 kΩ | Main R3, R4, R5 |
+| ✓ | 3 | 330 Ω | Main R6, R7, R8 |
+
+### Capacitors
+
+The electrolytics are polarised. C6 and C7 must be low-ESR, from the same series.
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 3 | 100 nF (0.1 µF, marked 104) ceramic, 5 mm lead spacing (2.54 mm parts fit if their leads are bent out) | Display C2, C4; main C5 |
+|  | 2 | 10 µF electrolytic, 10 V or more, 5 mm diameter, 2.0 mm lead spacing | Display C1, C3 |
+|  | 1 | 220 µF electrolytic, low-ESR, 10 V or more, 6.3 mm diameter, 2.5 mm lead spacing | Display C7 |
+|  | 1 | 470 µF electrolytic, low-ESR, 10 V or more, 8 mm diameter, 3.5 mm lead spacing | Main C6 |
+
+### Diodes
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 2 | 1N5817 Schottky diode, DO-41, 10.16 mm between holes | Main D1, D2 |
+
+### Connectors and cables
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 2 | Female header 1×15, 2.54 mm | Main J1, which the NodeMCU plugs into |
+|  | 1 | Female header 1×4, 2.54 mm, standard 8.5 mm tall (optional, for the GPS module) | Main J6 |
+| ✓ | 1 | Male pin header strip 1×40, 2.54 mm, straight: cut into 1×7 (2), 1×3 and 1×2 | J2 on both boards; main J5 and J4 |
+| ✓ | 1 | Dupont jumper wire strip, female to female, 2.54 mm, 10 wires or more, long enough to reach between the boards (20 cm is common) | The cable (7 wires, see [Cable](#cable)) and the pot (3 wires) |
+
+### Controls
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+| ✓ | 1 | Potentiometer, 100 kΩ linear (B100K), and a knob (see [Brightness pot](#brightness-pot)) | On the box, wired to main J5 |
+
+### Mounting
+
+The boards mount on 3D-printed parts; [`enclosure/README.md`](../enclosure/README.md#board-mounts) has the STLs and how they go together.
+
+| Have | Qty | Part | Where |
+|---|---|---|---|
+|  | 1 | `main-board-mount.stl`, printed | Main board, glued to the floor |
+|  | 1 | `display-mount.stl`, printed (four pads) | Display board, glued to the front panel |
+|  | 4 | M3 × 10 low-head socket cap screw, DIN 7984 (JLCMC EDLF-S1-M3-L10) | Main board |
+|  | 4 | M3 × 12 hex-head bolt, fully threaded, DIN 933 (JLCMC ESLA-S2-M3-L12) | Display board studs |
+|  | 12 | M3 thin hex nut, DIN 439 (JLCMC EMLA-S2W-B1L1-M3) | 4 in the main board's mount, 8 on the display studs |
+
+### LCSC parts
+
+- DIP-24 socket, BOOMELE IC-24P (Narrow): https://www.lcsc.com/product-detail/C5302.html
+  - Alternative, Ckmtw Z-ICS0S24P-NG00: https://www.lcsc.com/product-detail/C146581.html
+- DIP-14 socket, BOOMELE IC-14P: https://www.lcsc.com/product-detail/C2325.html
+- 100 nF, Fenghua CT4-0805B104K500F3 (50 V X7R, 5.08 mm): https://www.lcsc.com/product-detail/C84772.html
+- 10 µF, Chengx KM106M016D11RR0VH2FP0 (16 V, 5 × 11 mm): https://www.lcsc.com/product-detail/C43799.html
+- 220 µF, Panasonic EEUFR1C221 (FR, 16 V, 6.3 × 11.2 mm): https://www.lcsc.com/product-detail/C264061.html
+  - Alternative, Rubycon 16ZLH220MEFC6.3X11 (ZLH, 94 mΩ): https://www.lcsc.com/product-detail/C338177.html
+  - Alternative, AISHI ERS1CM221E11OT (210 mΩ, cheapest): https://www.lcsc.com/product-detail/C106643.html
+- 470 µF, Panasonic EEUFR1C471 (FR, 16 V, 8 × 11.5 mm): https://www.lcsc.com/product-detail/C242145.html
+  - Rubycon 16ZLH470MEFC8X11.5 is listed among this page's alternative parts, without an LCSC number of its own found yet.
 
 ## Cable
 
